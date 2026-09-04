@@ -32,6 +32,23 @@ import { shouldIgnoreSwipeTarget } from "../utils/touchGestureGuards";
 // de slidesInView()), nunca todas a la vez. Eso es responsabilidad
 // nuestra en cualquier librería: ni Embla ni Swiper lo dan gratis, las dos
 // asumen que los hijos ya están renderizados y solo mueven el contenedor.
+//
+// PERO montar el vecino recién en pointerDown tiene un costo real: su
+// fetch a Supabase arranca justo cuando el usuario ya está arrastrando el
+// dedo, así que durante el gesto se ve el estado de carga de esa pantalla
+// (pantalla en negro o contenido incompleto) en vez del contenido ya
+// listo — reportado por el usuario, empeora en la primera pestaña que se
+// visita y mejora después (conexión/JIT ya "tibios", no porque haya
+// cache). `preloaded` monta las DOS vecinas inmediatas en segundo plano
+// (invisibles, fuera de pantalla) un rato después de que la pestaña
+// actual se estabiliza — así el fetch ya está en curso o resuelto antes
+// de que el usuario intente deslizar. El delay (PRELOAD_DELAY_MS) es
+// para no competir con el fetch de la propia pestaña actual, que tiene
+// prioridad. Esto SÍ suma hasta 2 fetches extra por pantalla visitada,
+// siempre — el costo que veníamos evitando — pero acá se decidió
+// pagarlo a cambio de que el swipe se sienta instantáneo.
+const PRELOAD_DELAY_MS = 500;
+
 const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
   const isNative = Capacitor.isNativePlatform();
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -40,6 +57,21 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
     watchDrag: (_api, evt) => !shouldIgnoreSwipeTarget(evt.target),
   });
   const [extraKey, setExtraKey] = useState(null);
+  const [preloaded, setPreloaded] = useState(false);
+  const index = tabOrder.indexOf(tabKey);
+  const prevKey = tabOrder[index - 1] ?? null;
+  const nextKey = tabOrder[index + 1] ?? null;
+
+  // Arranca el delay de precarga cada vez que tabKey se asienta en un
+  // valor nuevo — si tabKey vuelve a cambiar antes de que pase
+  // PRELOAD_DELAY_MS (el usuario sigue navegando rápido), se cancela y
+  // arranca de nuevo para la posición nueva, nunca se acumulan timers.
+  useEffect(() => {
+    if (!isNative) return;
+    setPreloaded(false);
+    const timer = setTimeout(() => setPreloaded(true), PRELOAD_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isNative, tabKey]);
 
   // "Última versión" de los props para los listeners de Embla, que se
   // agregan una sola vez por instancia de emblaApi (no en cada render) —
@@ -135,7 +167,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       <div style={{ display: "flex", alignItems: "flex-start", willChange: "transform" }}>
         {tabOrder.map((key) => (
           <div key={key} style={{ flex: "0 0 100%", minWidth: 0 }}>
-            {(key === tabKey || key === extraKey) && renderTab(key)}
+            {(key === tabKey || key === extraKey || (preloaded && (key === prevKey || key === nextKey))) && renderTab(key)}
           </div>
         ))}
       </div>

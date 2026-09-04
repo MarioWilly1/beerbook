@@ -191,6 +191,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           <img
             src={beer.foto_url}
             alt={beer.nombre}
+            loading="lazy"
             onClick={(e) => { e.stopPropagation(); beer.foto_url && setLightboxSrc(beer.foto_url); }}
             style={{
               width: "100%", height: "110px", objectFit: "cover",
@@ -291,6 +292,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
               <img
                 src={beer.foto_url}
                 alt={beer.nombre}
+                loading="lazy"
                 style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
               />
             )}
@@ -373,6 +375,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <img
                   src={photoUrl} alt="Tu foto"
+                  loading="lazy"
                   style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", cursor: "pointer", flexShrink: 0 }}
                   onClick={() => setLightboxSrc(photoUrl)}
                 />

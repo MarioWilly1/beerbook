@@ -26,3 +26,6 @@ desktop.ini
 
 .vercel
 .env*
+
+# graphify (herramienta local de indexado de código, ver graph.json/graph.html/GRAPH_REPORT.md)
+/graphify-out

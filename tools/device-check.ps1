@@ -229,3 +229,65 @@ foreach ($r in @($r1, $r2)) {
     Write-Output ("  [{0}] brillo-R Catálogo={1} Comunidad={2} -> {3}" -f $r.Metodo, $r.CatR, $r.ComR, $verdict)
 }
 Write-Output ("  capturas: {0}" -f (Join-Path $outDir "regresion_subtab_*.png"))
+
+# 12. REGRESION (estrés) — 30 cruces consecutivos Bitácora<->Barra sin
+# relanzar la app entre medio (peor caso real: LaBarra nunca se destruye
+# del todo, queda viva como vecino precargado durante toda la tanda).
+# Mario exige 0 fallos antes de dar el Lote A por cerrado.
+function Test-SubTabResetLoop {
+    param([int]$Reps = 30)
+
+    Invoke-Adb @("shell", "am", "force-stop", $pkg) | Out-Null
+    Start-Sleep -Milliseconds 500
+    Invoke-Adb @("shell", "am", "start", "-n", "$pkg/.MainActivity") | Out-Null
+    Start-Sleep -Milliseconds 2500
+
+    $navY = [int]($h * 0.977); $barraX = [int]($w * 0.125); $bitacoraX = [int]($w * 0.375)
+    Invoke-Adb @("shell", "input", "tap", $barraX, $navY)
+    Start-Sleep -Milliseconds 900
+
+    $fails = @()
+    for ($i = 1; $i -le $Reps; $i++) {
+        Invoke-Adb @("shell", "input", "tap", 568, 1105)  # ensucia: cambia a Comunidad
+        Start-Sleep -Milliseconds 500
+
+        if ($i % 2 -eq 0) {
+            Invoke-Adb @("shell", "input", "swipe", [int]($w * 0.85), [int]($h * 0.5), [int]($w * 0.1), [int]($h * 0.5), 150)
+        } else {
+            Invoke-Adb @("shell", "input", "tap", $bitacoraX, $navY)
+        }
+        Start-Sleep -Milliseconds 750
+
+        if ($i % 2 -eq 0) {
+            Invoke-Adb @("shell", "input", "swipe", [int]($w * 0.1), [int]($h * 0.5), [int]($w * 0.85), [int]($h * 0.5), 150)
+        } else {
+            Invoke-Adb @("shell", "input", "tap", $barraX, $navY)
+        }
+        Start-Sleep -Milliseconds 800
+
+        $shot = Join-Path $outDir "regresion_loop_tmp.png"
+        Start-Process -FilePath $adb -ArgumentList @("exec-out", "screencap", "-p") -NoNewWindow -Wait -RedirectStandardOutput $shot
+        $bmp = New-Object System.Drawing.Bitmap($shot)
+        $catR = 0; $comR = 0; $n = 0
+        for ($dx = -20; $dx -le 20; $dx += 5) {
+            $catR += ($bmp.GetPixel(206 + $dx, 1105)).R
+            $comR += ($bmp.GetPixel(568 + $dx, 1105)).R
+            $n++
+        }
+        $bmp.Dispose()
+        $catR = $catR / $n; $comR = $comR / $n
+        if (-not ($catR -gt $comR)) {
+            $failShot = Join-Path $outDir "regresion_loop_fail_$i.png"
+            Copy-Item $shot $failShot -Force
+            $fails += $i
+        }
+    }
+    Remove-Item (Join-Path $outDir "regresion_loop_tmp.png") -ErrorAction SilentlyContinue
+    [PSCustomObject]@{ Reps = $Reps; Fails = $fails.Count; FailList = ($fails -join ",") }
+}
+
+Write-Output ""
+Write-Output "REGRESION (estrés) 30x Bitácora<->Barra sin relanzar"
+Write-Output "====================================================="
+$rLoop = Test-SubTabResetLoop -Reps 30
+Write-Output ("  repeticiones={0} fallos={1} {2}" -f $rLoop.Reps, $rLoop.Fails, $(if ($rLoop.Fails -eq 0) { "-> PASS" } else { "-> FAIL en iteraciones [$($rLoop.FailList)]" }))

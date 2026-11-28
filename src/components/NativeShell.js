@@ -1,5 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+import { App as CapacitorApp } from "@capacitor/app";
 import {
   PlusCircleIcon, BookIcon, RssIcon, PersonIcon, PlusIcon,
 } from "@primer/octicons-react";
@@ -23,20 +26,46 @@ const FAB_CSS = `
 // Reutiliza las mismas rutas/páginas que ya existen — cero lógica de negocio
 // duplicada, solo cambia el "envoltorio" de navegación.
 const TABS = [
-  { to: "/",         label: "Barra",    Icon: PlusCircleIcon, end: true },
-  { to: "/cuaderno", label: "Bitácora", Icon: BookIcon },
-  { to: "/feed",      label: "Taberna", Icon: RssIcon, badge: "social" },
-  { to: "/perfil-app", label: "Perfil", Icon: PersonIcon },
+  { to: "/",         labelKey: "nativeNav.bar",     Icon: PlusCircleIcon, end: true },
+  { to: "/cuaderno", labelKey: "nativeNav.logbook", Icon: BookIcon },
+  { to: "/feed",      labelKey: "nativeNav.tavern", Icon: RssIcon, badge: "social" },
+  { to: "/perfil-app", labelKey: "nativeNav.profile", Icon: PersonIcon },
 ];
 const TAB_PATHS = TABS.map((tb) => tb.to);
 
 const NativeShell = ({ children, session, profile }) => {
+  const { t } = useTranslation();
   const totalUnread = useTotalUnread();
   const location = useLocation();
   const navigate = useNavigate();
   const [showQuickRegister, setShowQuickRegister] = useState(false);
 
   const isMainTab = TAB_PATHS.includes(location.pathname);
+
+  // Botón Atrás físico de Android — comportamiento estándar de la
+  // plataforma, no el que regalaba el WebView por defecto (pop() de
+  // history.back() entre lo que fuera que hubiera quedado en la pila):
+  //   - En Barra (pestaña raíz): minimiza la app (exitApp, igual que al
+  //     tocar Atrás en la pantalla de inicio de cualquier app Android).
+  //   - En otra pestaña principal (Bitácora/Taberna/Perfil): vuelve a
+  //     Barra, siempre — no "lo que hubiera antes en el historial".
+  //   - En una pantalla secundaria (abierta desde el menú de Perfil:
+  //     /logros, /configuracion, etc.): back normal, un paso atrás.
+  // Registrar este listener le quita a Capacitor el control por defecto
+  // del botón físico — a partir de acá 100% de la lógica es nuestra.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const subPromise = CapacitorApp.addListener("backButton", () => {
+      if (location.pathname === "/") {
+        CapacitorApp.exitApp();
+      } else if (isMainTab) {
+        navigate("/", { replace: true });
+      } else {
+        navigate(-1);
+      }
+    });
+    return () => { subPromise.then((h) => h.remove()); };
+  }, [location.pathname, isMainTab, navigate]);
 
   // Renderiza directo (sin pasar por <Routes>) las 4 secciones principales,
   // para que NativeSwipeTabs pueda montar la vecina hacia donde se arrastra
@@ -72,7 +101,7 @@ const NativeShell = ({ children, session, profile }) => {
           <NativeSwipeTabs
             tabKey={location.pathname}
             tabOrder={TAB_PATHS}
-            onSwipe={navigate}
+            onSwipe={(key) => navigate(key, { replace: true })}
             renderTab={renderMainTab}
           />
         ) : (
@@ -90,7 +119,7 @@ const NativeShell = ({ children, session, profile }) => {
         <button
           className="native-fab"
           onClick={() => setShowQuickRegister(true)}
-          aria-label="Registro rápido"
+          aria-label={t("nativeNav.quickRegister")}
           style={fabStyle}
         >
           <PlusIcon size={26} />
@@ -101,11 +130,12 @@ const NativeShell = ({ children, session, profile }) => {
       )}
 
       <nav style={tabBarStyle}>
-        {TABS.map(({ to, label, Icon, end, badge }) => (
+        {TABS.map(({ to, labelKey, Icon, end, badge }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
+            replace
             style={({ isActive }) => ({
               ...tabBtnStyle,
               color: isActive ? "#d4af37" : "#9a7d62",
@@ -117,7 +147,7 @@ const NativeShell = ({ children, session, profile }) => {
                 <span style={badgeStyle}>{totalUnread > 99 ? "99+" : totalUnread}</span>
               )}
             </span>
-            <span style={tabLabelStyle}>{label}</span>
+            <span style={tabLabelStyle}>{t(labelKey)}</span>
           </NavLink>
         ))}
       </nav>

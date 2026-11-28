@@ -7,12 +7,16 @@ import { subscribeDebugLog } from "../utils/debugLog";
 // de la app se caiga.
 const DebugOverlay = () => {
   const [entries, setEntries] = useState([]);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => subscribeDebugLog(setEntries), []);
 
-  if (entries.length === 0) return null;
+  if (hidden || entries.length === 0) return null;
 
   return (
     <div style={overlayStyle}>
+      <button type="button" onClick={() => setHidden(true)} style={closeBtnStyle}>
+        Cerrar
+      </button>
       {entries.map((e, i) => (
         <div key={i}>
           {new Date(e.t).toLocaleTimeString()} — {e.msg}
@@ -28,6 +32,12 @@ const overlayStyle = {
   fontSize: 11, fontFamily: "monospace", padding: "8px 10px",
   zIndex: 999999, whiteSpace: "pre-wrap", lineHeight: 1.5,
   borderTop: "2px solid #5eff5e",
+};
+
+const closeBtnStyle = {
+  position: "sticky", top: 0, float: "right", minHeight: 44, minWidth: 44,
+  background: "#5eff5e", color: "#000", border: "none", borderRadius: 6,
+  fontSize: 12, fontWeight: 700, padding: "0 12px", cursor: "pointer",
 };
 
 export default DebugOverlay;

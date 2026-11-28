@@ -73,7 +73,7 @@ const CargarCerveza = () => {
     if (!raw.trim()) { setCoordsParsed(null); setCoordsError(""); return; }
     const parsed = parseCoords(raw);
     if (parsed) { setCoordsParsed(parsed); setCoordsError(""); }
-    else { setCoordsParsed(null); setCoordsError("No se pudo extraer lat/lng válidos. Revisá el formato."); }
+    else { setCoordsParsed(null); setCoordsError("No se pudo extraer lat/lng válidos. Revisa el formato."); }
   };
 
   const handleCopyPrompt = () => {
@@ -866,7 +866,7 @@ const EditarCerveza = () => {
     if (!raw.trim()) { setCoordsParsed(null); setCoordsError(""); return; }
     const parsed = parseCoords(raw);
     if (parsed) { setCoordsParsed(parsed); setCoordsError(""); }
-    else { setCoordsParsed(null); setCoordsError("No se pudo extraer lat/lng válidos. Revisá el formato."); }
+    else { setCoordsParsed(null); setCoordsError("No se pudo extraer lat/lng válidos. Revisa el formato."); }
   };
 
   const handleCopyPrompt = () => {
@@ -950,7 +950,7 @@ const EditarCerveza = () => {
   return (
     <div style={{ maxWidth: 580 }}>
       <p style={{ margin: "0 0 12px", color: "#9a7d62", fontSize: 13 }}>
-        Buscá una cerveza existente y editá cualquiera de sus campos.
+        Busca una cerveza existente y edita cualquiera de sus campos.
       </p>
 
       {/* Buscador */}
@@ -1054,7 +1054,7 @@ const EditarCerveza = () => {
                 <div style={{ marginBottom: 10 }}>
                   <img src={selected.foto_url} alt={selected.nombre}
                     style={{ height: 100, borderRadius: 8, objectFit: "cover", border: "1px solid #2e2215", display: "block", marginBottom: 5 }} />
-                  <span style={{ fontSize: 11, color: "#5a4535" }}>Foto actual — subí un archivo nuevo para reemplazarla</span>
+                  <span style={{ fontSize: 11, color: "#5a4535" }}>Foto actual — sube un archivo nuevo para reemplazarla</span>
                 </div>
               )}
               {!selected.foto_url && !fotoPreview && (
@@ -1076,7 +1076,7 @@ const EditarCerveza = () => {
               <CopyIcon size={14} /> Copiar prompt para Claude
             </button>
             <p style={{ margin: "8px 0 16px", color: "#5a4535", fontSize: 12 }}>
-              Usá el prompt para obtener descripción técnica y coordenadas actualizadas.
+              Usa el prompt para obtener descripción técnica y coordenadas actualizadas.
             </p>
 
             <Field label="Descripción técnica">
@@ -1214,7 +1214,7 @@ const RetosPanel = () => {
   const handleSave = async () => {
     setMsg("");
     if (!form.nombre.trim()) { setMsg("✕ El nombre no puede estar vacío."); return; }
-    if (!form.fecha_inicio || !form.fecha_fin) { setMsg("✕ Completá fecha de inicio y fin."); return; }
+    if (!form.fecha_inicio || !form.fecha_fin) { setMsg("✕ Completa fecha de inicio y fin."); return; }
     if (form.fecha_fin < form.fecha_inicio) { setMsg("✕ La fecha de fin no puede ser anterior al inicio."); return; }
     const threshold = parseInt(form.threshold, 10);
     const xpBonus   = parseInt(form.xp_bonus, 10);
@@ -1318,7 +1318,7 @@ const RetosPanel = () => {
           {/* 300, no 400: weekly_challenges_descripcion_check en la base tope a
               300 — subir esto a 400 sin migrar la constraint rompería el save. */}
           <textarea value={form.descripcion} onChange={(e) => setField("descripcion", e.target.value.slice(0, 300))}
-            rows={2} maxLength={300} style={textarea} placeholder="Ej: Probá 3 estilos distintos esta semana" />
+            rows={2} maxLength={300} style={textarea} placeholder="Ej: Prueba 3 estilos distintos esta semana" />
           <div style={{ fontSize: 11, color: form.descripcion.length >= 270 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
             {form.descripcion.length}/300
           </div>
@@ -1457,7 +1457,7 @@ const NoticiasPanel = () => {
     setMsg("");
     if (!form.title.trim()) { setMsg("✕ El título no puede estar vacío."); return; }
     if (!form.body.trim())  { setMsg("✕ El texto no puede estar vacío."); return; }
-    if (!form.published_at) { setMsg("✕ Completá la fecha."); return; }
+    if (!form.published_at) { setMsg("✕ Completa la fecha."); return; }
     if (form.link_url.trim() && !/^https?:\/\//i.test(form.link_url.trim())) {
       setMsg("✕ El enlace tiene que empezar con http:// o https://.");
       return;

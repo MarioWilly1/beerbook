@@ -97,7 +97,7 @@ const AgeVerificationPage = ({ session, onComplete }) => {
     setError("");
 
     if (!usernameValid) {
-      setError("Elegí un nombre de usuario disponible para continuar.");
+      setError("Elige un nombre de usuario disponible para continuar.");
       return;
     }
 
@@ -124,7 +124,7 @@ const AgeVerificationPage = ({ session, onComplete }) => {
     if (error) {
       setError(
         error.code === "23505"
-          ? "Ese nombre de usuario se acaba de tomar. Elegí otro."
+          ? "Ese nombre de usuario se acaba de tomar. Elige otro."
           : "No pudimos guardar tu perfil. Inténtalo de nuevo."
       );
       setLoading(false);

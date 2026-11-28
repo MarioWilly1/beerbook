@@ -9,7 +9,13 @@
 let entries = [];
 let listeners = [];
 
+// Apagado por defecto: el panel de depuración no debe verse en uso normal.
+// Para activarlo en desarrollo, arranca con REACT_APP_DEBUG=true (por
+// ejemplo en .env) y reinicia `npm start`.
+const DEBUG_ENABLED = process.env.REACT_APP_DEBUG === "true";
+
 export function logDebug(msg) {
+  if (!DEBUG_ENABLED) return;
   entries = [...entries, { msg, t: Date.now() }];
   listeners.forEach((fn) => fn(entries));
 }

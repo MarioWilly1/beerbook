@@ -75,7 +75,7 @@ const RegisterPage = ({ initialEmail = "", onSwitchToLogin, onProfileCreated }) 
     setError("");
 
     if (!usernameValid) {
-      setError("Elegí un nombre de usuario disponible para continuar.");
+      setError("Elige un nombre de usuario disponible para continuar.");
       return;
     }
 
@@ -121,7 +121,7 @@ const RegisterPage = ({ initialEmail = "", onSwitchToLogin, onProfileCreated }) 
       if (profileError) {
         setError(
           profileError.code === "23505"
-            ? "Ese nombre de usuario se acaba de tomar. Elegí otro."
+            ? "Ese nombre de usuario se acaba de tomar. Elige otro."
             : "No pudimos crear tu perfil. Inténtalo de nuevo."
         );
         setLoading(false);
@@ -144,13 +144,13 @@ const RegisterPage = ({ initialEmail = "", onSwitchToLogin, onProfileCreated }) 
           <div style={{ textAlign: "center" }}>
             <div style={{ fontSize: "52px" }}>📬</div>
             <h2 style={{ color: "#111", margin: "16px 0 10px", fontSize: "22px" }}>
-              ¡Revisá tu email!
+              ¡Revisa tu email!
             </h2>
             <p style={{ color: "#666", lineHeight: "1.7", fontSize: "15px" }}>
               Te enviamos un link de confirmación a{" "}
               <strong style={{ color: "#111" }}>{email}</strong>.
               <br />
-              Hacé clic en el link para activar tu cuenta.
+              Haz clic en el enlace para activar tu cuenta.
             </p>
             <button
               onClick={onSwitchToLogin}

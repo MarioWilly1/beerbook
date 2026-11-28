@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 // La marca pública en redes es @chapa_y_espuma, distinta del nombre interno
 // de la app (RiBeer's) — a propósito, para no revelar el concepto antes del
@@ -66,16 +67,18 @@ const SocialIcon = ({ href, label, children }) => (
   </a>
 );
 
-const AppFooter = () => (
+const AppFooter = () => {
+  const { t } = useTranslation();
+  return (
   <footer className="app-footer" style={footerStyle}>
     <style>{FOOTER_CSS}</style>
 
     <div style={linksRowStyle}>
-      <span style={labelStyle}>Atención al Cliente</span>
+      <span style={labelStyle}>{t("footer.title")}</span>
       <span style={dotStyle}>·</span>
-      <Link to="/configuracion?tab=ayuda" style={linkStyle}>Soporte</Link>
+      <Link to="/configuracion?tab=ayuda" style={linkStyle}>{t("footer.support")}</Link>
       <span style={dotStyle}>·</span>
-      <Link to="/legal" style={linkStyle}>Política de Privacidad y Términos</Link>
+      <Link to="/legal" style={linkStyle}>{t("footer.legal")}</Link>
     </div>
 
     <div style={iconsRowStyle}>
@@ -85,7 +88,8 @@ const AppFooter = () => (
       <SocialIcon href={SOCIAL_LINKS.discord} label="Discord — Chapa y Espuma"><DiscordIcon /></SocialIcon>
     </div>
   </footer>
-);
+  );
+};
 
 const footerStyle = {
   maxWidth: 760,

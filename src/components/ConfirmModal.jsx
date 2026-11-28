@@ -1,9 +1,12 @@
 import React from "react";
+import { useBackClose } from "../hooks/useBackClose";
 
 // Modal de confirmación genérico y reutilizable ("¿Estás seguro?"), mismo
 // patrón visual (overlay + card centrada) que el resto de los modales de
 // la app. `danger` cambia el botón de confirmar a un tono rojizo, para
-// acciones de salida/negativas (cerrar sesión, borrar, etc.).
+// acciones de salida/negativas (cerrar sesión, borrar, etc.). Solo se monta
+// mientras está abierto (el padre lo renderiza con `{open && <ConfirmModal/>}`),
+// así que el back físico siempre debe cerrarlo mientras exista.
 const ConfirmModal = ({
   title,
   message,
@@ -12,7 +15,9 @@ const ConfirmModal = ({
   danger = false,
   onConfirm,
   onCancel,
-}) => (
+}) => {
+  useBackClose(onCancel);
+  return (
   <div
     onClick={onCancel}
     style={{
@@ -48,7 +53,8 @@ const ConfirmModal = ({
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const primaryBtnStyle = {
   padding: "9px 18px", borderRadius: 999, border: "1px solid #d4af3788",

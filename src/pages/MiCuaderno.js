@@ -10,6 +10,7 @@ import BeerInfoModal from "../components/BeerInfoModal";
 import CollectionCard from "../components/CollectionCard";
 import BeerFilters from "../components/BeerFilters";
 import { useMyBeers } from "../hooks/useMyBeers";
+import { useBackClose } from "../hooks/useBackClose";
 import { useCollectibleBeers } from "../hooks/useCollectibleBeers";
 import { useUserStats } from "../hooks/useUserStats";
 import { supabase } from "../services/supabase";
@@ -376,6 +377,9 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
   const [showGallery, setShowGallery] = useState(false);
   const [showDualVerify, setShowDualVerify] = useState(false);
   const fileInputRef = useRef(null);
+  // Atrás físico de Android cierra el formulario expandido en vez de
+  // navegar — antes mandaba de vuelta a Barra con el modal todavía abierto.
+  useBackClose(expanded ? () => setExpanded(false) : null);
 
   const handlePhotoSelect = async (e) => {
     const file = e.target.files?.[0];

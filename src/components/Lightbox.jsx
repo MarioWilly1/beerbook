@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { XIcon } from "@primer/octicons-react";
+import { useBackClose } from "../hooks/useBackClose";
 
 const Lightbox = ({ src, alt = "", onClose }) => {
   useEffect(() => {
@@ -7,6 +8,9 @@ const Lightbox = ({ src, alt = "", onClose }) => {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  // Atrás físico de Android cierra el Lightbox en vez de navegar.
+  useBackClose(src ? onClose : null);
 
   if (!src) return null;
 

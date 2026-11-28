@@ -7,6 +7,8 @@ import {
   PlusCircleIcon, BookIcon, RssIcon, PersonIcon, PlusIcon,
 } from "@primer/octicons-react";
 import { useTotalUnread } from "../hooks/useTotalUnread";
+import { useBackClose } from "../hooks/useBackClose";
+import { consumeBack } from "../utils/backHandlerStack";
 import NativeSwipeTabs from "./NativeSwipeTabs";
 import QuickRegisterModal from "./QuickRegisterModal";
 import LaBarra from "../pages/LaBarra";
@@ -56,6 +58,10 @@ const NativeShell = ({ children, session, profile }) => {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     const subPromise = CapacitorApp.addListener("backButton", () => {
+      // Un modal/overlay abierto (Lightbox, QuickRegisterModal, confirmar
+      // borrado, editar una entrada, etc.) siempre se come el back primero
+      // — se cierra ESE, no se navega ni se minimiza la app.
+      if (consumeBack()) return;
       if (location.pathname === "/") {
         CapacitorApp.exitApp();
       } else if (isMainTab) {
@@ -66,6 +72,10 @@ const NativeShell = ({ children, session, profile }) => {
     });
     return () => { subPromise.then((h) => h.remove()); };
   }, [location.pathname, isMainTab, navigate]);
+
+  // El FAB de Registro Rápido vive en este mismo componente —
+  // useBackClose se registra directo con setShowQuickRegister.
+  useBackClose(showQuickRegister ? () => setShowQuickRegister(false) : null);
 
   // Renderiza directo (sin pasar por <Routes>) las 4 secciones principales,
   // para que NativeSwipeTabs pueda montar la vecina hacia donde se arrastra

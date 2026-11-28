@@ -29,3 +29,6 @@ desktop.ini
 
 # graphify (herramienta local de indexado de código, ver graph.json/graph.html/GRAPH_REPORT.md)
 /graphify-out
+
+# capturas/logcat del device-check.ps1 (salida local, no versionar binarios)
+/tools/device-check-out

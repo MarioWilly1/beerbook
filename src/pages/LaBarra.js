@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import Dashboard from "./Dashboard";
 import NativeSwipeTabs from "../components/NativeSwipeTabs";
@@ -19,6 +20,24 @@ const LaBarra = () => {
   const { t } = useTranslation();
   const [tab, setTab] = useState("catalogo");
   const isNative = Capacitor.isNativePlatform();
+  const location = useLocation();
+
+  // NativeSwipeTabs (el pager de las 4 pestañas principales en
+  // NativeShell.js) mantiene montada esta pantalla como "vecino precargado"
+  // incluso cuando no está visible (ver PRELOAD_DELAY_MS ahí) — así que este
+  // estado de `tab` puede seguir vivo en segundo plano. Resultado: al volver
+  // a Barra desde otra pestaña, a veces aparecía Comunidad (el montaje
+  // sobrevivió) y a veces Catálogo (se había desmontado y vuelto a montar),
+  // dependiendo de un timing invisible para el usuario. Decisión de
+  // producto: Barra siempre vuelve a Catálogo al reentrar desde otra
+  // pestaña — `location.key` cambia en cada navigate() de nivel superior
+  // (pestaña principal), nunca al deslizar Catálogo<->Comunidad (eso es
+  // estado local, sin tocar el router), así que este efecto solo dispara en
+  // los cruces de pestaña principal que nos interesa resetear.
+  useEffect(() => {
+    setTab("catalogo");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const tabBar = (
     <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>

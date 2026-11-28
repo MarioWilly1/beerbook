@@ -420,7 +420,7 @@ const GlassesTab = () => {
         </button>
       </div>
 
-      {totalCount === 0 ? (
+      {error && totalCount === 0 ? null : totalCount === 0 ? (
         <div style={{ textAlign: "center", padding: "40px 0", color: "#5a4535" }}>
           <p>{t("coleccion.emptyGlasses")}</p>
         </div>
@@ -506,7 +506,7 @@ const GlassesTab = () => {
             )}
           </div>
 
-          {visible.length === 0 && (
+          {visible.length === 0 && !(error && items.length === 0) && (
             <div style={{ textAlign: "center", padding: "40px 0", color: "#5a4535" }}>
               <p>{t("coleccion.emptyFilterGlasses")}</p>
             </div>

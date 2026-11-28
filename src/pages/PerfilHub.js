@@ -21,7 +21,7 @@ import {
 const PerfilHub = ({ session, profile }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { stats, error: statsError, refetch: refetchStats } = useUserStats();
+  const { stats, error: statsError, fromCache: statsFromCache, refetch: refetchStats } = useUserStats();
   const [showChallenges, setShowChallenges] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -35,6 +35,9 @@ const PerfilHub = ({ session, profile }) => {
   return (
     <div style={pageStyle}>
       {statsError && <InlineError onRetry={refetchStats} stale />}
+      {!statsError && statsFromCache && (
+        <p style={cacheNoticeStyle}>💾 {t("common.fromCache")}</p>
+      )}
 
       <div
         onClick={() => navigate(`/perfil/${session?.user?.id}`)}
@@ -112,6 +115,12 @@ const headerStyle = {
   cursor: "pointer",
   color: "#9a7d62",
   boxShadow: NATIVE_CARD_SHADOW,
+};
+const cacheNoticeStyle = {
+  margin: "0 0 4px",
+  fontSize: 12,
+  color: "#5a4535",
+  textAlign: "center",
 };
 const nameStyle = {
   margin: 0,

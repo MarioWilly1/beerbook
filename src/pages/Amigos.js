@@ -140,7 +140,7 @@ const Amigos = () => {
       {/* Mis amigos */}
       <section style={sectionStyle}>
         <h3 style={sectionTitle}>{t("friends.myFriends")}</h3>
-        {friends.length === 0 ? (
+        {error && friends.length === 0 ? null : friends.length === 0 ? (
           <p style={{ color: "#5a4535", fontSize: 13 }}>{t("friends.empty")}</p>
         ) : (
           friends.map((f) => (

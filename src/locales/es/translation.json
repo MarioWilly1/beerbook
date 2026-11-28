@@ -2,7 +2,8 @@
   "common": {
     "loadError":      "No se pudo cargar. Comprueba tu conexión.",
     "loadErrorStale": "Sin conexión — mostrando lo último guardado.",
-    "retry":          "Reintentar"
+    "retry":          "Reintentar",
+    "fromCache":      "Datos guardados"
   },
   "username": {
     "label":            "Nombre de usuario",

@@ -415,7 +415,7 @@ const Ranking = () => {
         </div>
 
         {/* List */}
-        {list.length === 0 ? (
+        {error && list.length === 0 ? null : list.length === 0 ? (
           <p style={{ color: "#5a4535", textAlign: "center", padding: 40 }}>{t(emptyKey)}</p>
         ) : (
           <>

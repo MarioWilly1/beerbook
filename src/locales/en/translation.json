@@ -2,7 +2,8 @@
   "common": {
     "loadError":      "Couldn't load. Check your connection.",
     "loadErrorStale": "Offline — showing the last saved data.",
-    "retry":          "Retry"
+    "retry":          "Retry",
+    "fromCache":      "Saved data"
   },
   "username": {
     "label":            "Username",

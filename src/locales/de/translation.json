@@ -2,7 +2,8 @@
   "common": {
     "loadError":      "Laden fehlgeschlagen. Internetverbindung prüfen.",
     "loadErrorStale": "Offline — zeigt die zuletzt gespeicherten Daten.",
-    "retry":          "Erneut versuchen"
+    "retry":          "Erneut versuchen",
+    "fromCache":      "Gespeicherte Daten"
   },
   "username": {
     "label":            "Benutzername",

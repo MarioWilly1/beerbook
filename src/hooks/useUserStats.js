@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../services/supabase";
 import { getLevelInfo } from "../utils/xp";
 import { isStreakActive } from "../utils/streak";
@@ -21,6 +21,9 @@ const cacheGet = (uid) => {
 const cacheSet = (uid, data) => {
   try { localStorage.setItem(cacheKey(uid), JSON.stringify(data)); } catch { /* storage no disponible: no es crítico */ }
 };
+const cacheClear = (uid) => {
+  try { localStorage.removeItem(cacheKey(uid)); } catch { /* storage no disponible: no es crítico */ }
+};
 
 export const useUserStats = () => {
   const [stats, setStats] = useState(EMPTY_STATS);
@@ -29,17 +32,27 @@ export const useUserStats = () => {
   // que un fallo de red parecía "perdiste tu progreso" (ej. Nivel 4 -> 1).
   // En error se conserva el último `stats` bueno tal cual estaba.
   const [error, setError] = useState(null);
+  // true mientras lo que se ve en pantalla viene de la caché local y
+  // todavía no lo confirmó un fetch fresco — aviso discreto distinto del
+  // banner de error (acá no hay error, solo "esto es de hace un rato").
+  const [fromCache, setFromCache] = useState(false);
+  const lastUidRef = useRef(null);
 
   const fetchStats = async (session) => {
     if (!session) {
       setStats(EMPTY_STATS);
       setError(null);
+      setFromCache(false);
       return;
     }
 
     const uid = session.user.id;
+    lastUidRef.current = uid;
     const cached = cacheGet(uid);
-    if (cached) setStats(cached);
+    if (cached) {
+      setStats(cached);
+      setFromCache(true);
+    }
 
     const [beersRes, achRes, badgesRes, challengesRes, profileRes] = await Promise.all([
       supabase.from("user_beers").select('"XP", user_photo_url').eq("user_id", uid),
@@ -95,6 +108,7 @@ export const useUserStats = () => {
       canPrestige: prestigeThreshold != null && level >= prestigeThreshold,
     };
     setError(null);
+    setFromCache(false);
     setStats(newStats);
     cacheSet(uid, newStats);
   };
@@ -102,7 +116,14 @@ export const useUserStats = () => {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => fetchStats(session));
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Borra la caché del usuario que se va — si otra cuenta inicia sesión
+      // en el mismo dispositivo, no debe ver ni un instante los datos de la
+      // anterior mientras resuelve su propio fetch.
+      if (event === "SIGNED_OUT" && lastUidRef.current) {
+        cacheClear(lastUidRef.current);
+        lastUidRef.current = null;
+      }
       fetchStats(session);
     });
 
@@ -114,5 +135,5 @@ export const useUserStats = () => {
     fetchStats(session);
   };
 
-  return { stats, error, refetch };
+  return { stats, error, fromCache, refetch };
 };

@@ -2,6 +2,12 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Capacitor } from "@capacitor/core";
 import { shouldIgnoreSwipeTarget } from "../utils/touchGestureGuards";
+import { logDebug } from "../utils/debugLog";
+
+// INSTRUMENTACIÓN TEMPORAL (logDebug, overlay en pantalla) para medir en
+// el dispositivo real los tiempos de la precarga de vecinos — sin Chrome
+// remoto disponible. Sacar estos logDebug() una vez que tengamos los
+// números; no cambian ninguna lógica, solo miden.
 
 // Swipe REALMENTE interactivo entre pestañas — como un pager nativo
 // (TikTok, un ViewPager de Android). Usado tanto entre las 4 secciones
@@ -62,15 +68,28 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
   const prevKey = tabOrder[index - 1] ?? null;
   const nextKey = tabOrder[index + 1] ?? null;
 
+  // DEBUG: refs para medir deltas reales en el dispositivo.
+  const settleAtRef = useRef(Date.now());
+  const preloadedRef = useRef(false);
+  preloadedRef.current = preloaded;
+  const dragStartAtRef = useRef(null);
+
   // Arranca el delay de precarga cada vez que tabKey se asienta en un
   // valor nuevo — si tabKey vuelve a cambiar antes de que pase
   // PRELOAD_DELAY_MS (el usuario sigue navegando rápido), se cancela y
   // arranca de nuevo para la posición nueva, nunca se acumulan timers.
   useEffect(() => {
     if (!isNative) return;
+    settleAtRef.current = Date.now();
     setPreloaded(false);
-    const timer = setTimeout(() => setPreloaded(true), PRELOAD_DELAY_MS);
+    logDebug(`[swipe] settle en "${tabKey}" (prev=${prevKey} next=${nextKey}) — arranca timer de precarga`);
+    const timer = setTimeout(() => {
+      const elapsed = Date.now() - settleAtRef.current;
+      logDebug(`[swipe] PRECARGA LISTA para vecinos de "${tabKey}" — ${elapsed}ms desde el settle`);
+      setPreloaded(true);
+    }, PRELOAD_DELAY_MS);
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative, tabKey]);
 
   // "Última versión" de los props para los listeners de Embla, que se
@@ -110,6 +129,8 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       const { tabOrder, tabKey, onSwipe } = latestRef.current;
       const index = emblaApi.selectedScrollSnap();
       const newKey = tabOrder[index];
+      const msDesdePointerDown = dragStartAtRef.current != null ? Date.now() - dragStartAtRef.current : null;
+      logDebug(`[swipe] settle -> "${newKey}" — ${msDesdePointerDown}ms desde pointerDown`);
       if (newKey != null && newKey !== tabKey) {
         onSwipe(newKey);
       } else {
@@ -133,15 +154,30 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
   const draggingRef = useRef(false);
   useEffect(() => {
     if (!emblaApi) return;
-    const onPointerDown = () => { draggingRef.current = true; };
-    const onPointerUp = () => { draggingRef.current = false; };
+    const onPointerDown = () => {
+      draggingRef.current = true;
+      dragStartAtRef.current = Date.now();
+      const msDesdeSettle = Date.now() - settleAtRef.current;
+      logDebug(
+        `[swipe] pointerDown a los ${msDesdeSettle}ms desde el settle — ` +
+        `preloaded=${preloadedRef.current} (¿arrastró antes de que termine la precarga de ${PRELOAD_DELAY_MS}ms? ${msDesdeSettle < PRELOAD_DELAY_MS ? "SI" : "no"})`
+      );
+    };
+    const onPointerUp = () => {
+      draggingRef.current = false;
+      const dur = dragStartAtRef.current != null ? Date.now() - dragStartAtRef.current : null;
+      logDebug(`[swipe] pointerUp — el gesto duró ${dur}ms (mano en pantalla)`);
+    };
     const updateExtra = () => {
       if (!draggingRef.current) return;
       const selected = emblaApi.selectedScrollSnap();
       const inView = emblaApi.slidesInView();
       const extraIndex = inView.find((i) => i !== selected);
       const { tabOrder } = latestRef.current;
-      setExtraKey(extraIndex != null ? tabOrder[extraIndex] ?? null : null);
+      const newExtraKey = extraIndex != null ? tabOrder[extraIndex] ?? null : null;
+      const msDesdePointerDown = dragStartAtRef.current != null ? Date.now() - dragStartAtRef.current : null;
+      logDebug(`[swipe] slidesInView -> vecino "${newExtraKey}" visible a los ${msDesdePointerDown}ms desde pointerDown`);
+      setExtraKey(newExtraKey);
     };
     emblaApi.on("pointerDown", onPointerDown);
     emblaApi.on("pointerUp", onPointerUp);
@@ -151,6 +187,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       emblaApi.off("pointerUp", onPointerUp);
       emblaApi.off("slidesInView", updateExtra);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [emblaApi]);
 
   if (!isNative) {

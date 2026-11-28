@@ -265,17 +265,28 @@ function Test-SubTabResetLoop {
         }
         Start-Sleep -Milliseconds 800
 
+        # Reintenta la captura si Dashboard todavía está en "Cargando
+        # cervezas..." (el banner de tabs Catálogo/Comunidad aún no se
+        # pintó) — es un timing de red del propio test, no el bug: antes
+        # un falso positivo por esto se confundía con una regresión real.
         $shot = Join-Path $outDir "regresion_loop_tmp.png"
-        Start-Process -FilePath $adb -ArgumentList @("exec-out", "screencap", "-p") -NoNewWindow -Wait -RedirectStandardOutput $shot
-        $bmp = New-Object System.Drawing.Bitmap($shot)
-        $catR = 0; $comR = 0; $n = 0
-        for ($dx = -20; $dx -le 20; $dx += 5) {
-            $catR += ($bmp.GetPixel(206 + $dx, 1105)).R
-            $comR += ($bmp.GetPixel(568 + $dx, 1105)).R
-            $n++
+        $catR = 0; $comR = 0; $stillLoading = $true
+        for ($attempt = 1; $attempt -le 4 -and $stillLoading; $attempt++) {
+            if ($attempt -gt 1) { Start-Sleep -Milliseconds 600 }
+            Start-Process -FilePath $adb -ArgumentList @("exec-out", "screencap", "-p") -NoNewWindow -Wait -RedirectStandardOutput $shot
+            $bmp = New-Object System.Drawing.Bitmap($shot)
+            $catR = 0; $comR = 0; $n = 0
+            for ($dx = -20; $dx -le 20; $dx += 5) {
+                $catR += ($bmp.GetPixel(206 + $dx, 1105)).R
+                $comR += ($bmp.GetPixel(568 + $dx, 1105)).R
+                $n++
+            }
+            $bmp.Dispose()
+            $catR = $catR / $n; $comR = $comR / $n
+            # Ni borde dorado (~212) ni oscuro (~46) en ninguno de los dos
+            # botones => todavía no se terminó de pintar la pantalla.
+            $stillLoading = ($catR -lt 15) -and ($comR -lt 15)
         }
-        $bmp.Dispose()
-        $catR = $catR / $n; $comR = $comR / $n
         if (-not ($catR -gt $comR)) {
             $failShot = Join-Path $outDir "regresion_loop_fail_$i.png"
             Copy-Item $shot $failShot -Force

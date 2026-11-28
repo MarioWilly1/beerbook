@@ -1,4 +1,9 @@
 {
+  "common": {
+    "loadError":      "No se pudo cargar. Comprueba tu conexión.",
+    "loadErrorStale": "Sin conexión — mostrando lo último guardado.",
+    "retry":          "Reintentar"
+  },
   "username": {
     "label":            "Nombre de usuario",
     "placeholder":      "tu_apodo",
@@ -6,16 +11,16 @@
     "checking":          "Verificando disponibilidad...",
     "available":         "¡Disponible!",
     "taken":              "Ese apodo ya está en uso.",
-    "suggestionsIntro":  "Probá con:",
+    "suggestionsIntro":  "Prueba con:",
     "errors": {
-      "required":  "Elegí un nombre de usuario.",
+      "required":  "Elige un nombre de usuario.",
       "tooShort":  "Mínimo 3 caracteres.",
       "tooLong":   "Máximo 15 caracteres.",
       "badChars":  "Solo letras, números y guion bajo — sin espacios ni símbolos."
     },
     "saveError":  "No pudimos guardar el nombre de usuario. Inténtalo de nuevo.",
     "gate": {
-      "title":     "Elegí tu nombre de usuario",
+      "title":     "Elige tu nombre de usuario",
       "subtitle":  "Es el apodo público que van a ver el resto de los usuarios — en el ranking, el feed, el chat y tu perfil. Tu nombre real queda privado.",
       "saveBtn":   "Continuar",
       "saving":    "Guardando..."
@@ -145,7 +150,7 @@
     "seriesTitle":          "Series Completas",
     "seriesSummary":        "{{unlocked}}/{{total}} desbloqueadas",
     "seriesTag":            "SERIE",
-    "seriesDesc":           "Conseguí todas las cervezas de la familia {{familia}}"
+    "seriesDesc":           "Consigue todas las cervezas de la familia {{familia}}"
   },
   "feed": {
     "loading":      "Cargando feed...",
@@ -176,7 +181,7 @@
     "reportBtn": "Reportar entrada",
     "report": {
       "title":             "Reportar entrada",
-      "subtitle":          "Vas a reportar la entrada de {{nombre}} sobre {{beer}}. Contanos brevemente por qué.",
+      "subtitle":          "Vas a reportar la entrada de {{nombre}} sobre {{beer}}. Cuéntanos brevemente por qué.",
       "reasonPlaceholder": "Ej: la foto no corresponde a esta cerveza...",
       "submit":            "Enviar reporte",
       "cancel":             "Cancelar",
@@ -195,7 +200,7 @@
     "readMore":    "Leer más",
     "empty": {
       "title": "Todavía no hay noticias",
-      "body":  "Pronto vas a encontrar acá novedades del mundo cervecero y de nuestras redes."
+      "body":  "Pronto encontrarás aquí novedades del mundo cervecero y de nuestras redes."
     },
     "category": {
       "general": "General",
@@ -285,13 +290,13 @@
     "takePhotoBtn":       "📷 Tomar foto",
     "searchInsteadBtn":   "Buscar por nombre",
     "openingCamera":      "Abriendo la cámara…",
-    "photoAttachedHint":  "Foto lista — buscá el nombre para confirmar cuál es.",
+    "photoAttachedHint":  "Foto lista — busca el nombre para confirmar cuál es.",
     "searchPlaceholder":  "Buscar cerveza por nombre…",
     "notFoundBtn":        "¿No la encontrás? Sugerirla",
-    "alreadyOwnedHint":   "Ya tenés esta cerveza en tu Cuaderno — esto se va a sumar como una nueva cata.",
+    "alreadyOwnedHint":   "Ya tienes esta cerveza en tu Cuaderno — esto se sumará como una nueva cata.",
     "commentLabel":       "Anécdota o comentario (opcional)",
-    "commentPlaceholder": "¿Algo para agregar? Podés hacerlo después también...",
-    "saveError":          "No pudimos guardarla. Probá de nuevo.",
+    "commentPlaceholder": "¿Algo que añadir? Puedes hacerlo después también...",
+    "saveError":          "No pudimos guardarla. Inténtalo de nuevo.",
     "saving":             "Guardando…",
     "confirmBtn":         "✓ Registrar",
     "backBtn":            "← Volver a buscar"
@@ -303,21 +308,21 @@
     "step1Title":       "Foto de la cerveza",
     "step1Subtitle":    "Sacale una foto ahora mismo — no se puede elegir una de la galería.",
     "step2Title":       "Ahora una selfie",
-    "step2Subtitle":    "Sacate una selfie enseguida, como en BeReal, para confirmar que sos vos.",
+    "step2Subtitle":    "Hazte una selfie enseguida, como en BeReal, para confirmar que eres tú.",
     "captureBtn":       "Tomar foto",
-    "cameraError":      "No pudimos acceder a la cámara. Revisá los permisos de la app y volvé a intentar.",
+    "cameraError":      "No pudimos acceder a la cámara. Revisa los permisos de la app y vuelve a intentarlo.",
     "uploading":        "Subiendo…",
-    "error":            "No pudimos procesar la foto. Probá de nuevo."
+    "error":            "No pudimos procesar la foto. Inténtalo de nuevo."
   },
   "barcode": {
     "scanBtn":          "Escanear código de barras",
     "scannerTitle":     "Escaneá el código",
     "instructions":     "Apuntá la cámara al código de barras de la botella o lata",
-    "permissionError":  "No pudimos acceder a la cámara. Revisá los permisos de la app y volvé a intentar, o buscá la cerveza por nombre.",
-    "scanError":        "Hubo un problema escaneando. Volvé a intentar, o buscá la cerveza por nombre.",
+    "permissionError":  "No pudimos acceder a la cámara. Revisa los permisos de la app y vuelve a intentarlo, o busca la cerveza por nombre.",
+    "scanError":        "Hubo un problema escaneando. Vuelve a intentarlo, o busca la cerveza por nombre.",
     "closeBtn":         "Cerrar",
     "notFoundTitle":    "No encontramos esa cerveza",
-    "notFoundBody":     "Este código de barras todavía no está en el catálogo. Podés sugerirla o buscarla por nombre.",
+    "notFoundBody":     "Este código de barras todavía no está en el catálogo. Puedes sugerirla o buscarla por nombre.",
     "suggestBtn":       "Sugerir esta cerveza"
   },
   "suggest": {
@@ -339,13 +344,13 @@
   "suggestGlass": {
     "btn":           "Sugerir copa",
     "title":         "Sugerir copa",
-    "subtitle":      "¿Falta alguna copa en el catálogo? Contanos y la revisaremos.",
+    "subtitle":      "¿Falta alguna copa en el catálogo? Cuéntanoslo y la revisaremos.",
     "nombreLabel":   "Nombre de la copa",
     "nombrePlaceholder": "p. ej. Copa Delirium",
     "marcaLabel":    "Marca / Cervecería",
     "marcaPlaceholder": "p. ej. Huyghe",
     "descripcionLabel": "Descripción breve",
-    "descripcionPlaceholder": "Contanos algo sobre esta copa...",
+    "descripcionPlaceholder": "Cuéntanos algo sobre esta copa...",
     "beerLabel":     "¿Se asocia a una cerveza del catálogo? (opcional)",
     "beerSearchPlaceholder": "Buscar cerveza…",
     "beerRemove":    "Quitar asociación",
@@ -447,14 +452,14 @@
   },
   "quickTasting": {
     "title":              "Nueva cata",
-    "photoPlaceholder":   "Tocá para sacar/elegir foto",
+    "photoPlaceholder":   "Toca para sacar/elegir foto",
     "commentPlaceholder": "¿Cómo estuvo esta vez?",
     "saving":             "Guardando...",
     "saveBtn":            "Guardar cata · +3 XP",
     "error":              "No se pudo guardar la cata. Inténtalo de nuevo."
   },
   "hideEntry": {
-    "pickBeerTitle":     "¿Qué cerveza querés ocultar?",
+    "pickBeerTitle":     "¿Qué cerveza quieres ocultar?",
     "searchBeerPlaceholder": "Buscar cerveza...",
     "noBeers":           "Todavía no tienes ninguna cerveza en el cuaderno.",
     "title":             "Ocultar esta cerveza de...",
@@ -541,7 +546,7 @@
     "disabledWeekly":      "No disponible en modo Cervezas Verificadas",
     "notInRankingBeers":   "Aún no apareces — sube fotos de tus cervezas para entrar.",
     "notInRankingXP":      "Aún no apareces en el ranking — registra tu primera cerveza para entrar.",
-    "notInRankingLitros":  "Aún no apareces — cargá el volumen de alguna cata para entrar.",
+    "notInRankingLitros":  "Aún no apareces — carga el volumen de alguna cata para entrar.",
     "onlyYou":             "Solo apareces tú. Invita amigos para tener más competencia.",
     "leagueBase":          "Liga Base",
     "leagueN":             "Liga {{n}}",
@@ -978,5 +983,30 @@
         "description": "Exclusivo para quienes ya alcanzaron el Prestigio."
       }
     }
+  },
+  "nativeNav": {
+    "bar": "Barra",
+    "logbook": "Bitácora",
+    "tavern": "Taberna",
+    "profile": "Perfil",
+    "quickRegister": "Registro rápido"
+  },
+  "perfilHub": {
+    "viewProfile": "Ver mi perfil",
+    "challenges": "Retos",
+    "level": "Nivel {{level}}",
+    "logoutConfirm": "¿Seguro que quieres cerrar sesión?",
+    "cancel": "Cancelar",
+    "defaultUser": "Usuario"
+  },
+  "footer": {
+    "title": "Atención al Cliente",
+    "support": "Soporte",
+    "legal": "Política de Privacidad y Términos"
+  },
+  "errorBoundary": {
+    "title": "Ha ocurrido un error",
+    "body": "Algo ha fallado en la app. Recarga para volver a intentarlo.",
+    "reload": "Recargar"
   }
 }

@@ -1,4 +1,9 @@
 {
+  "common": {
+    "loadError":      "Couldn't load. Check your connection.",
+    "loadErrorStale": "Offline — showing the last saved data.",
+    "retry":          "Retry"
+  },
   "username": {
     "label":            "Username",
     "placeholder":      "your_handle",
@@ -978,5 +983,30 @@
         "description": "Exclusive for those who've reached Prestige."
       }
     }
+  },
+  "nativeNav": {
+    "bar": "Bar",
+    "logbook": "Logbook",
+    "tavern": "Tavern",
+    "profile": "Profile",
+    "quickRegister": "Quick register"
+  },
+  "perfilHub": {
+    "viewProfile": "View my profile",
+    "challenges": "Challenges",
+    "level": "Level {{level}}",
+    "logoutConfirm": "Are you sure you want to log out?",
+    "cancel": "Cancel",
+    "defaultUser": "User"
+  },
+  "footer": {
+    "title": "Customer Support",
+    "support": "Support",
+    "legal": "Privacy Policy & Terms"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "body": "The app hit an error. Reload to try again.",
+    "reload": "Reload"
   }
 }

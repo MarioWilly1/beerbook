@@ -3,24 +3,43 @@ import { supabase } from "../services/supabase";
 import { getLevelInfo } from "../utils/xp";
 import { isStreakActive } from "../utils/streak";
 
+const EMPTY_STATS = {
+  xp: 0, lifetimeXP: 0, level: 1, beers: 0, verifiedBeers: 0,
+  currentStreak: 0, longestStreak: 0,
+  prestige: 0, prestigeThreshold: null, canPrestige: false,
+};
+
+// Cada mount de este hook (ej. PerfilHub se desmonta/remonta al cambiar de
+// pestaña) arranca en EMPTY_STATS — sin esta caché, un remount en modo
+// avión mostraba "Nivel 1" aunque el usuario ya tuviera Nivel 4 cargado
+// antes de perder la conexión. Guardamos el último dato bueno por usuario
+// para que un fallo de red muestre el último dato real, no un default.
+const cacheKey = (uid) => `ribeers:userStats:${uid}`;
+const cacheGet = (uid) => {
+  try { return JSON.parse(localStorage.getItem(cacheKey(uid))); } catch { return null; }
+};
+const cacheSet = (uid, data) => {
+  try { localStorage.setItem(cacheKey(uid), JSON.stringify(data)); } catch { /* storage no disponible: no es crítico */ }
+};
+
 export const useUserStats = () => {
-  const [stats, setStats] = useState({
-    xp: 0, lifetimeXP: 0, level: 1, beers: 0, verifiedBeers: 0,
-    currentStreak: 0, longestStreak: 0,
-    prestige: 0, prestigeThreshold: null, canPrestige: false,
-  });
+  const [stats, setStats] = useState(EMPTY_STATS);
+  // Distingue "no hay sesión" (vacío real) de "falló la consulta" (error) —
+  // antes ambos casos pisaban `stats` con el mismo default en silencio, así
+  // que un fallo de red parecía "perdiste tu progreso" (ej. Nivel 4 -> 1).
+  // En error se conserva el último `stats` bueno tal cual estaba.
+  const [error, setError] = useState(null);
 
   const fetchStats = async (session) => {
     if (!session) {
-      setStats({
-        xp: 0, lifetimeXP: 0, level: 1, beers: 0, verifiedBeers: 0,
-        currentStreak: 0, longestStreak: 0,
-        prestige: 0, prestigeThreshold: null, canPrestige: false,
-      });
+      setStats(EMPTY_STATS);
+      setError(null);
       return;
     }
 
     const uid = session.user.id;
+    const cached = cacheGet(uid);
+    if (cached) setStats(cached);
 
     const [beersRes, achRes, badgesRes, challengesRes, profileRes] = await Promise.all([
       supabase.from("user_beers").select('"XP", user_photo_url').eq("user_id", uid),
@@ -33,11 +52,22 @@ export const useUserStats = () => {
         .single(),
     ]);
 
+    const firstError = beersRes.error || achRes.error || badgesRes.error
+      || challengesRes.error || profileRes.error;
+    if (firstError) {
+      setError(firstError);
+      return;
+    }
+
     // El umbral depende del prestige actual del usuario (cada Prestigio
     // siguiente pide más nivel) — necesita el valor recién resuelto arriba.
     const thresholdRes = await supabase.rpc("get_prestige_threshold", {
       p_current_prestige: profileRes.data?.prestige || 0,
     });
+    if (thresholdRes.error) {
+      setError(thresholdRes.error);
+      return;
+    }
 
     const beerData     = beersRes.data || [];
     const beerXP       = beerData.reduce((s, b) => s + (b.XP || 0), 0);
@@ -52,7 +82,7 @@ export const useUserStats = () => {
     const prestigeThreshold = thresholdRes.data ?? null;
     const streakActive = isStreakActive(profileRes.data?.last_activity_date);
 
-    setStats({
+    const newStats = {
       xp: cycleXP,
       lifetimeXP,
       beers: beerData.length,
@@ -63,7 +93,10 @@ export const useUserStats = () => {
       prestige: profileRes.data?.prestige || 0,
       prestigeThreshold,
       canPrestige: prestigeThreshold != null && level >= prestigeThreshold,
-    });
+    };
+    setError(null);
+    setStats(newStats);
+    cacheSet(uid, newStats);
   };
 
   useEffect(() => {
@@ -81,5 +114,5 @@ export const useUserStats = () => {
     fetchStats(session);
   };
 
-  return { stats, refetch };
+  return { stats, error, refetch };
 };

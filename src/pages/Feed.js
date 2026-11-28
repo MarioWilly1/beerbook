@@ -10,6 +10,7 @@ import Lightbox from "../components/Lightbox";
 import ReactionBar from "../components/ReactionBar";
 import StoryBar from "../components/StoryBar";
 import ReportEntryModal from "../components/ReportEntryModal";
+import InlineError from "../components/InlineError";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import NativePullToRefresh from "../components/NativePullToRefresh";
 
@@ -138,7 +139,7 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
 
 const Feed = () => {
   const { t } = useTranslation();
-  const { feed, loading, refetch } = useFeed();
+  const { feed, loading, error, refetch } = useFeed();
   const { reactionsMap, toggleReaction, currentUserId } = useFeedReactions(feed);
   const [reportTarget, setReportTarget] = useState(null);
 
@@ -155,7 +156,9 @@ const Feed = () => {
         {t("feed.subtitle")}
       </p>
 
-      {feed.length === 0 ? (
+      {error && <InlineError onRetry={refetch} stale={feed.length > 0} />}
+
+      {error && feed.length === 0 ? null : feed.length === 0 ? (
         <div style={emptyStyle}>
           <p style={{ fontSize: 40, margin: "0 0 12px" }}>🍺</p>
           <p style={{ margin: 0, fontWeight: 600, color: "#f0e4cc" }}>{t("feed.empty.title")}</p>

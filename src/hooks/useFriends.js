@@ -6,6 +6,9 @@ export const useFriends = () => {
   const [sentRequests, setSentRequests]         = useState([]);
   const [receivedRequests, setReceivedRequests] = useState([]);
   const [loading, setLoading]                   = useState(true);
+  // Conserva amigos/solicitudes previos si falla el fetch, en vez de
+  // vaciarlos — distingue "sin amigos" (vacío real) de "no se pudo consultar".
+  const [error, setError]                       = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -18,6 +21,13 @@ export const useFriends = () => {
       supabase.from("friendship_requests").select("receiver_id").eq("sender_id", uid),
       supabase.from("friendship_requests").select("sender_id, created_at").eq("receiver_id", uid),
     ]);
+
+    const firstError = fsRes.error || sentRes.error || rcvRes.error;
+    if (firstError) {
+      setError(firstError);
+      setLoading(false);
+      return;
+    }
 
     const friendIds   = (fsRes.data   || []).map((r) => r.friend_id);
     const receiverIds = (sentRes.data || []).map((r) => r.receiver_id);
@@ -38,6 +48,7 @@ export const useFriends = () => {
       avatar_url: profileMap[id]?.avatar_url || null,
     });
 
+    setError(null);
     setFriends(friendIds.map(resolve));
     setSentRequests(receiverIds.map(resolve));
     setReceivedRequests(
@@ -75,7 +86,7 @@ export const useFriends = () => {
   };
 
   return {
-    friends, sentRequests, receivedRequests, loading,
+    friends, sentRequests, receivedRequests, loading, error,
     refetch: load, sendRequest, acceptRequest, rejectRequest, removeFriend,
   };
 };

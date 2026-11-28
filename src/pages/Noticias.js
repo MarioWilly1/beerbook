@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LinkExternalIcon } from "@primer/octicons-react";
 import { supabase } from "../services/supabase";
+import InlineError from "../components/InlineError";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 
 const CATEGORY_EMOJI = { general: "🍺", redes: "📱" };
@@ -47,18 +48,26 @@ const Noticias = () => {
   const { t, i18n } = useTranslation();
   const [news, setNews]       = useState([]);
   const [loading, setLoading] = useState(true);
+  // Conserva las noticias ya cargadas si falla el fetch, distinguiendo
+  // "sin noticias" (vacío real) de "no se pudo consultar" (error).
+  const [error, setError]     = useState(null);
 
-  useEffect(() => {
-    const load = async () => {
-      const { data } = await supabase
-        .from("news")
-        .select("id, title, body, link_url, category, published_at")
-        .order("published_at", { ascending: false });
+  const load = async () => {
+    setLoading(true);
+    const { data, error: err } = await supabase
+      .from("news")
+      .select("id, title, body, link_url, category, published_at")
+      .order("published_at", { ascending: false });
+    if (err) {
+      setError(err);
+    } else {
+      setError(null);
       setNews(data || []);
-      setLoading(false);
-    };
-    load();
-  }, []);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { load(); }, []);
 
   if (loading) return <p style={{ padding: 24, color: "#9a7d62" }}>{t("noticias.loading")}</p>;
 
@@ -69,7 +78,9 @@ const Noticias = () => {
         {t("noticias.subtitle")}
       </p>
 
-      {news.length === 0 ? (
+      {error && <InlineError onRetry={load} stale={news.length > 0} />}
+
+      {error && news.length === 0 ? null : news.length === 0 ? (
         <div style={emptyStyle}>
           <p style={{ fontSize: 40, margin: "0 0 12px" }}>📰</p>
           <p style={{ margin: 0, fontWeight: 600, color: "#f0e4cc" }}>{t("noticias.empty.title")}</p>

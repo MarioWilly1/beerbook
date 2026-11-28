@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
 import AvatarFrame from "../components/AvatarFrame";
 import PrestigeBadge from "../components/PrestigeBadge";
 import ChallengesModal from "../components/ChallengesModal";
 import ConfirmModal from "../components/ConfirmModal";
 import { useUserStats } from "../hooks/useUserStats";
+import InlineError from "../components/InlineError";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import {
   TrophyIcon, ShieldIcon, TagIcon, MegaphoneIcon, InfoIcon,
@@ -17,12 +19,13 @@ import {
 // Configuración, Retos) se agrupa acá como un menú. No duplica lógica: cada
 // ítem navega a la misma ruta/página que ya existe, o abre el mismo modal.
 const PerfilHub = ({ session, profile }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const { stats } = useUserStats();
+  const { stats, error: statsError, refetch: refetchStats } = useUserStats();
   const [showChallenges, setShowChallenges] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  const username = profile?.username || session?.user?.email || "Usuario";
+  const username = profile?.username || session?.user?.email || t("perfilHub.defaultUser");
 
   const handleLogout = async () => {
     setShowLogoutConfirm(false);
@@ -31,6 +34,8 @@ const PerfilHub = ({ session, profile }) => {
 
   return (
     <div style={pageStyle}>
+      {statsError && <InlineError onRetry={refetchStats} stale />}
+
       <div
         onClick={() => navigate(`/perfil/${session?.user?.id}`)}
         style={headerStyle}
@@ -43,35 +48,35 @@ const PerfilHub = ({ session, profile }) => {
         />
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={nameStyle}>{username}</p>
-          <p style={levelStyle}>Nivel {stats.level}</p>
+          <p style={levelStyle}>{t("perfilHub.level", { level: stats.level })}</p>
         </div>
         {stats.prestige > 0 && <PrestigeBadge prestige={stats.prestige} size="row" cupSize={32} />}
         <ChevronRightIcon size={16} />
       </div>
 
       <div style={menuStyle}>
-        <MenuRow Icon={PersonIcon} label="Ver mi perfil" onClick={() => navigate(`/perfil/${session?.user?.id}`)} />
-        <MenuRow Icon={TrophyIcon} label="El Palmarés" onClick={() => navigate("/logros")} />
-        <MenuRow Icon={ShieldIcon} label="Ligas" onClick={() => navigate("/ranking")} />
-        <MenuRow Icon={TagIcon} label="La Trastienda" onClick={() => navigate("/tienda")} />
-        <MenuRow Icon={MegaphoneIcon} label="Noticias" onClick={() => navigate("/noticias")} />
-        <MenuRow Icon={GiftIcon} label="Retos" onClick={() => setShowChallenges(true)} />
-        <MenuRow Icon={InfoIcon} label="Historia" onClick={() => navigate("/sobre-nosotros")} />
-        <MenuRow Icon={GearIcon} label="Configuración" onClick={() => navigate("/configuracion")} />
+        <MenuRow Icon={PersonIcon} label={t("perfilHub.viewProfile")} onClick={() => navigate(`/perfil/${session?.user?.id}`)} />
+        <MenuRow Icon={TrophyIcon} label={t("nav.achievements")} onClick={() => navigate("/logros")} />
+        <MenuRow Icon={ShieldIcon} label={t("nav.ranking")} onClick={() => navigate("/ranking")} />
+        <MenuRow Icon={TagIcon} label={t("nav.shop")} onClick={() => navigate("/tienda")} />
+        <MenuRow Icon={MegaphoneIcon} label={t("nav.tabNoticias")} onClick={() => navigate("/noticias")} />
+        <MenuRow Icon={GiftIcon} label={t("perfilHub.challenges")} onClick={() => setShowChallenges(true)} />
+        <MenuRow Icon={InfoIcon} label={t("nav.about")} onClick={() => navigate("/sobre-nosotros")} />
+        <MenuRow Icon={GearIcon} label={t("nav.settings")} onClick={() => navigate("/configuracion")} />
       </div>
 
       <div style={menuStyle}>
-        <MenuRow Icon={SignOutIcon} label="Cerrar sesión" danger onClick={() => setShowLogoutConfirm(true)} />
+        <MenuRow Icon={SignOutIcon} label={t("nav.logout")} danger onClick={() => setShowLogoutConfirm(true)} />
       </div>
 
       {showChallenges && <ChallengesModal onClose={() => setShowChallenges(false)} />}
 
       {showLogoutConfirm && (
         <ConfirmModal
-          title="Cerrar sesión"
-          message="¿Seguro que querés cerrar sesión?"
-          confirmLabel="Cerrar sesión"
-          cancelLabel="Cancelar"
+          title={t("nav.logout")}
+          message={t("perfilHub.logoutConfirm")}
+          confirmLabel={t("nav.logout")}
+          cancelLabel={t("perfilHub.cancel")}
           danger
           onConfirm={handleLogout}
           onCancel={() => setShowLogoutConfirm(false)}

@@ -5,13 +5,14 @@ import { useFriends } from "../hooks/useFriends";
 import { checkSocialAchievements } from "../utils/achievements";
 import { useUserStats } from "../hooks/useUserStats";
 import Avatar from "../components/Avatar";
+import InlineError from "../components/InlineError";
 import { useDM } from "../hooks/useDM";
 import { CommentIcon } from "@primer/octicons-react";
 
 const Amigos = () => {
   const { t } = useTranslation();
   const { openDM } = useDM();
-  const { friends, sentRequests, receivedRequests, loading, sendRequest, acceptRequest, rejectRequest, removeFriend } = useFriends();
+  const { friends, sentRequests, receivedRequests, loading, error, refetch, sendRequest, acceptRequest, rejectRequest, removeFriend } = useFriends();
   const { refetch: refetchStats } = useUserStats();
   const [searchTerm, setSearchTerm]     = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -75,6 +76,7 @@ const Amigos = () => {
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
+      {error && <InlineError onRetry={refetch} stale={friends.length > 0} />}
       <h2 style={{ margin: "0 0 4px" }}>👥 {t("friends.title")}</h2>
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>
         {t("friends.count", { count: friends.length })}

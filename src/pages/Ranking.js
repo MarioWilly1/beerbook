@@ -10,6 +10,7 @@ import AvatarFrame from "../components/AvatarFrame";
 import EquippedTag from "../components/EquippedTag";
 import PrestigeBadge from "../components/PrestigeBadge";
 import ReportUserEntriesModal from "../components/ReportUserEntriesModal";
+import InlineError from "../components/InlineError";
 import { TrophyIcon, CalendarIcon, PeopleIcon, StarIcon, BeakerIcon, FlagIcon } from "@primer/octicons-react";
 
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -237,7 +238,7 @@ const Ranking = () => {
     rankingTotal, rankingSemanal, rankingAmigos,
     rankingTotalBeers, rankingAmigosBeers,
     rankingTotalLitros, rankingAmigosLitros, rankingSemanalLitros,
-    loading, currentUserId,
+    loading, error, refetch, currentUserId,
   } = useRanking(league);
 
   const navigate = useNavigate();
@@ -324,6 +325,8 @@ const Ranking = () => {
 
   return (
     <>
+      {error && <InlineError onRetry={refetch} stale={list.length > 0} />}
+
       {/* Consent modal */}
       {showConsent && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999, padding: 20 }}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
 
 // Ranking dentro de una liga de Prestigio (league = valor de profiles.prestige
@@ -14,48 +14,57 @@ export const useRanking = (league) => {
   const [rankingSemanalLitros, setRankingSemanalLitros] = useState([]);
   const [loading,            setLoading]            = useState(true);
   const [currentUserId,      setCurrentUserId]      = useState(null);
+  // Si falla alguna de las 8 consultas se conserva el ranking que ya había
+  // en pantalla (en vez de pisarlo con listas vacías) y se marca `error`.
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (league == null) return;
+    setLoading(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    setCurrentUserId(session?.user?.id || null);
 
-    const load = async () => {
-      setLoading(true);
-      const { data: { session } } = await supabase.auth.getSession();
-      setCurrentUserId(session?.user?.id || null);
+    const results = await Promise.all([
+      supabase.rpc("get_ranking_global",         { p_prestige: league }),
+      supabase.rpc("get_ranking_semanal",        { p_prestige: league }),
+      supabase.rpc("get_ranking_amigos",         { p_prestige: league }),
+      supabase.rpc("get_ranking_global_beers",   { p_prestige: league }),
+      supabase.rpc("get_ranking_amigos_beers",   { p_prestige: league }),
+      supabase.rpc("get_ranking_global_litros",  { p_prestige: league }),
+      supabase.rpc("get_ranking_amigos_litros",  { p_prestige: league }),
+      supabase.rpc("get_ranking_semanal_litros", { p_prestige: league }),
+    ]);
 
-      const [
-        totalRes, semanalRes, amigosRes, totalBeersRes, amigosBeersRes,
-        totalLitrosRes, amigosLitrosRes, semanalLitrosRes,
-      ] = await Promise.all([
-        supabase.rpc("get_ranking_global",         { p_prestige: league }),
-        supabase.rpc("get_ranking_semanal",        { p_prestige: league }),
-        supabase.rpc("get_ranking_amigos",         { p_prestige: league }),
-        supabase.rpc("get_ranking_global_beers",   { p_prestige: league }),
-        supabase.rpc("get_ranking_amigos_beers",   { p_prestige: league }),
-        supabase.rpc("get_ranking_global_litros",  { p_prestige: league }),
-        supabase.rpc("get_ranking_amigos_litros",  { p_prestige: league }),
-        supabase.rpc("get_ranking_semanal_litros", { p_prestige: league }),
-      ]);
-
-      setRankingTotal(totalRes.data             || []);
-      setRankingSemanal(semanalRes.data         || []);
-      setRankingAmigos(amigosRes.data           || []);
-      setRankingTotalBeers(totalBeersRes.data   || []);
-      setRankingAmigosBeers(amigosBeersRes.data || []);
-      setRankingTotalLitros(totalLitrosRes.data     || []);
-      setRankingAmigosLitros(amigosLitrosRes.data   || []);
-      setRankingSemanalLitros(semanalLitrosRes.data || []);
+    const firstError = results.find((r) => r.error)?.error;
+    if (firstError) {
+      setError(firstError);
       setLoading(false);
-    };
+      return;
+    }
+    const [
+      totalRes, semanalRes, amigosRes, totalBeersRes, amigosBeersRes,
+      totalLitrosRes, amigosLitrosRes, semanalLitrosRes,
+    ] = results;
 
-    load();
+    setError(null);
+    setRankingTotal(totalRes.data             || []);
+    setRankingSemanal(semanalRes.data         || []);
+    setRankingAmigos(amigosRes.data           || []);
+    setRankingTotalBeers(totalBeersRes.data   || []);
+    setRankingAmigosBeers(amigosBeersRes.data || []);
+    setRankingTotalLitros(totalLitrosRes.data     || []);
+    setRankingAmigosLitros(amigosLitrosRes.data   || []);
+    setRankingSemanalLitros(semanalLitrosRes.data || []);
+    setLoading(false);
   }, [league]);
+
+  useEffect(() => { load(); }, [load]);
 
   return {
     rankingTotal, rankingSemanal, rankingAmigos,
     rankingTotalBeers, rankingAmigosBeers,
     rankingTotalLitros, rankingAmigosLitros, rankingSemanalLitros,
-    loading, currentUserId,
+    loading, error, refetch: load, currentUserId,
   };
 };
 
@@ -64,13 +73,22 @@ export const useRanking = (league) => {
 export const useLeagues = () => {
   const [leagues, setLeagues] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    supabase.rpc("get_active_prestige_leagues").then(({ data }) => {
-      setLeagues(data || []);
+  const load = useCallback(() => {
+    setLoading(true);
+    supabase.rpc("get_active_prestige_leagues").then(({ data, error: err }) => {
+      if (err) {
+        setError(err);
+      } else {
+        setError(null);
+        setLeagues(data || []);
+      }
       setLoading(false);
     });
   }, []);
 
-  return { leagues, loading };
+  useEffect(() => { load(); }, [load]);
+
+  return { leagues, loading, error, refetch: load };
 };

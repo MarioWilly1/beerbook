@@ -1,4 +1,9 @@
 {
+  "common": {
+    "loadError":      "Laden fehlgeschlagen. Internetverbindung prüfen.",
+    "loadErrorStale": "Offline — zeigt die zuletzt gespeicherten Daten.",
+    "retry":          "Erneut versuchen"
+  },
   "username": {
     "label":            "Benutzername",
     "placeholder":      "dein_name",
@@ -978,5 +983,30 @@
         "description": "Exklusiv für alle, die bereits Prestige erreicht haben."
       }
     }
+  },
+  "nativeNav": {
+    "bar": "Theke",
+    "logbook": "Logbuch",
+    "tavern": "Taverne",
+    "profile": "Profil",
+    "quickRegister": "Schnell eintragen"
+  },
+  "perfilHub": {
+    "viewProfile": "Mein Profil ansehen",
+    "challenges": "Herausforderungen",
+    "level": "Level {{level}}",
+    "logoutConfirm": "Möchtest du dich wirklich abmelden?",
+    "cancel": "Abbrechen",
+    "defaultUser": "Nutzer"
+  },
+  "footer": {
+    "title": "Kundenservice",
+    "support": "Support",
+    "legal": "Datenschutz & Nutzungsbedingungen"
+  },
+  "errorBoundary": {
+    "title": "Etwas ist schiefgelaufen",
+    "body": "In der App ist ein Fehler aufgetreten. Lade neu und versuche es erneut.",
+    "reload": "Neu laden"
   }
 }

@@ -10,13 +10,15 @@ import { supabase } from "../services/supabase";
 export const useCollectibleGlasses = () => {
   const [items, setItems]     = useState([]);
   const [loading, setLoading] = useState(true);
+  // Conserva el catálogo ya mostrado si falla el fetch, en vez de vaciarlo.
+  const [error, setError]     = useState(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { setLoading(false); return; }
 
-    const [{ data: catalog }, { data: userGlasses }] = await Promise.all([
+    const [catalogRes, userGlassesRes] = await Promise.all([
       supabase
         .from("glasses")
         .select("id, nombre, marca, descripcion, foto_url, rareza, beer_id"),
@@ -26,18 +28,25 @@ export const useCollectibleGlasses = () => {
         .eq("user_id", session.user.id),
     ]);
 
-    const ownedMap = new Map((userGlasses || []).map((r) => [r.glass_id, r.user_photo_url]));
-    const merged = (catalog || []).map((glass) => ({
+    if (catalogRes.error || userGlassesRes.error) {
+      setError(catalogRes.error || userGlassesRes.error);
+      setLoading(false);
+      return;
+    }
+
+    const ownedMap = new Map((userGlassesRes.data || []).map((r) => [r.glass_id, r.user_photo_url]));
+    const merged = (catalogRes.data || []).map((glass) => ({
       ...glass,
       owned: ownedMap.has(glass.id),
       userPhotoUrl: ownedMap.get(glass.id) || null,
     }));
 
+    setError(null);
     setItems(merged);
     setLoading(false);
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  return { items, loading, refetch: fetchData };
+  return { items, loading, error, refetch: fetchData };
 };

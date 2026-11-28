@@ -5,6 +5,7 @@ import { compressImage, uploadUserGlassPhoto, uploadGlassSuggestionPhoto } from 
 import { hashToString } from "../utils/perceptualHash";
 import { useCollectibleGlasses } from "../hooks/useCollectibleGlasses";
 import GlassCollectionCard from "../components/GlassCollectionCard";
+import InlineError from "../components/InlineError";
 import { RAREZA_EMOJI } from "../utils/rareza";
 import { XIcon, DeviceCameraIcon, PlusIcon, SearchIcon } from "@primer/octicons-react";
 
@@ -373,7 +374,7 @@ const SuggestGlassModal = ({ onClose }) => {
 // ── GlassesTab (main) ──────────────────────────────────────────────────────────
 const GlassesTab = () => {
   const { t } = useTranslation();
-  const { items, loading, refetch } = useCollectibleGlasses();
+  const { items, loading, error, refetch } = useCollectibleGlasses();
   const [nameSearch, setNameSearch]     = useState("");
   const [rarezaFilter, setRarezaFilter] = useState("all");
   const [showFilter, setShowFilter]     = useState("all");
@@ -405,6 +406,7 @@ const GlassesTab = () => {
 
   return (
     <div>
+      {error && <InlineError onRetry={refetch} stale={items.length > 0} />}
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
         <button
           onClick={() => setSuggestModal(true)}

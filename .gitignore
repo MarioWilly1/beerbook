@@ -32,3 +32,7 @@ desktop.ini
 
 # capturas/logcat del device-check.ps1 (salida local, no versionar binarios)
 /tools/device-check-out
+
+# configuracion de editor/IDE local (cada quien la suya)
+.idea/
+.vscode/

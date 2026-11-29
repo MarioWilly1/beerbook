@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../services/supabase";
 import DateInput from "../components/DateInput";
 import UsernameField from "../components/UsernameField";
+import { saveProfile } from "../utils/saveProfile";
 import { EyeIcon, EyeClosedIcon } from "@primer/octicons-react";
 
 const isOver18 = (dateStr) => {
@@ -80,7 +81,7 @@ const RegisterPage = ({ initialEmail = "", onSwitchToLogin, onProfileCreated }) 
     }
 
     if (!ageConfirmed) {
-      setError("Debés confirmar que eres mayor de 18 años para crear una cuenta.");
+      setError("Debes confirmar que eres mayor de 18 años para crear una cuenta.");
       return;
     }
 
@@ -105,19 +106,16 @@ const RegisterPage = ({ initialEmail = "", onSwitchToLogin, onProfileCreated }) 
 
     if (data.session) {
       // Email confirmation disabled — user is logged in immediately
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .upsert({ id: data.session.user.id, nombre: nombre.trim() || "Usuario", username })
-        // Sin "nombre" en el .select() — la columna está restringida a
-        // nivel de Postgres (ver 20260826000000_restrict_profiles_nombre_column.sql),
-        // pedirla acá haría fallar el upsert entero con 403.
-        .select("id, username")
-        .single();
+      const { data: profileData, error: profileError } = await saveProfile(
+        supabase,
+        data.session.user.id,
+        { nombre: nombre.trim() || "Usuario", username }
+      );
 
       // 23505 = choque de unicidad — alguien tomó el mismo apodo justo
       // ahora, en la ventana entre el chequeo en vivo y este guardado.
       // La sesión ya existe (auth.signUp ya corrió), así que se puede
-      // reintentar el upsert con otro apodo sin perder nada.
+      // reintentar el guardado con otro apodo sin perder nada.
       if (profileError) {
         setError(
           profileError.code === "23505"

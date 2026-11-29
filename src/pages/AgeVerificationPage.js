@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { supabase } from "../services/supabase";
 import DateInput from "../components/DateInput";
 import UsernameField from "../components/UsernameField";
+import { saveProfile } from "../utils/saveProfile";
 
 const isOver18 = (dateStr) => {
   if (!dateStr) return true;
@@ -102,7 +103,7 @@ const AgeVerificationPage = ({ session, onComplete }) => {
     }
 
     if (!ageConfirmed) {
-      setError("Debés confirmar que eres mayor de 18 años para continuar.");
+      setError("Debes confirmar que eres mayor de 18 años para continuar.");
       return;
     }
 
@@ -113,13 +114,10 @@ const AgeVerificationPage = ({ session, onComplete }) => {
 
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .upsert({ id: session.user.id, nombre: nombre.trim() || "Usuario", username })
-      // Sin "nombre" — columna restringida a nivel de Postgres (ver
-      // 20260826000000_restrict_profiles_nombre_column.sql).
-      .select("id, username")
-      .single();
+    const { data, error } = await saveProfile(supabase, session.user.id, {
+      nombre: nombre.trim() || "Usuario",
+      username,
+    });
 
     if (error) {
       setError(

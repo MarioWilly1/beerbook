@@ -6,6 +6,8 @@ import { checkSocialAchievements } from "../utils/achievements";
 import { useUserStats } from "../hooks/useUserStats";
 import Avatar from "../components/Avatar";
 import InlineError from "../components/InlineError";
+import ConfirmModal from "../components/ConfirmModal";
+import { toastAchievements } from "../utils/toast";
 import { useDM } from "../hooks/useDM";
 import { CommentIcon } from "@primer/octicons-react";
 
@@ -18,6 +20,7 @@ const Amigos = () => {
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching]       = useState(false);
   const [actionMsg, setActionMsg]       = useState("");
+  const [removeTarget, setRemoveTarget] = useState(null);
 
   const handleSearch = async () => {
     if (!searchTerm.trim()) return;
@@ -47,9 +50,7 @@ const Amigos = () => {
     if (session) {
       const newAch = await checkSocialAchievements(session.user.id);
       if (newAch.length > 0) {
-        let msg = `${t("friends.achievementUnlocked")}\n`;
-        newAch.forEach((a) => { msg += `${a.emoji} ${a.nombre} (+${a.xpBonus} XP)\n`; });
-        alert(msg.trim());
+        toastAchievements(newAch);
         refetchStats();
       }
     }
@@ -61,8 +62,11 @@ const Amigos = () => {
     flash(t("friends.requestRejected"));
   };
 
-  const handleRemove = async (friendId) => {
-    if (!window.confirm(t("friends.confirmRemove"))) return;
+  const handleRemove = (friendId) => setRemoveTarget(friendId);
+
+  const confirmRemove = async () => {
+    const friendId = removeTarget;
+    setRemoveTarget(null);
     await removeFriend(friendId);
     flash(t("friends.friendRemoved"));
   };
@@ -166,6 +170,18 @@ const Amigos = () => {
             </div>
           ))}
         </section>
+      )}
+
+      {removeTarget && (
+        <ConfirmModal
+          title={t("friends.removeBtn")}
+          message={t("friends.confirmRemove")}
+          confirmLabel={t("friends.removeBtn")}
+          cancelLabel={t("perfilHub.cancel")}
+          danger
+          onConfirm={confirmRemove}
+          onCancel={() => setRemoveTarget(null)}
+        />
       )}
     </div>
   );

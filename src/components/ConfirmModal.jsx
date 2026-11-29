@@ -32,7 +32,13 @@ const ConfirmModal = ({
   <div
     onClick={onCancel}
     style={{
-      position: "fixed", inset: 0, zIndex: 3000,
+      // Más alto que cualquier otro modal de la app (el mayor existente es
+      // 100000, en BeerFilters/DualPhotoVerification/QuickRegisterModal) -
+      // ConfirmModal confirma acciones que a veces se disparan DESDE otro
+      // modal ya abierto (ej. borrar una cerveza desde su propio formulario
+      // expandido, zIndex 9998 en MiCuaderno.js), así que siempre tiene que
+      // quedar por encima, nunca tapado.
+      position: "fixed", inset: 0, zIndex: 200000,
       background: "rgba(5,4,3,0.82)",
       display: "flex", alignItems: "center", justifyContent: "center",
       padding: 20,

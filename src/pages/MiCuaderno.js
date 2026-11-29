@@ -7,6 +7,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import NativeSectionTitle from "../components/NativeSectionTitle";
 import { getCountryName } from "../utils/countryDisplay";
 import BeerInfoModal from "../components/BeerInfoModal";
+import ConfirmModal from "../components/ConfirmModal";
 import CollectionCard from "../components/CollectionCard";
 import BeerFilters from "../components/BeerFilters";
 import { useMyBeers } from "../hooks/useMyBeers";
@@ -698,6 +699,7 @@ const MiCuaderno = () => {
   const [editableBeers, setEditableBeers] = useState([]);
   const [showImage, setShowImage]         = useState(null);
   const [infoModal, setInfoModal]         = useState(null);
+  const [deleteTarget, setDeleteTarget]   = useState(null);
   const [activeTab, setActiveTab]         = useState("cuaderno");
   const [search, setSearch]               = useState("");
   const [styleFilter, setStyleFilter]     = useState(null);
@@ -881,10 +883,13 @@ const MiCuaderno = () => {
     if (newBadges.length)       { toastBadges(newBadges); }
   };
 
-  const handleDelete = async (beerId) => {
+  const handleDelete = (beerId) => setDeleteTarget(beerId);
+
+  const confirmDelete = async () => {
+    const beerId = deleteTarget;
+    setDeleteTarget(null);
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return;
-    if (!window.confirm(t("notebook.confirmDelete"))) return;
     await supabase.from("user_beers").delete().eq("user_id", session.user.id).eq("beer_id", beerId);
     setEditableBeers((prev) => prev.filter((b) => b.id !== beerId));
     refetchStats();
@@ -1031,6 +1036,17 @@ const MiCuaderno = () => {
           beer={quickTastingTarget}
           onClose={() => setQuickTastingTarget(null)}
           onSaved={handleQuickTastingSaved}
+        />
+      )}
+      {deleteTarget && (
+        <ConfirmModal
+          title={t("notebook.deleteBtn")}
+          message={t("notebook.confirmDelete")}
+          confirmLabel={t("notebook.deleteBtn")}
+          cancelLabel={t("perfilHub.cancel")}
+          danger
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         />
       )}
     </div>

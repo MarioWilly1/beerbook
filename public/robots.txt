@@ -1,3 +1,5 @@
 # https://www.robotstxt.org/robotstxt.html
+# RiBeer's todavia no se lanzo publicamente (marca publica: Chapa y Espuma,
+# @chapa_y_espuma - ver CLAUDE.md) - no debe aparecer indexada en buscadores.
 User-agent: *
-Disallow:
+Disallow: /

@@ -202,7 +202,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             <span style={{
               position: "absolute", top: 6, left: 6,
               background: "rgba(0,0,0,0.7)", color: "#ff8a3d",
-              fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+              fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
               pointerEvents: "none",
             }}>
               🔥 {t("filters.trending")}
@@ -212,7 +212,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             <span style={{
               position: "absolute", bottom: 6, right: 6,
               background: "rgba(0,0,0,0.7)", color: selfiePhotoUrl?.trim() ? "#a366e8" : "#d4af37",
-              fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+              fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
               pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
             }}>
               {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <>📸 {t("beerform.verified")}</>}
@@ -461,7 +461,9 @@ const XpBadge = ({ xp }) => (
   </span>
 );
 
-const infoBtnStyle     = { background: "none", border: "none", color: "#8b6b2e", fontSize: 13, cursor: "pointer", padding: "0 2px", lineHeight: 1, flexShrink: 0, transition: "color 0.15s" };
+// minWidth/minHeight 44px — zona táctil mínima, aunque el ícono visual (13px)
+// se queda chico: el botón crece de forma invisible alrededor, centrado.
+const infoBtnStyle     = { background: "none", border: "none", color: "#8b6b2e", fontSize: 13, cursor: "pointer", padding: 0, lineHeight: 1, flexShrink: 0, transition: "color 0.15s", minWidth: 44, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center" };
 const cardStyle        = { border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", boxShadow: NATIVE_CARD_SHADOW };
 const metaStyle        = { margin: "0 0 4px", fontSize: "11px", color: "#9a7d62" };
 const fieldStyle       = { marginBottom: "8px" };

@@ -17,7 +17,7 @@ const NewsCard = ({ item, t, lang }) => {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
         <span style={{ fontSize: 16 }}>{CATEGORY_EMOJI[item.category] || "🍺"}</span>
         <span style={{ fontSize: 12, color: "#5a4535" }}>{date}</span>
-        <span style={{ fontSize: 11, color: "#5a4535" }}>
+        <span style={{ fontSize: 12, color: "#5a4535" }}>
           · {t(`noticias.category.${item.category}`)}
         </span>
       </div>

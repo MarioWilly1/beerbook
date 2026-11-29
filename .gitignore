@@ -36,3 +36,6 @@ desktop.ini
 # configuracion de editor/IDE local (cada quien la suya)
 .idea/
 .vscode/
+
+# credenciales de prueba para Playwright (storageState / usuario de test) - secreto, no versionar
+tools/.auth.json

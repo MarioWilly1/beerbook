@@ -11,6 +11,7 @@ Toda funcionalidad vive en AMBAS plataformas; solo cambia la interfaz.
 - "RiBeer's" no puede aparecer en redes públicas (marca pública: Chapa y Espuma, @chapa_y_espuma).
 - El nombre real (`profiles.nombre`) es privado: en pantalla se usa `username`.
 - Al añadir una columna a `profiles`, añadir también su `GRANT SELECT` (ya rompió la app 3 veces).
+- Tras cualquier cambio de permisos o columnas de `profiles` (GRANT/REVOKE), probar el registro de un usuario nuevo y la carga del perfil. Un `upsert` con una columna sin SELECT da 403 y bloquea el alta de usuarios (pasó con `nombre`).
 - Migraciones SQL: se aplican a mano en el SQL Editor de Supabase si no hay conexión directa.
 - Textos nuevos: siempre con `t()` y claves en es/en/de a la vez.
 

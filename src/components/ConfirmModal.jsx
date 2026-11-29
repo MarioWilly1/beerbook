@@ -1,4 +1,5 @@
 import React from "react";
+import ReactDOM from "react-dom";
 import { useBackClose } from "../hooks/useBackClose";
 
 // Modal de confirmación genérico y reutilizable ("¿Estás seguro?"), mismo
@@ -7,6 +8,16 @@ import { useBackClose } from "../hooks/useBackClose";
 // acciones de salida/negativas (cerrar sesión, borrar, etc.). Solo se monta
 // mientras está abierto (el padre lo renderiza con `{open && <ConfirmModal/>}`),
 // así que el back físico siempre debe cerrarlo mientras exista.
+//
+// Portal a document.body: en nativo, las pantallas principales viven dentro
+// de NativeSwipeTabs (el pager con swipe), cuyo riel interno siempre tiene
+// un transform aplicado (así es como Embla posiciona las pestañas, incluso
+// en reposo). Un ancestro con transform pasa a ser el "containing block" de
+// cualquier descendiente position:fixed — este modal entonces se centraba
+// relativo al contenido ENTERO de la pestaña (alto variable) en vez de la
+// ventana real, quedando fuera de pantalla en páginas largas como Perfil
+// (se veía bien en pantallas cortas por pura coincidencia). El portal evita
+// el problema de raíz: queda fuera del árbol afectado por ese transform.
 const ConfirmModal = ({
   title,
   message,
@@ -17,7 +28,7 @@ const ConfirmModal = ({
   onCancel,
 }) => {
   useBackClose(onCancel);
-  return (
+  return ReactDOM.createPortal(
   <div
     onClick={onCancel}
     style={{
@@ -52,7 +63,8 @@ const ConfirmModal = ({
         </button>
       </div>
     </div>
-  </div>
+  </div>,
+  document.body
   );
 };
 

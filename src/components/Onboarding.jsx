@@ -236,7 +236,16 @@ const Onboarding = ({ userId, onFinish }) => {
   const finish = useCallback(() => {
     onFinish?.();
     if (userId) {
-      supabase.from("profiles").update({ onboarding_visto: true }).eq("id", userId);
+      // Las consultas de supabase-js son perezosas: solo se envían al hacer
+      // await/.then. Sin esto el update nunca salía y el onboarding volvía a
+      // mostrarse en cada arranque.
+      supabase
+        .from("profiles")
+        .update({ onboarding_visto: true })
+        .eq("id", userId)
+        .then(({ error }) => {
+          if (error) console.error("No se pudo guardar onboarding_visto:", error.message);
+        });
     }
   }, [userId, onFinish]);
 

@@ -237,7 +237,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           </p>
 
           {/* Fila inferior: badge rareza + spacer + íconos + ▼ */}
-          <div style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 3, minWidth: 0 }}>
             {rb && (
               <span style={{
                 fontSize: 9, fontWeight: 700, color: rb.color,
@@ -462,9 +462,10 @@ const XpBadge = ({ xp }) => (
 );
 
 // minWidth/minHeight 44px — zona táctil mínima, aunque el ícono visual (13px)
-// se queda chico: el botón crece de forma invisible alrededor, centrado.
+// se queda chico. OJO: minWidth ocupa sitio en el layout; por eso la fila de la
+// tarjeta usa flexWrap y la rejilla usa minmax(0, 1fr) (si no, ensanchaba las columnas).
 const infoBtnStyle     = { background: "none", border: "none", color: "#8b6b2e", fontSize: 13, cursor: "pointer", padding: 0, lineHeight: 1, flexShrink: 0, transition: "color 0.15s", minWidth: 44, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center" };
-const cardStyle        = { border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", boxShadow: NATIVE_CARD_SHADOW };
+const cardStyle        = { minWidth: 0, border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", boxShadow: NATIVE_CARD_SHADOW };
 const metaStyle        = { margin: "0 0 4px", fontSize: "11px", color: "#9a7d62" };
 const fieldStyle       = { marginBottom: "8px" };
 const labelStyle       = { display: "block", fontSize: "11px", fontWeight: "600", color: "#9a7d62", marginBottom: "3px", textTransform: "uppercase", letterSpacing: "0.4px" };

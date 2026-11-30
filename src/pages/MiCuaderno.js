@@ -1003,7 +1003,7 @@ const MiCuaderno = () => {
               así que no hace falta multi-columna acá. */}
           <div style={{
             display: "grid",
-            gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(auto-fill, minmax(180px, 1fr))",
+            gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fill, minmax(180px, 1fr))",
             gap: "10px",
           }}>
             {visibleBeers.map((beer) => (

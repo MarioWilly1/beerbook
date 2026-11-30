@@ -256,7 +256,7 @@ const clearBtnStyle = {
   display: "flex", alignItems: "center",
 };
 const gridStyle = {
-  display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8,
+  display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8,
 };
 const presetBtnStyle = {
   display: "flex", flexDirection: "column", alignItems: "center",

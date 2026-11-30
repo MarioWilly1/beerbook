@@ -82,8 +82,13 @@ export const useChat = (conversationId) => {
           if (prev.some((m) => m.id === enriched.id)) return prev;
           return [...prev, enriched];
         });
-        // Mark as read while the chat is open
-        supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId });
+        // Mark as read while the chat is open — las consultas de supabase-js
+        // son perezosas: sin .then() esto nunca se enviaba (mismo bug que en
+        // Onboarding.jsx), así que el contador de no leídos nunca bajaba.
+        supabase.rpc("mark_conversation_read", { p_conversation_id: conversationId })
+          .then(({ error }) => {
+            if (error) console.error("No se pudo marcar la conversación como leída:", error.message);
+          });
       })
       .subscribe();
 

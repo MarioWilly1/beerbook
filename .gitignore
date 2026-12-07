@@ -39,3 +39,9 @@ desktop.ini
 
 # credenciales de prueba para Playwright (storageState / usuario de test) - secreto, no versionar
 tools/.auth.json
+
+# skills de agente (Emil Kowalski, Impeccable, etc.) instaladas via `npx skills add`
+# - herramientas locales del agente, no codigo de la app - no se versionan
+/.agents/
+/.claude/skills/
+/skills-lock.json

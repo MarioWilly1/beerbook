@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 
 const TopBar = () => (
   <div style={topBarStyle}>
-    <Link to="/" style={brandLinkStyle}>🍺 RiBeer's</Link>
+    <Link to="/" style={brandLinkStyle}>🍺 Chapa y Espuma</Link>
   </div>
 );
 
@@ -25,7 +25,7 @@ const Legal = () => (
     <div style={contentStyle}>
       <Link to="/" style={backLinkStyle}>← Volver</Link>
 
-      <h1 style={titleStyle}>RiBeer's — Política de Privacidad y Términos de Servicio</h1>
+      <h1 style={titleStyle}>Chapa y Espuma — Política de Privacidad y Términos de Servicio</h1>
       <p style={metaStyle}><strong>Última actualización:</strong> 5 de agosto de 2026 — Versión 0.1 (borrador de trabajo)</p>
 
       <div style={warningBoxStyle}>
@@ -39,13 +39,12 @@ const Legal = () => (
 
       <Section>1. Responsable del tratamiento</Section>
       <P>
-        Mario Fernando Rivero Ramírez (persona física) · DNI 80264821L · 06011 Badajoz, España ·
-        ribeers.app@gmail.com
+        06011 Badajoz, España · ribeers.app@gmail.com
       </P>
       <P>
         A los efectos del Reglamento General de Protección de Datos (RGPD, UE 2016/679) y la Ley Orgánica 3/2018 de
         Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), el responsable del
-        tratamiento de los datos personales recabados a través de la aplicación RiBeer's es la persona indicada
+        tratamiento de los datos personales recabados a través de la aplicación Chapa y Espuma es la persona indicada
         arriba.
       </P>
 
@@ -142,7 +141,7 @@ const Legal = () => (
 
       <Section>9. Menores de edad</Section>
       <P>
-        RiBeer's está dirigida exclusivamente a personas mayores de 18 años, por tratarse de una aplicación
+        Chapa y Espuma está dirigida exclusivamente a personas mayores de 18 años, por tratarse de una aplicación
         relacionada con el consumo de bebidas alcohólicas. Verificamos la edad mediante una declaración de fecha
         de nacimiento en el registro. Si detectamos que un usuario es menor de edad, procederemos a la eliminación
         de su cuenta.
@@ -173,19 +172,19 @@ const Legal = () => (
 
       <Section>1. Aceptación de los términos</Section>
       <P>
-        Al registrarte y utilizar RiBeer's, aceptas estos Términos de Servicio en su totalidad. Si no estás de
+        Al registrarte y utilizar Chapa y Espuma, aceptas estos Términos de Servicio en su totalidad. Si no estás de
         acuerdo, no debes utilizar la aplicación.
       </P>
 
       <Section>2. Descripción del servicio</Section>
       <P>
-        RiBeer's es una aplicación para catalogar, descubrir y compartir experiencias relacionadas con la cerveza,
+        Chapa y Espuma es una aplicación para catalogar, descubrir y compartir experiencias relacionadas con la cerveza,
         que incluye funciones sociales, de gamificación (niveles, logros, prestigio) y de comunidad.
       </P>
 
       <Section>3. Requisito de edad mínima</Section>
       <P>
-        Debes tener al menos 18 años para crear una cuenta y utilizar RiBeer's. Al registrarte, declaras y
+        Debes tener al menos 18 años para crear una cuenta y utilizar Chapa y Espuma. Al registrarte, declaras y
         garantizas que cumples este requisito.
       </P>
 
@@ -198,7 +197,7 @@ const Legal = () => (
       </List>
 
       <Section>5. Contenido generado por el usuario</Section>
-      <P>Al publicar fotografías, comentarios, sugerencias de cervezas o copas, u otro contenido en RiBeer's:</P>
+      <P>Al publicar fotografías, comentarios, sugerencias de cervezas o copas, u otro contenido en Chapa y Espuma:</P>
       <List>
         <li>Mantienes la propiedad de tu contenido</li>
         <li>Nos concedes una licencia no exclusiva para mostrar, almacenar y distribuir dicho contenido dentro de
@@ -233,14 +232,14 @@ const Legal = () => (
 
       <Section>8. Propiedad intelectual</Section>
       <P>
-        El nombre RiBeer's, el diseño, el código fuente y los elementos visuales de la aplicación son propiedad de
+        El nombre Chapa y Espuma, el diseño, el código fuente y los elementos visuales de la aplicación son propiedad de
         Mario Fernando Rivero Ramírez y su/s socio/s en el proyecto, y están protegidos por la normativa de
         propiedad intelectual aplicable. No está permitida su reproducción sin autorización.
       </P>
 
       <Section>9. Limitación de responsabilidad</Section>
       <P>
-        RiBeer's se ofrece "tal cual". No garantizamos que el servicio esté libre de errores o interrupciones. No
+        Chapa y Espuma se ofrece "tal cual". No garantizamos que el servicio esté libre de errores o interrupciones. No
         somos responsables de las decisiones que tomes basándote en la información compartida por otros usuarios
         (por ejemplo, precios de cervezas en un local, que son datos aportados por la comunidad y no verificados
         oficialmente).
@@ -248,7 +247,7 @@ const Legal = () => (
 
       <Section>10. Consumo responsable de alcohol</Section>
       <P>
-        RiBeer's promueve el disfrute y descubrimiento de la cerveza de forma responsable. No fomentamos el
+        Chapa y Espuma promueve el disfrute y descubrimiento de la cerveza de forma responsable. No fomentamos el
         consumo excesivo de alcohol. Recuerda que el consumo de alcohol puede ser perjudicial para la salud.
       </P>
 

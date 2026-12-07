@@ -29,8 +29,12 @@ import ChatPage from "./pages/ChatPage";
 import AdminPanel from "./pages/AdminPanel";
 import TiendaPage from "./pages/TiendaPage";
 import Onboarding from "./components/Onboarding";
+import PublicWebApp from "./web/PublicWebApp";
 
-function App() {
+// App nativa (Capacitor/Android) — sin tocar, tal cual estaba. La web
+// pública ya no comparte este árbol (ver PublicWebApp.js): se bifurca antes
+// de cualquier hook, al final de este archivo, en el componente `App` real.
+function NativeApp() {
   const location = useLocation();
   const { session, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading, error: profileError, setProfile } = useProfile(session);
@@ -271,5 +275,12 @@ function App() {
     </>
   );
 }
+
+// Bifurcación real: nativo mantiene toda la app (sesión, catálogo, social,
+// gamificación); la web pública es solo un escaparate sin cuentas (ver
+// PublicWebApp.js). Capacitor.isNativePlatform() no cambia durante la vida
+// de la sesión, así que no hay problema de reglas de hooks al delegar en
+// dos componentes distintos en vez de ramificar dentro del mismo.
+const App = () => (Capacitor.isNativePlatform() ? <NativeApp /> : <PublicWebApp />);
 
 export default App;

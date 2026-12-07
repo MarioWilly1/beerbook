@@ -1,0 +1,189 @@
+/* Portada pública (Chapa y Espuma) — oscuro + dorado, mismo lenguaje visual
+   que la app, sin usar el nombre interno en ningún sitio visible. */
+
+.landing {
+  background: #0d0a06;
+  color: #f0e4cc;
+  font-family: "Inter", -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.landing * {
+  box-sizing: border-box;
+}
+
+.landing-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 96px 24px 64px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14) 0%, rgba(13, 10, 6, 0) 55%),
+    #0d0a06;
+}
+
+.landing-hero__chapa-wrap {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(30vmin, 220px);
+  height: min(30vmin, 220px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.chapa-canvas,
+.chapa-static {
+  width: 100%;
+  height: 100%;
+}
+
+/* Silueta festoneada (21 dientes) recortada con clip-path, igual que la
+   chapa 3D — para que la versión estática (móvil / reduced-motion) lea
+   como una chapa real y no como una bola. */
+.chapa-static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(
+    50% 0%, 57.6% 1.9%, 64.3% 6.7%, 72% 7.2%, 77.3% 12.9%, 84.8% 15.5%,
+    88.3% 22.2%, 95.7% 26.7%, 97% 34.1%, 100% 41.6%, 99.1% 49.4%, 99.1% 50.6%,
+    100% 58.4%, 97% 65.9%, 95.7% 73.3%, 88.3% 77.8%, 84.8% 84.5%, 77.3% 87.1%,
+    72% 92.8%, 64.3% 93.3%, 57.6% 98.1%, 50% 100%, 42.4% 98.1%, 35.7% 93.3%,
+    28% 92.8%, 22.7% 87.1%, 15.2% 84.5%, 11.7% 77.8%, 4.3% 73.3%, 3% 65.9%,
+    0% 58.4%, 0.9% 50.6%, 0.9% 49.4%, 0% 41.6%, 3% 34.1%, 4.3% 26.7%,
+    11.7% 22.2%, 15.2% 15.5%, 22.7% 12.9%, 28% 7.2%, 35.7% 6.7%, 42.4% 1.9%
+  );
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 244, 214, 0.65), rgba(212, 175, 55, 0) 45%),
+    conic-gradient(from 90deg, #f3d680, #d4af37, #9c7a1e, #d4af37, #f3d680);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+}
+
+.chapa-static::after {
+  content: "🍺";
+  font-size: 9vmin;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.4));
+}
+
+.landing-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 880px;
+}
+
+.landing-hero__eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9a7d62;
+  margin: 0;
+}
+
+.landing-hero__title {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  line-height: 1.08;
+  margin: 0;
+  color: #f7ecd2;
+}
+
+.landing-hero__title-line {
+  display: block;
+  overflow: hidden;
+}
+
+.landing-hero__title-line span {
+  display: block;
+  will-change: transform;
+}
+
+.landing-hero__subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.6;
+  color: #c8b89a;
+  margin: 0;
+  max-width: 540px;
+}
+
+.landing-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px;
+  margin-top: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: #d4af37;
+  color: #0d0a06;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.25);
+}
+
+@media (hover: hover) {
+  .landing-hero__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(212, 175, 55, 0.35);
+  }
+}
+
+.landing-hero__scrolldown {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 36px;
+  border: 2px solid rgba(240, 228, 204, 0.35);
+  border-radius: 14px;
+  z-index: 1;
+}
+
+.landing-hero__scrolldown::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  background: #d4af37;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  animation: landing-scroll-dot 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero__scrolldown::before {
+    animation: none;
+  }
+}
+
+@keyframes landing-scroll-dot {
+  0%, 100% { transform: translate(-50%, 0); opacity: 1; }
+  50% { transform: translate(-50%, 10px); opacity: 0.4; }
+}
+
+@media (max-width: 640px) {
+  .landing-hero {
+    padding: 72px 20px 48px;
+  }
+  .landing-hero__chapa-wrap {
+    top: 7%;
+    width: 34vmin;
+    height: 34vmin;
+  }
+}

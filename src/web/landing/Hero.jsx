@@ -1,8 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import gsap from "gsap";
-import ChapaCanvas from "./ChapaCanvas";
+import ChapaStatic from "./ChapaStatic";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+
+// three.js (≈600KB) solo se pide cuando hace falta: móvil y reduced-motion
+// nunca lo descargan (se quedan con ChapaStatic, puro CSS); en desktop se
+// carga como chunk aparte, en paralelo, sin bloquear el bundle inicial.
+const ChapaScene = lazy(() => import("./ChapaScene"));
 
 const TITLE_LINES = ["Tu cuaderno de cervezas,", "pero con retos."];
 
@@ -41,7 +46,13 @@ const Hero = ({ scrollProgressRef }) => {
   return (
     <section className="landing-hero" ref={rootRef}>
       <div className="landing-hero__chapa-wrap">
-        <ChapaCanvas scrollProgressRef={scrollProgressRef} reduced={showStaticChapa} />
+        {showStaticChapa ? (
+          <ChapaStatic />
+        ) : (
+          <Suspense fallback={<ChapaStatic />}>
+            <ChapaScene scrollProgressRef={scrollProgressRef} />
+          </Suspense>
+        )}
       </div>
 
       <div className="landing-hero__content">

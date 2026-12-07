@@ -3,10 +3,10 @@ import * as THREE from "three";
 
 // Chapa de cerveza dorada, procedural (sin modelo 3D externo que descargar —
 // "Three.js ligero"): un cilindro con el borde festoneado de 21 dientes, como
-// una chapa real, en metal dorado. Gira sola en reposo y reacciona al scroll
-// (ver animate skill: solo transform, nunca layout — acá es un render de
-// WebGL, no CSS, pero el mismo principio de "barato primero" aplica: nada de
-// postprocesado, una sola malla, tres luces).
+// una chapa real, en metal dorado. Gira sola en reposo y reacciona al scroll.
+// Este archivo es el único que importa "three" — Hero.jsx lo carga con
+// React.lazy() para que el peso no entre en el bundle inicial (ver
+// ChapaStatic.jsx, el fallback que se ve mientras tanto).
 const TEETH = 21;
 const RADIUS = 1;
 const TOOTH_DEPTH = 0.09;
@@ -71,11 +71,10 @@ function buildEmblemTexture() {
   return texture;
 }
 
-const ChapaCanvas = ({ scrollProgressRef, reduced }) => {
+const ChapaScene = ({ scrollProgressRef }) => {
   const mountRef = useRef(null);
 
   useEffect(() => {
-    if (reduced) return undefined; // estático: el fallback CSS lo cubre
     const mount = mountRef.current;
     if (!mount) return undefined;
 
@@ -166,13 +165,9 @@ const ChapaCanvas = ({ scrollProgressRef, reduced }) => {
       renderer.dispose();
       mount.removeChild(renderer.domElement);
     };
-  }, [reduced, scrollProgressRef]);
-
-  if (reduced) {
-    return <div className="chapa-static" aria-hidden="true" />;
-  }
+  }, [scrollProgressRef]);
 
   return <div ref={mountRef} className="chapa-canvas" aria-hidden="true" />;
 };
 
-export default ChapaCanvas;
+export default ChapaScene;

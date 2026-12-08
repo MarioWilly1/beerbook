@@ -253,8 +253,9 @@ const Legal = () => (
 
       <Section>11. Terminación</Section>
       <P>
-        Puedes eliminar tu cuenta en cualquier momento desde la configuración de la aplicación. Nos reservamos el
-        derecho de suspender o eliminar cuentas que incumplan estos Términos de Servicio.
+        Puedes pedir la eliminación de tu cuenta y tus datos escribiendo a ribeers.app@gmail.com (más detalle en{" "}
+        <Link to="/eliminar-cuenta" style={{ color: "inherit" }}>esta página</Link>). Nos reservamos el derecho de
+        suspender o eliminar cuentas que incumplan estos Términos de Servicio.
       </P>
 
       <Section>12. Ley aplicable y jurisdicción</Section>

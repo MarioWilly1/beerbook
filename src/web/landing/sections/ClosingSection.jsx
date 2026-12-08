@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion";
+import { DOWNLOAD_URL, DOWNLOAD_LABEL, NOTE_BELOW_QR } from "../downloadTarget";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,13 +34,13 @@ const ClosingSection = () => {
       </h2>
       <a
         className={`landing-hero__cta ${revealClass}`}
-        href="https://www.instagram.com/chapa_y_espuma"
+        href={DOWNLOAD_URL}
         target="_blank"
         rel="noopener noreferrer"
       >
-        Síguenos en @chapa_y_espuma
+        {DOWNLOAD_LABEL}
       </a>
-      <p className={`landing-closing__note ${revealClass}`}>La app para Android llega muy pronto.</p>
+      <p className={`landing-closing__note ${revealClass}`}>{NOTE_BELOW_QR}.</p>
     </section>
   );
 };

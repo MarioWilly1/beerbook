@@ -67,6 +67,7 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@playwright/test": "^1.62.1",
+    "qrcode": "^1.5.4",
     "typescript": "^5.9.3"
   }
 }

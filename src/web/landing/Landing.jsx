@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import Hero from "./Hero";
+import LandingHeader from "./LandingHeader";
 import BarraSection from "./sections/BarraSection";
 import BitacoraSection from "./sections/BitacoraSection";
 import TabernaSection from "./sections/TabernaSection";
@@ -49,6 +50,7 @@ const Landing = () => {
 
   return (
     <div className="landing">
+      <LandingHeader />
       <main>
         <Hero scrollProgressRef={scrollProgressRef} />
         <BarraSection />

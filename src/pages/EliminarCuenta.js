@@ -8,10 +8,10 @@ import "../web/landing/landing.css";
 //
 // El contenido describe SOLO lo que la app hace de verdad hoy: no existe
 // ningún botón de autoborrado en Configuración (se revisó el código antes
-// de escribir esto — ver mensaje a Mario), así que el proceso es a mano,
-// por correo. Si Mario añade un borrado self-service más adelante, esta
-// página hay que actualizarla para reflejarlo.
-const CONTACT_EMAIL = "[PENDIENTE: correo de contacto — pídeselo a Mario, no uses ribeers…]";
+// de escribir esto), así que el proceso es a mano, por correo. Si se
+// añade un borrado self-service más adelante (ver propuesta de diseño
+// pendiente de aplicar), esta página hay que actualizarla para reflejarlo.
+const CONTACT_EMAIL = "ribeers.app@gmail.com";
 
 const EliminarCuenta = () => (
   <div className="landing" style={{ minHeight: "100vh" }}>
@@ -58,7 +58,12 @@ const EliminarCuenta = () => (
         Escríbenos desde el correo asociado a tu cuenta (para poder verificar que eres tú) pidiendo el borrado de
         tu cuenta y tus datos, a:
       </p>
-      <p style={emailBoxStyle}>{CONTACT_EMAIL}</p>
+      <a
+        href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Eliminar mi cuenta y mis datos")}`}
+        style={{ ...emailBoxStyle, textDecoration: "none" }}
+      >
+        {CONTACT_EMAIL}
+      </a>
       <p style={noteStyle}>
         Te confirmaremos la recepción de la solicitud y, cuando el borrado esté hecho, te avisamos a ese mismo
         correo.

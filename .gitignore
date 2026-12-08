@@ -33,6 +33,10 @@ desktop.ini
 # capturas/logcat del device-check.ps1 (salida local, no versionar binarios)
 /tools/device-check-out
 
+# scripts de verificacion puntual de la portada (Playwright ad-hoc por
+# seccion) - utiles para reproducir capturas, no forman parte de la app
+/tools/landing-check/
+
 # configuracion de editor/IDE local (cada quien la suya)
 .idea/
 .vscode/

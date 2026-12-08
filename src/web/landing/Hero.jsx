@@ -45,18 +45,13 @@ const Hero = ({ scrollProgressRef }) => {
 
   return (
     <section className="landing-hero" ref={rootRef}>
-      <div className="landing-hero__chapa-wrap">
-        {showStaticChapa ? (
-          <ChapaStatic />
-        ) : (
-          <Suspense fallback={<ChapaStatic />}>
-            <ChapaScene scrollProgressRef={scrollProgressRef} />
-          </Suspense>
-        )}
-      </div>
+      <p className="landing-hero__eyebrow" data-reveal>Chapa y Espuma</p>
 
-      <div className="landing-hero__content">
-        <p className="landing-hero__eyebrow" data-reveal>Chapa y Espuma</p>
+      {/* La chapa se dibuja POR ENCIMA del titular a propósito (ver
+          landing.css): el titular "pasa por detrás", como si la chapa
+          estuviera sellada sobre el texto. Se superpone justo en el hueco
+          entre las dos líneas para no tapar ninguna por completo. */}
+      <div className="landing-hero__stage">
         <h1 className="landing-hero__title">
           {TITLE_LINES.map((line) => (
             <span className="landing-hero__title-line" key={line}>
@@ -64,6 +59,18 @@ const Hero = ({ scrollProgressRef }) => {
             </span>
           ))}
         </h1>
+        <div className="landing-hero__chapa-wrap">
+          {showStaticChapa ? (
+            <ChapaStatic />
+          ) : (
+            <Suspense fallback={<ChapaStatic />}>
+              <ChapaScene scrollProgressRef={scrollProgressRef} />
+            </Suspense>
+          )}
+        </div>
+      </div>
+
+      <div className="landing-hero__content">
         <p className="landing-hero__subtitle" data-reveal>
           Cada cerveza suma puntos. Cada chapa cuenta una historia. Cada reto, una ronda más.
         </p>

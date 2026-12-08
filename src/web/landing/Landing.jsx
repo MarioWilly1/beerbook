@@ -3,6 +3,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import Hero from "./Hero";
+import BarraSection from "./sections/BarraSection";
+import BitacoraSection from "./sections/BitacoraSection";
+import TabernaSection from "./sections/TabernaSection";
+import NivelSection from "./sections/NivelSection";
+import MundoTiendaSection from "./sections/MundoTiendaSection";
+import DemoSection from "./sections/DemoSection";
+import ClosingSection from "./sections/ClosingSection";
+import LandingFooter from "./LandingFooter";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import "./landing.css";
 
@@ -41,7 +49,17 @@ const Landing = () => {
 
   return (
     <div className="landing">
-      <Hero scrollProgressRef={scrollProgressRef} />
+      <main>
+        <Hero scrollProgressRef={scrollProgressRef} />
+        <BarraSection />
+        <BitacoraSection />
+        <TabernaSection />
+        <NivelSection />
+        <MundoTiendaSection />
+        <DemoSection />
+        <ClosingSection />
+      </main>
+      <LandingFooter />
     </div>
   );
 };

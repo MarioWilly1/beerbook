@@ -11,6 +11,7 @@ const LandingFooter = () => (
           Instagram
         </a>
         <Link to="/legal">Privacidad y Términos</Link>
+        <Link to="/eliminar-cuenta">Eliminar mi cuenta</Link>
       </nav>
       <span className="landing-footer__copy">© {new Date().getFullYear()} Chapa y Espuma</span>
     </div>

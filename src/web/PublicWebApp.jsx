@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Legal from "../pages/Legal";
+import EliminarCuenta from "../pages/EliminarCuenta";
 import Landing from "./landing/Landing";
 
 // /admin usa Supabase/auth/AdminPanel — pesado y casi nunca visitado desde
@@ -16,6 +17,7 @@ const AdminGate = lazy(() => import("../pages/AdminGate"));
 const PublicWebApp = () => (
   <Routes>
     <Route path="/legal" element={<Legal />} />
+    <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
     <Route
       path="/admin"
       element={(

@@ -14,8 +14,10 @@ const HeroQr = ({ className = "" }) => (
     >
       <InstagramQr />
     </a>
-    <p className="hero-qr__caption">{QR_CAPTION}</p>
-    <p className="hero-qr__note">{NOTE_BELOW_QR}</p>
+    <div className="hero-qr__text">
+      <p className="hero-qr__caption">{QR_CAPTION}</p>
+      <p className="hero-qr__note">{NOTE_BELOW_QR}</p>
+    </div>
   </div>
 );
 

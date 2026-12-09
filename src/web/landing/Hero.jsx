@@ -13,11 +13,12 @@ const ChapaScene = lazy(() => import("./ChapaScene"));
 
 const TITLE_LINES = ["Tu cuaderno de cervezas,", "pero con retos."];
 
-// Hero — primera pantalla de la portada. La chapa es la protagonista
-// (grande, animada, gira y reacciona al scroll — ver ChapaScene);
-// el titular se queda sobrio y corto (máx. 2 líneas) a propósito, para
-// no competir con ella. A un lado, un QR a Instagram (destino fácil de
-// cambiar el día que exista la app — ver downloadTarget.js).
+// Hero — primera pantalla de la portada. Dos columnas en escritorio:
+// izquierda el texto (titular sobrio, máx. 2 líneas, subtítulo, CTA y
+// una tarjeta de QR compacta alineada con el titular); derecha la
+// chapa, grande y centrada verticalmente — la protagonista visual.
+// En móvil se apila: chapa, titular, botón, QR (ver orden con
+// flex "order" en landing.css, no cambia el DOM).
 const Hero = ({ scrollProgressRef }) => {
   const rootRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -51,17 +52,7 @@ const Hero = ({ scrollProgressRef }) => {
   return (
     <section className="landing-hero" id="top" ref={rootRef}>
       <div className="landing-hero__main">
-        <div className="landing-hero__content-col">
-          <div className="landing-hero__chapa-wrap" data-reveal>
-            {showStaticChapa ? (
-              <ChapaStatic />
-            ) : (
-              <Suspense fallback={<ChapaStatic />}>
-                <ChapaScene scrollProgressRef={scrollProgressRef} />
-              </Suspense>
-            )}
-          </div>
-
+        <div className="landing-hero__text-col">
           <h1 className="landing-hero__title">
             {TITLE_LINES.map((line) => (
               <span className="landing-hero__title-line" key={line}>
@@ -81,9 +72,21 @@ const Hero = ({ scrollProgressRef }) => {
           >
             {DOWNLOAD_LABEL}
           </a>
+
+          <HeroQr className="hero-qr--card" />
         </div>
 
-        <HeroQr className="landing-hero__qr-col" />
+        <div className="landing-hero__chapa-col">
+          <div className="landing-hero__chapa-wrap" data-reveal>
+            {showStaticChapa ? (
+              <ChapaStatic />
+            ) : (
+              <Suspense fallback={<ChapaStatic />}>
+                <ChapaScene scrollProgressRef={scrollProgressRef} />
+              </Suspense>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="landing-hero__scrolldown" aria-hidden="true" />

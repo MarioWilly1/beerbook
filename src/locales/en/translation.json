@@ -277,7 +277,7 @@
     "title":        "Explore every beer available",
     "nativeTitle":  "Bar",
     "loading":      "Loading beers...",
-    "collectionProgressShort": "{{count}}/{{total}} beers tried",
+    "collectionProgressShort": "{{count}} of {{total}} tried",
     "suggestBeer":  "Can't find your beer? Suggest it →",
     "mapBtn":       "View origin map"
   },

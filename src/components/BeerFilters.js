@@ -145,7 +145,7 @@ const RangeSlider = ({ low, high, onChange }) => {
         style={{
           display: "flex",
           justifyContent: "space-between",
-          fontSize: 11,
+          fontSize: 12,
           color: "#9a7d62",
           marginTop: 2,
           fontWeight: 600,
@@ -287,7 +287,7 @@ const BeerFilters = ({
               left: 11,
               top: "50%",
               transform: "translateY(-50%)",
-              color: "#5a4535",
+              color: "#9a7d62",
               pointerEvents: "none",
               display: "flex",
             }}
@@ -301,6 +301,7 @@ const BeerFilters = ({
             onChange={(e) => setSearch(e.target.value)}
             style={{
               width: "100%",
+              minHeight: 44,
               boxSizing: "border-box",
               padding: "10px 32px 10px 36px",
               border: "1.5px solid #2e2215",
@@ -316,7 +317,7 @@ const BeerFilters = ({
               onClick={() => setSearch("")}
               style={{
                 position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-                background: "none", border: "none", color: "#5a4535",
+                background: "none", border: "none", color: "#9a7d62",
                 cursor: "pointer", lineHeight: 1, display: "flex",
               }}
             >
@@ -423,7 +424,7 @@ const BeerFilters = ({
                 )}
 
                 <div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: "#5a4535" }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#9a7d62" }}>
                     {t("filters.alcoholLabel")}
                   </span>
                   <RangeSlider low={low} high={high} onChange={(l, h) => setAlcoholFilter([l, h])} />
@@ -487,7 +488,7 @@ const BeerFilters = ({
               borderRadius: 8,
               padding: "5px 12px",
               fontSize: 12,
-              color: "#5a4535",
+              color: "#9a7d62",
               cursor: "pointer",
               fontWeight: 600,
               marginLeft: "auto",

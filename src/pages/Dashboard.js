@@ -54,14 +54,14 @@ const BarcodeNotFoundModal = ({ onClose, onSuggest, t }) => {
 // reutiliza acá para mapa/escaneo en nativo, así los tres quedan
 // consistentes en la fila de "cervezas probadas".
 const RoundIconButton = ({ onClick, active, title, Icon }) => (
-  <button onClick={onClick} title={title} style={{
+  <button onClick={onClick} title={title} aria-label={title} style={{
     position: "relative", display: "flex", alignItems: "center", justifyContent: "center",
-    width: 26, height: 26, borderRadius: "50%", flexShrink: 0,
+    width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
     border: `1px solid ${active ? "#d4af37" : "rgba(212,175,55,0.25)"}`,
     background: active ? "rgba(212,175,55,0.15)" : "rgba(212,175,55,0.06)",
     color: active ? "#d4af37" : "#9a7d62", cursor: "pointer",
   }}>
-    <Icon size={14} />
+    <Icon size={16} />
   </button>
 );
 

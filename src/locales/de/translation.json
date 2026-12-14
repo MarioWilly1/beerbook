@@ -277,7 +277,7 @@
     "title":        "Entdecke alle verfügbaren Biere",
     "nativeTitle":  "Theke",
     "loading":      "Biere werden geladen...",
-    "collectionProgressShort": "{{count}}/{{total}} Biere probiert",
+    "collectionProgressShort": "{{count}} von {{total}} probiert",
     "suggestBeer":  "Dein Bier nicht gefunden? Vorschlagen →",
     "mapBtn":       "Herkunftskarte anzeigen"
   },

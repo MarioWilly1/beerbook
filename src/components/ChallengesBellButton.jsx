@@ -24,8 +24,8 @@ const ChallengesBellButton = () => {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} title={t("weeklyChallenge.modalTitle")} style={btnStyle}>
-        <GiftIcon size={14} />
+      <button onClick={() => setOpen(true)} title={t("weeklyChallenge.modalTitle")} aria-label={t("weeklyChallenge.modalTitle")} style={btnStyle}>
+        <GiftIcon size={16} />
         {count > 0 && <span style={badgeStyle}>{count}</span>}
       </button>
       {open && <ChallengesModal onClose={() => setOpen(false)} />}
@@ -35,7 +35,7 @@ const ChallengesBellButton = () => {
 
 const btnStyle = {
   position: "relative", display: "flex", alignItems: "center", justifyContent: "center",
-  width: 26, height: 26, borderRadius: "50%", flexShrink: 0,
+  width: 36, height: 36, borderRadius: "50%", flexShrink: 0,
   border: "1px solid rgba(212,175,55,0.25)", background: "rgba(212,175,55,0.06)",
   color: "#9a7d62", cursor: "pointer",
 };

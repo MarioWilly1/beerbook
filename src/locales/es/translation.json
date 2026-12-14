@@ -277,7 +277,7 @@
     "title":        "Explora todas las cervezas disponibles",
     "nativeTitle":  "Barra",
     "loading":      "Cargando cervezas...",
-    "collectionProgressShort": "{{count}}/{{total}} cervezas probadas",
+    "collectionProgressShort": "{{count}} de {{total}} probadas",
     "suggestBeer":  "¿No encuentras tu cerveza? Sugerirla →",
     "mapBtn":       "Ver mapa de origen"
   },

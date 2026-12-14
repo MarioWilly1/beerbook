@@ -15,7 +15,7 @@ function descriptionFor(beer, locale) {
   return beer.info_detallada;
 }
 
-const BeerInfoModal = ({ beer, onClose, onVerMapa }) => {
+const BeerInfoModal = ({ beer, onClose, onVerMapa, isInMyBeers }) => {
   const { t, i18n } = useTranslation();
 
   useEffect(() => {
@@ -38,6 +38,11 @@ const BeerInfoModal = ({ beer, onClose, onVerMapa }) => {
               {beer.alcohol && (
                 <span style={{ ...tagStyle, color: "#c07a3f", borderColor: "rgba(192,122,63,0.4)" }}>
                   {beer.alcohol}% ABV
+                </span>
+              )}
+              {isInMyBeers && (
+                <span style={{ ...tagStyle, color: "#d4af37", borderColor: "rgba(212,175,55,0.4)" }}>
+                  ✓ {t("beerform.inNotebook")}
                 </span>
               )}
             </div>

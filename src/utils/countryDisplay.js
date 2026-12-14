@@ -137,3 +137,18 @@ export function getCountryName(spanishName, locale) {
     return spanishName;
   }
 }
+
+/**
+ * Versión abreviada (código ISO alpha-2, ej. "ES", "DE") para espacios
+ * reducidos como la meta de una tarjeta de catálogo. Si el país no está
+ * en ES_NAME_TO_CODE, devuelve el nombre completo tal cual (mejor eso
+ * que un recorte arbitrario de caracteres).
+ */
+export function getCountryAbbrev(spanishName) {
+  if (!spanishName) return spanishName;
+  // Algunas cervezas guardan región entre paréntesis (ej. "España (País
+  // Vasco)") — se recorta antes de buscar el código, si no la clave nunca
+  // matchea y se devuelve el nombre completo sin abreviar.
+  const root = spanishName.replace(/\s*\(.*\)\s*$/, "").toLowerCase().trim();
+  return ES_NAME_TO_CODE[root] || spanishName;
+}

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import { useTranslation } from "react-i18next";
-import { getCountryName } from "../utils/countryDisplay";
+import { getCountryName, getCountryAbbrev } from "../utils/countryDisplay";
 import { supabase } from "../services/supabase";
 import { computeEntryXP, XP_VALUES } from "../utils/xp";
 import { toastSave } from "../utils/toast";
@@ -15,20 +15,12 @@ import Lightbox from "./Lightbox";
 import BeerInfoModal from "./BeerInfoModal";
 import LocationPicker from "./LocationPicker";
 import VolumeSelector from "./VolumeSelector";
-import { RAREZA_EMOJI, RAREZA_COLECCIONABLE } from "../utils/rareza";
+import { RAREZA_COLECCIONABLE } from "../utils/rareza";
 import DualPhotoVerification from "./DualPhotoVerification";
-import { GlobeIcon, CheckIcon, XIcon, ShieldCheckIcon } from "@primer/octicons-react";
+import { CheckIcon, XIcon, ShieldCheckIcon } from "@primer/octicons-react";
+import RarityChip from "./ui/RarityChip";
 
 const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-
-const RAREZA_BADGE = {
-  comun:      { color: "#7a6a55", bg: "rgba(122,106,85,0.1)",   border: "rgba(122,106,85,0.2)"   },
-  poco_comun: { color: "#4a9e6a", bg: "rgba(74,158,106,0.12)",  border: "rgba(74,158,106,0.3)"   },
-  rara:       { color: "#4a90d9", bg: "rgba(74,144,217,0.12)",  border: "rgba(74,144,217,0.3)"   },
-  epica:      { color: "#a366e8", bg: "rgba(163,102,232,0.12)", border: "rgba(163,102,232,0.3)"  },
-  legendaria: { color: "#d4af37", bg: "rgba(212,175,55,0.12)",  border: "rgba(212,175,55,0.3)"   },
-  mitica:     { color: "#e040fb", bg: "rgba(224,64,251,0.1)",   border: "rgba(224,64,251,0.25)"  },
-};
 
 const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrending, autoOpen, onAutoOpened }) => {
   const { t, i18n } = useTranslation();
@@ -180,108 +172,100 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
     toastSave(0, isComplete);
   };
 
-  const rb = beer.rareza ? (RAREZA_BADGE[beer.rareza] || RAREZA_BADGE.comun) : null;
-
   return (
     <div ref={cardRef} style={cardStyle}>
-      {/* ── Sección siempre visible — click para expandir ── */}
-      <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer" }}>
-        {/* Foto — miniatura en la tarjeta, el original solo se carga en el visor */}
-        <div style={{ position: "relative", height: "110px", borderRadius: "8px", background: "#0a080e", overflow: "hidden" }}>
-          <img
-            src={beer.foto_thumb_url || beer.foto_url}
-            alt={beer.nombre}
-            loading="lazy"
-            onClick={(e) => { e.stopPropagation(); beer.foto_url && setLightboxSrc(beer.foto_url); }}
-            style={{
-              width: "100%", height: "100%", objectFit: "cover",
-              cursor: beer.foto_url ? "zoom-in" : "default", display: "block",
-            }}
-          />
-          {isTrending && (
-            <span style={{
-              position: "absolute", top: 6, left: 6,
-              background: "rgba(0,0,0,0.7)", color: "#ff8a3d",
-              fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
-              pointerEvents: "none",
-            }}>
-              🔥 {t("filters.trending")}
-            </span>
-          )}
-          {photoUrl?.trim() && (
-            <span style={{
-              position: "absolute", bottom: 6, right: 6,
-              background: "rgba(0,0,0,0.7)", color: selfiePhotoUrl?.trim() ? "#a366e8" : "#d4af37",
-              fontSize: 11, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
-              pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
-            }}>
-              {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <>📸 {t("beerform.verified")}</>}
-            </span>
-          )}
-          <Lightbox src={lightboxSrc} alt={beer.nombre} onClose={() => setLightboxSrc(null)} />
-        </div>
-
-        {/* Nombre + meta + fila de íconos */}
-        <div style={{ padding: "6px 0 2px" }}>
-          {/* Nombre — ancho completo, puede wrappear */}
-          <p style={{
-            margin: "0 0 2px", fontSize: 12, fontWeight: 700, color: "#f0e4cc",
-            lineHeight: 1.3, overflowWrap: "break-word", wordBreak: "break-word",
+      {/* Foto — proporción 4/5 fija (espacio reservado mientras carga) con
+          las insignias encima. Tocarla abre la ficha completa (BeerInfoModal:
+          descripción + botón de mapa de origen si aplica) — reemplaza al
+          antiguo botón ⓘ y al 🌐 (que ya vive dentro de ese mismo modal). El
+          zoom de la foto del catálogo se dejó fuera a propósito (ver
+          inventario de iconos): si hace falta, puede sumarse dentro del
+          propio modal más adelante. */}
+      <div
+        onClick={(e) => { e.stopPropagation(); setInfoOpen(true); }}
+        style={{
+          position: "relative", aspectRatio: "4/5", borderRadius: "8px",
+          background: "#0a080e", overflow: "hidden", cursor: "pointer",
+        }}
+      >
+        <img
+          src={beer.foto_thumb_url || beer.foto_url}
+          alt={beer.nombre}
+          loading="lazy"
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+        {isTrending && (
+          <span style={{
+            position: "absolute", top: 6, right: 6,
+            background: "rgba(0,0,0,0.7)", color: "#ff8a3d",
+            fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+            pointerEvents: "none",
           }}>
-            {beer.nombre}
-          </p>
-
-          {/* Meta: estilo · país · % */}
-          <p style={metaStyle}>
-            {beer.estilo} · {getCountryName(beer.pais, i18n.language)} · {beer.alcohol}%
-          </p>
-
-          {/* Fila inferior: badge rareza + spacer + íconos + ▼ */}
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 3, minWidth: 0 }}>
-            {rb && (
-              <span style={{
-                fontSize: 9, fontWeight: 700, color: rb.color,
-                background: rb.bg, borderRadius: 4, padding: "1px 5px",
-                border: `1px solid ${rb.border}`, flexShrink: 0,
-                maxWidth: "60%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>
-                {RAREZA_EMOJI[beer.rareza] ? `${RAREZA_EMOJI[beer.rareza]} ${t(`rareza.${beer.rareza}`)}` : beer.rareza}
-              </span>
-            )}
-            <span style={{ flex: 1 }} />
-            {onVerMapa && (
-              <button
-                onClick={(e) => { e.stopPropagation(); onVerMapa(); }}
-                title="Ver en el mapa de origen"
-                style={{ ...infoBtnStyle, display: "flex" }}
-              >
-                <GlobeIcon size={14} />
-              </button>
-            )}
-            <button
-              onClick={(e) => { e.stopPropagation(); setInfoOpen(true); }}
-              title={t("beerInfo.btnTitle")}
-              style={infoBtnStyle}
-            >
-              ⓘ
-            </button>
-            <span style={{ fontSize: 9, color: "#5a4535", flexShrink: 0 }}>
-              {expanded ? "▲" : "▼"}
-            </span>
-          </div>
-
-          {isInMyBeers && (
-            <p style={{ margin: "2px 0 0", fontSize: 9, color: "#9a7d62" }}>
-              ✅ {t("beerform.inNotebook")}
-            </p>
-          )}
-          {beer.sugerida_por_nombre && (
-            <p style={{ margin: "2px 0 0", fontSize: 9, color: "#8b6b2e", fontStyle: "italic" }}>
-              💡 {t("beercard.suggestedBy", { nombre: beer.sugerida_por_nombre })}
-            </p>
-          )}
-        </div>
+            🔥 {t("filters.trending")}
+          </span>
+        )}
+        {isInMyBeers && (
+          <span
+            title={t("beerform.inNotebook")}
+            style={{
+              position: "absolute", top: 6, left: 6,
+              width: 24, height: 24, borderRadius: "50%",
+              background: "#d4af37", color: "#0d0a06",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              pointerEvents: "none", boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
+            }}
+          >
+            <CheckIcon size={14} />
+          </span>
+        )}
+        {photoUrl?.trim() && (
+          <span style={{
+            position: "absolute", bottom: 6, right: 6,
+            background: "rgba(0,0,0,0.7)", color: selfiePhotoUrl?.trim() ? "#a366e8" : "#d4af37",
+            fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+            pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
+          }}>
+            {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={12} /> {t("beerform.reinforcedVerified")}</> : <>📸 {t("beerform.verified")}</>}
+          </span>
+        )}
       </div>
+
+      {/* Nombre + meta + rareza — tocar expande el formulario de registro
+          (valoración, comentario, foto, ubicación...), igual que antes;
+          solo se quitó el indicador visual ▼/▲, el toque ya funcionaba en
+          toda esta zona. */}
+      <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
+        {/* min-height reserva siempre 2 líneas (15px × 1.3 × 2), aunque el
+            nombre sea corto y entre en una — así la rareza queda a la misma
+            altura entre tarjetas vecinas, sin depender de cuánto texto
+            tenga cada nombre. */}
+        <p style={{
+          margin: "0 0 3px", fontSize: 15, fontWeight: 700, color: "#f0e4cc",
+          lineHeight: 1.3, minHeight: "calc(1.3em * 2)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
+        }}>
+          {beer.nombre}
+        </p>
+
+        <p style={{
+          margin: "0 0 5px", fontSize: 13, color: "#9a7d62",
+          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+        }}>
+          {beer.estilo?.split(" / ")[0]} · {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
+        </p>
+
+        <div style={{ marginTop: "auto" }}>
+          {beer.rareza && <RarityChip rareza={beer.rareza} />}
+        </div>
+
+        {beer.sugerida_por_nombre && (
+          <p style={{ margin: "4px 0 0", fontSize: 12, color: "#8b6b2e", fontStyle: "italic" }}>
+            💡 {t("beercard.suggestedBy", { nombre: beer.sugerida_por_nombre })}
+          </p>
+        )}
+      </div>
+
+      <Lightbox src={lightboxSrc} alt={beer.nombre} onClose={() => setLightboxSrc(null)} />
 
       {/* ── Detalle: overlay flotante, no empuja el grid (Spotify/Untappd) ── */}
       {expanded && ReactDOM.createPortal(
@@ -352,7 +336,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 10, color: comment.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+            <div style={{ fontSize: 10, color: comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
               {comment.length}/400
             </div>
           </div>
@@ -450,7 +434,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
         document.body
       )}
 
-      {infoOpen && <BeerInfoModal beer={beer} onClose={() => setInfoOpen(false)} onVerMapa={onVerMapa} />}
+      {infoOpen && <BeerInfoModal beer={beer} onClose={() => setInfoOpen(false)} onVerMapa={onVerMapa} isInMyBeers={isInMyBeers} />}
     </div>
   );
 };
@@ -461,12 +445,7 @@ const XpBadge = ({ xp }) => (
   </span>
 );
 
-// minWidth/minHeight 44px — zona táctil mínima, aunque el ícono visual (13px)
-// se queda chico. OJO: minWidth ocupa sitio en el layout; por eso la fila de la
-// tarjeta usa flexWrap y la rejilla usa minmax(0, 1fr) (si no, ensanchaba las columnas).
-const infoBtnStyle     = { background: "none", border: "none", color: "#8b6b2e", fontSize: 13, cursor: "pointer", padding: 0, lineHeight: 1, flexShrink: 0, transition: "color 0.15s", minWidth: 44, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center" };
 const cardStyle        = { minWidth: 0, border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", boxShadow: NATIVE_CARD_SHADOW };
-const metaStyle        = { margin: "0 0 4px", fontSize: "11px", color: "#9a7d62" };
 const fieldStyle       = { marginBottom: "8px" };
 const labelStyle       = { display: "block", fontSize: "11px", fontWeight: "600", color: "#9a7d62", marginBottom: "3px", textTransform: "uppercase", letterSpacing: "0.4px" };
 const inputStyle       = { width: "100%", padding: "6px 8px", border: "1px solid #2e2215", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box", background: "#2a1e0f", color: "#f0e4cc" };

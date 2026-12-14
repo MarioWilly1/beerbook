@@ -65,7 +65,7 @@ const SuggestBeerModal = ({ onClose, t, prefillNombre = "" }) => {
           <h2 style={{ margin: 0, flex: 1, fontFamily: "'Playfair Display', serif", color: "#f0e4cc", fontSize: 20 }}>
             💡 {t("suggest.title")}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, display: "flex" }}><XIcon size={20} /></button>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, display: "flex" }}><XIcon size={20} /></button>
         </div>
         <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 20px", lineHeight: 1.5 }}>
           {t("suggest.subtitle")}
@@ -99,7 +99,7 @@ const SuggestBeerModal = ({ onClose, t, prefillNombre = "" }) => {
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 11, color: reason.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginBottom: 20 }}>
+            <div style={{ fontSize: 11, color: reason.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginBottom: 20 }}>
               {reason.length}/400
             </div>
 
@@ -109,7 +109,7 @@ const SuggestBeerModal = ({ onClose, t, prefillNombre = "" }) => {
               style={{
                 width: "100%", padding: "11px 0", borderRadius: 8, border: "none",
                 background: sending ? "#2a1e0f" : "#d4af37",
-                color: sending ? "#5a4535" : "#0d0a06",
+                color: sending ? "#9a7d62" : "#0d0a06",
                 fontWeight: 700, fontSize: 15,
                 cursor: sending ? "not-allowed" : "pointer",
               }}

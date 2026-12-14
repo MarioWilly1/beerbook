@@ -209,7 +209,7 @@ const Dashboard = ({ tabsSlot }) => {
   }, [filteredBeers.length, visibleCount]);
 
   if (loading) return <p style={{ color: "#9a7d62" }}>{t("dashboard.loading")}</p>;
-  if (error) return <p style={{ color: "#8b2020" }}>Error: {error}</p>;
+  if (error) return <p style={{ color: "#e06c5a" }}>Error: {error}</p>;
 
   return (
     <NativePullToRefresh onRefresh={() => refetchBeers({ silent: true })}>
@@ -256,7 +256,7 @@ const Dashboard = ({ tabsSlot }) => {
             style={{
               background: "none", border: "none", color: "#8b6b2e",
               fontSize: 13, cursor: "pointer", padding: 0,
-              textDecoration: "underline", textDecorationColor: "#5a4535",
+              textDecoration: "underline", textDecorationColor: "#9a7d62",
             }}
           >
             {t("dashboard.suggestBeer")}
@@ -307,7 +307,7 @@ const Dashboard = ({ tabsSlot }) => {
           style={{
             display: "block", background: "none", border: "none", color: "#8b6b2e",
             fontSize: 13, cursor: "pointer", padding: 0, marginBottom: 16,
-            textDecoration: "underline", textDecorationColor: "#5a4535",
+            textDecoration: "underline", textDecorationColor: "#9a7d62",
           }}
         >
           {t("dashboard.suggestBeer")}
@@ -319,7 +319,7 @@ const Dashboard = ({ tabsSlot }) => {
       {tabsSlot}
 
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-        <p style={{ color: "#5a4535", fontSize: 13, margin: 0, flex: 1 }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, margin: 0, flex: 1 }}>
           {t("dashboard.collectionProgressShort", { count: stats.beers, total: beers.length })}
         </p>
         {/* En nativo, mapa y escaneo pasan de botones con texto a íconos

@@ -83,7 +83,7 @@ const UsernameField = ({ value, onChange, currentUserId, onValidityChange, autoF
   return (
     <div>
       <div style={{ position: "relative" }}>
-        <span style={{ ...atStyle, color: dark ? "#5a4535" : "#999" }}>@</span>
+        <span style={{ ...atStyle, color: dark ? "#9a7d62" : "#999" }}>@</span>
         <input
           type="text"
           value={value}

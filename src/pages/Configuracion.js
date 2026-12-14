@@ -232,7 +232,7 @@ const Configuracion = ({ onProfileChange }) => {
               alignItems: "center", justifyContent: "center", gap: isMobile ? 3 : 6,
               padding: isMobile ? "8px 4px" : "10px 22px", border: "none", background: "none",
               cursor: "pointer", fontWeight: 700, fontSize: isMobile ? 10 : 14,
-              color: tab === key ? "#d4af37" : "#5a4535",
+              color: tab === key ? "#d4af37" : "#9a7d62",
               borderBottom: tab === key ? "3px solid #d4af37" : "3px solid transparent",
               marginBottom: -2, transition: "all 0.15s",
             }}
@@ -287,8 +287,8 @@ const Configuracion = ({ onProfileChange }) => {
               autoCorrect="off"
             />
             <div style={{ display: "flex", justifyContent: "space-between", marginTop: 3 }}>
-              <span style={{ fontSize: 11, color: "#8b2020" }}>{nombreError}</span>
-              <span style={{ fontSize: 11, color: nombre.length >= 28 ? "#8b2020" : "#5a4535" }}>
+              <span style={{ fontSize: 11, color: "#e06c5a" }}>{nombreError}</span>
+              <span style={{ fontSize: 11, color: nombre.length >= 28 ? "#e06c5a" : "#9a7d62" }}>
                 {nombre.length}/30
               </span>
             </div>
@@ -307,7 +307,7 @@ const Configuracion = ({ onProfileChange }) => {
               onValidityChange={setUsernameValid}
               dark
             />
-            {usernameError && <p style={{ fontSize: 11, color: "#8b2020", margin: "3px 0 0" }}>{usernameError}</p>}
+            {usernameError && <p style={{ fontSize: 11, color: "#e06c5a", margin: "3px 0 0" }}>{usernameError}</p>}
           </div>
 
           {/* Bio */}
@@ -323,7 +323,7 @@ const Configuracion = ({ onProfileChange }) => {
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 11, color: bio.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+            <div style={{ fontSize: 11, color: bio.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
               {bio.length}/400
             </div>
           </div>
@@ -348,12 +348,12 @@ const Configuracion = ({ onProfileChange }) => {
           <div style={{ marginBottom: 32 }}>
             <label style={labelStyle}>
               {t("settings.profile.featuredBadgesLabel")}{" "}
-              <span style={{ fontWeight: 400, color: "#5a4535", textTransform: "none" }}>
+              <span style={{ fontWeight: 400, color: "#9a7d62", textTransform: "none" }}>
                 {t("settings.profile.featuredBadgesCount", { count: featuredBadges.length })}
               </span>
             </label>
             {unlockedBadges.length === 0 ? (
-              <p style={{ color: "#5a4535", fontSize: 13, margin: "8px 0" }}>
+              <p style={{ color: "#9a7d62", fontSize: 13, margin: "8px 0" }}>
                 {t("settings.profile.noBadgesHint")}
               </p>
             ) : (
@@ -428,7 +428,7 @@ const Configuracion = ({ onProfileChange }) => {
             label={t("settings.privacy.rankingLabel")}
             description={t(aparecer ? "settings.privacy.rankingOn" : "settings.privacy.rankingOff")}
           />
-          <p style={{ fontSize: 12, color: "#5a4535", marginTop: 20, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: "#9a7d62", marginTop: 20, lineHeight: 1.5 }}>
             {t("settings.privacy.note")}
           </p>
 
@@ -526,7 +526,7 @@ const Configuracion = ({ onProfileChange }) => {
                 );
               })}
             </div>
-            <p style={{ fontSize: 12, color: "#5a4535", marginTop: 10 }}>
+            <p style={{ fontSize: 12, color: "#9a7d62", marginTop: 10 }}>
               {t("settings.prefs.languageNote")}
             </p>
           </div>
@@ -555,7 +555,7 @@ const Configuracion = ({ onProfileChange }) => {
 
       {/* Ítem fijo, siempre visible sin importar la pestaña activa */}
       <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid #2e2215", textAlign: "center" }}>
-        <Link to="/legal" style={{ fontSize: 12, color: "#5a4535", textDecoration: "underline" }}>
+        <Link to="/legal" style={{ fontSize: 12, color: "#9a7d62", textDecoration: "underline" }}>
           {t("settings.legalLink")}
         </Link>
       </div>
@@ -592,7 +592,7 @@ const labelStyle = {
 };
 const hintInlineStyle = {
   fontWeight: 400, textTransform: "none", letterSpacing: 0,
-  color: "#5a4535", marginLeft: 8, fontSize: 11,
+  color: "#9a7d62", marginLeft: 8, fontSize: 11,
 };
 const inputStyle = {
   width: "100%", padding: "10px 12px", border: "1px solid #2e2215",
@@ -675,7 +675,7 @@ const SupportTab = ({ session, t }) => {
             autoCorrect="on"
             autoCapitalize="sentences"
           />
-          <div style={{ fontSize: 11, color: message.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+          <div style={{ fontSize: 11, color: message.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
             {message.length}/400
           </div>
         </div>
@@ -690,7 +690,7 @@ const SupportTab = ({ session, t }) => {
             style={{
               padding: "10px 24px", borderRadius: 8, border: "none",
               background: !subject.trim() || !message.trim() || sending ? "#2a1e0f" : "#d4af37",
-              color: !subject.trim() || !message.trim() || sending ? "#5a4535" : "#0d0a06",
+              color: !subject.trim() || !message.trim() || sending ? "#9a7d62" : "#0d0a06",
               fontWeight: 700, fontSize: 14,
               cursor: !subject.trim() || !message.trim() || sending ? "not-allowed" : "pointer",
               transition: "all 0.15s",
@@ -709,7 +709,7 @@ const SupportTab = ({ session, t }) => {
         {ticketsLoading ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("settings.loading")}</p>
         ) : tickets.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("settings.support.historyEmpty")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("settings.support.historyEmpty")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {tickets.map((tk) => (
@@ -724,7 +724,7 @@ const SupportTab = ({ session, t }) => {
                 <span style={{ flex: 1, color: "#f0e4cc", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {tk.subject}
                 </span>
-                <span style={{ fontSize: 12, color: "#5a4535", flexShrink: 0 }}>
+                <span style={{ fontSize: 12, color: "#9a7d62", flexShrink: 0 }}>
                   {fmtDate(tk.created_at)}
                 </span>
               </div>

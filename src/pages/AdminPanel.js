@@ -208,7 +208,7 @@ const CargarCerveza = () => {
         <Field label="Familia / Serie (opcional)">
           <input value={form.familia} onChange={set("familia")}
             placeholder="Ej: 1906, Belgian Quad, Trappist…" style={input} />
-          <p style={{ margin: "4px 0 0", fontSize: 11, color: "#5a4535" }}>
+          <p style={{ margin: "4px 0 0", fontSize: 11, color: "#9a7d62" }}>
             Agrupa cervezas en una serie para habilitar logros de &quot;serie completa&quot;.
           </p>
         </Field>
@@ -216,7 +216,7 @@ const CargarCerveza = () => {
         <Field label="Código de barras (opcional)">
           <input value={form.codigo_barras} onChange={set("codigo_barras")}
             placeholder="Ej: 7501234567890" style={input} />
-          <p style={{ margin: "4px 0 0", fontSize: 11, color: "#5a4535" }}>
+          <p style={{ margin: "4px 0 0", fontSize: 11, color: "#9a7d62" }}>
             EAN-13/UPC-A del envase — habilita identificarla escaneando desde el catálogo.
           </p>
         </Field>
@@ -238,7 +238,7 @@ const CargarCerveza = () => {
         <button onClick={handleCopyPrompt} style={{ ...copyBtn, display: "inline-flex", alignItems: "center", gap: 6 }}>
           <CopyIcon size={14} /> Copiar prompt para Claude
         </button>
-        <p style={{ margin: "8px 0 16px", color: "#5a4535", fontSize: 12 }}>
+        <p style={{ margin: "8px 0 16px", color: "#9a7d62", fontSize: 12 }}>
           Pegá los datos básicos primero, luego copiá el prompt y pegalo en Claude.
         </p>
 
@@ -251,7 +251,7 @@ const CargarCerveza = () => {
             placeholder="Pegar aquí el párrafo de descripción..."
             style={textarea}
           />
-          <div style={{ fontSize: 11, color: form.info_detallada.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+          <div style={{ fontSize: 11, color: form.info_detallada.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
             {form.info_detallada.length}/400
           </div>
         </Field>
@@ -355,7 +355,7 @@ const SupportPanel = ({ t }) => {
   const handleNoteChange = (id, val) => setNotes((n) => ({ ...n, [id]: val }));
 
   if (loading) return <p style={{ color: "#9a7d62", padding: 20 }}>{t("admin.loading")}</p>;
-  if (tickets.length === 0) return <p style={{ color: "#5a4535", padding: 20, textAlign: "center" }}>{t("admin.ticketsEmpty")}</p>;
+  if (tickets.length === 0) return <p style={{ color: "#9a7d62", padding: 20, textAlign: "center" }}>{t("admin.ticketsEmpty")}</p>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -385,7 +385,7 @@ const SupportPanel = ({ t }) => {
                   {tk.profiles?.nombre || "?"} · {fmtDate(tk.created_at)}
                 </span>
               </div>
-              <span style={{ color: "#5a4535", fontSize: 14, flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
+              <span style={{ color: "#9a7d62", fontSize: 14, flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
             </div>
 
             {/* Expanded detail */}
@@ -410,7 +410,7 @@ const SupportPanel = ({ t }) => {
                       placeholder={t("admin.adminNotePlaceholder")}
                       style={textareaStyle}
                     />
-                    <div style={{ fontSize: 11, color: (notes[tk.id] ?? tk.admin_note ?? "").length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", margin: "3px 0 8px" }}>
+                    <div style={{ fontSize: 11, color: (notes[tk.id] ?? tk.admin_note ?? "").length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", margin: "3px 0 8px" }}>
                       {(notes[tk.id] ?? tk.admin_note ?? "").length}/400
                     </div>
                     <button
@@ -465,7 +465,7 @@ const SuggestionsPanel = ({ t }) => {
   };
 
   if (loading) return <p style={{ color: "#9a7d62", padding: 20 }}>{t("admin.loading")}</p>;
-  if (items.length === 0) return <p style={{ color: "#5a4535", padding: 20, textAlign: "center" }}>{t("admin.suggestionsEmpty")}</p>;
+  if (items.length === 0) return <p style={{ color: "#9a7d62", padding: 20, textAlign: "center" }}>{t("admin.suggestionsEmpty")}</p>;
 
   const pending  = items.filter((s) => s.status === "pending");
   const reviewed = items.filter((s) => s.status !== "pending");
@@ -473,7 +473,7 @@ const SuggestionsPanel = ({ t }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {pending.length === 0 && reviewed.length > 0 && (
-        <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
           {t("admin.noPendingSuggestions")}
         </p>
       )}
@@ -504,7 +504,7 @@ const SuggestionsPanel = ({ t }) => {
                     "{s.reason}"
                   </p>
                 )}
-                <p style={{ margin: 0, color: "#5a4535", fontSize: 12 }}>
+                <p style={{ margin: 0, color: "#9a7d62", fontSize: 12 }}>
                   {t("admin.from")}: {s.profiles?.nombre || "?"} · {fmtDate(s.created_at)}
                 </p>
               </div>
@@ -582,7 +582,7 @@ const GlassSuggestionsPanel = ({ t }) => {
   };
 
   if (loading) return <p style={{ color: "#9a7d62", padding: 20 }}>{t("admin.loading")}</p>;
-  if (items.length === 0) return <p style={{ color: "#5a4535", padding: 20, textAlign: "center" }}>{t("admin.glassesEmpty")}</p>;
+  if (items.length === 0) return <p style={{ color: "#9a7d62", padding: 20, textAlign: "center" }}>{t("admin.glassesEmpty")}</p>;
 
   const pending  = items.filter((s) => s.status === "pending");
   const reviewed = items.filter((s) => s.status !== "pending");
@@ -590,7 +590,7 @@ const GlassSuggestionsPanel = ({ t }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {pending.length === 0 && reviewed.length > 0 && (
-        <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
           {t("admin.noPendingGlasses")}
         </p>
       )}
@@ -626,7 +626,7 @@ const GlassSuggestionsPanel = ({ t }) => {
                     "{s.descripcion}"
                   </p>
                 )}
-                <p style={{ margin: 0, color: "#5a4535", fontSize: 12 }}>
+                <p style={{ margin: 0, color: "#9a7d62", fontSize: 12 }}>
                   {t("admin.from")}: {s.profiles?.nombre || "?"} · {fmtDate(s.created_at)}
                 </p>
               </div>
@@ -671,7 +671,7 @@ const SOURCE_META = {
   duplicate_photo:   { icon: "🪞", color: "#c07a3f", labelKey: "admin.reportSourceDuplicate" },
   duplicate_selfie:  { icon: "🤳", color: "#a366e8", labelKey: "admin.reportSourceDuplicateSelfie" },
   velocity:          { icon: "⚡", color: "#4a90d9", labelKey: "admin.reportSourceVelocity" },
-  community_report:  { icon: "🚩", color: "#8b2020", labelKey: "admin.reportSourceCommunity" },
+  community_report:  { icon: "🚩", color: "#e06c5a", labelKey: "admin.reportSourceCommunity" },
 };
 
 const ReportsPanel = ({ t }) => {
@@ -718,7 +718,7 @@ const ReportsPanel = ({ t }) => {
   };
 
   if (loading) return <p style={{ color: "#9a7d62", padding: 20 }}>{t("admin.loading")}</p>;
-  if (flags.length === 0) return <p style={{ color: "#5a4535", padding: 20, textAlign: "center" }}>{t("admin.reportsEmpty")}</p>;
+  if (flags.length === 0) return <p style={{ color: "#9a7d62", padding: 20, textAlign: "center" }}>{t("admin.reportsEmpty")}</p>;
 
   const pending  = flags.filter((f) => f.status === "pending");
   const reviewed = flags.filter((f) => f.status !== "pending");
@@ -726,7 +726,7 @@ const ReportsPanel = ({ t }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {pending.length === 0 && reviewed.length > 0 && (
-        <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
           {t("admin.noPendingReports")}
         </p>
       )}
@@ -762,7 +762,7 @@ const ReportsPanel = ({ t }) => {
                     "{f.reason}"
                   </p>
                 )}
-                <p style={{ margin: 0, color: "#5a4535", fontSize: 12 }}>
+                <p style={{ margin: 0, color: "#9a7d62", fontSize: 12 }}>
                   {f.source === "community_report" && (
                     <>{t("admin.reportedBy")}: {f.reporter_profile?.nombre || "?"} · </>
                   )}
@@ -975,7 +975,7 @@ const EditarCerveza = () => {
               >
                 <strong>{b.nombre}</strong>
                 {b.estilo && <span style={{ color: "#9a7d62", marginLeft: 8, fontSize: 12 }}>{b.estilo}</span>}
-                <span style={{ float: "right", fontSize: 11, color: "#5a4535" }}>{b.rareza}</span>
+                <span style={{ float: "right", fontSize: 11, color: "#9a7d62" }}>{b.rareza}</span>
               </div>
             ))}
           </div>
@@ -988,7 +988,7 @@ const EditarCerveza = () => {
 
           <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.5px" }}>
             Editando: <span style={{ color: "#d4af37", textTransform: "none", letterSpacing: "normal", fontWeight: 700 }}>{selected.nombre}</span>
-            <span style={{ color: "#5a4535", fontWeight: 400 }}> — ID #{selected.id}</span>
+            <span style={{ color: "#9a7d62", fontWeight: 400 }}> — ID #{selected.id}</span>
           </p>
 
           {/* ── Datos básicos ── */}
@@ -1054,7 +1054,7 @@ const EditarCerveza = () => {
                 <div style={{ marginBottom: 10 }}>
                   <img src={selected.foto_url} alt={selected.nombre}
                     style={{ height: 100, borderRadius: 8, objectFit: "cover", border: "1px solid #2e2215", display: "block", marginBottom: 5 }} />
-                  <span style={{ fontSize: 11, color: "#5a4535" }}>Foto actual — sube un archivo nuevo para reemplazarla</span>
+                  <span style={{ fontSize: 11, color: "#9a7d62" }}>Foto actual — sube un archivo nuevo para reemplazarla</span>
                 </div>
               )}
               {!selected.foto_url && !fotoPreview && (
@@ -1075,7 +1075,7 @@ const EditarCerveza = () => {
             <button onClick={handleCopyPrompt} style={{ ...copyBtn, display: "inline-flex", alignItems: "center", gap: 6 }}>
               <CopyIcon size={14} /> Copiar prompt para Claude
             </button>
-            <p style={{ margin: "8px 0 16px", color: "#5a4535", fontSize: 12 }}>
+            <p style={{ margin: "8px 0 16px", color: "#9a7d62", fontSize: 12 }}>
               Usa el prompt para obtener descripción técnica y coordenadas actualizadas.
             </p>
 
@@ -1083,7 +1083,7 @@ const EditarCerveza = () => {
               <textarea value={form.info_detallada}
                 onChange={(e) => setForm((f) => ({ ...f, info_detallada: e.target.value.slice(0, 400) }))}
                 rows={4} maxLength={400} placeholder="Pegar aquí el párrafo de descripción..." style={textarea} />
-              <div style={{ fontSize: 11, color: form.info_detallada.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+              <div style={{ fontSize: 11, color: form.info_detallada.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
                 {form.info_detallada.length}/400
               </div>
             </Field>
@@ -1164,7 +1164,7 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 
 const retoStatus = (r) => {
   const today = todayISO();
-  if (r.fecha_fin < today) return { label: "Finalizado", color: "#5a4535" };
+  if (r.fecha_fin < today) return { label: "Finalizado", color: "#9a7d62" };
   if (r.fecha_inicio > today) return { label: "Programado", color: "#8b6b2e" };
   return { label: "Activo ahora", color: "#4caf50" };
 };
@@ -1302,7 +1302,7 @@ const RetosPanel = () => {
               </button>
             ))}
           </div>
-          <p style={{ margin: "6px 0 0", fontSize: 11, color: "#5a4535" }}>
+          <p style={{ margin: "6px 0 0", fontSize: 11, color: "#9a7d62" }}>
             {form.metric_scope === "activity"
               ? "Cuenta cualquier entrada tocada en el rango de fechas, nueva o vieja (comentar/valorar/subir foto)."
               : "Solo cuenta cervezas registradas por PRIMERA VEZ dentro del rango de fechas."}
@@ -1319,7 +1319,7 @@ const RetosPanel = () => {
               300 — subir esto a 400 sin migrar la constraint rompería el save. */}
           <textarea value={form.descripcion} onChange={(e) => setField("descripcion", e.target.value.slice(0, 300))}
             rows={2} maxLength={300} style={textarea} placeholder="Ej: Prueba 3 estilos distintos esta semana" />
-          <div style={{ fontSize: 11, color: form.descripcion.length >= 270 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+          <div style={{ fontSize: 11, color: form.descripcion.length >= 270 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
             {form.descripcion.length}/300
           </div>
         </Field>
@@ -1370,7 +1370,7 @@ const RetosPanel = () => {
         {loading ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>Cargando…</p>
         ) : retos.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>Todavía no creaste ningún reto.</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>Todavía no creaste ningún reto.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {retos.map((r) => {
@@ -1386,7 +1386,7 @@ const RetosPanel = () => {
                       <ScopeIcon size={12} />
                       {METRIC_OPTIONS.find((m) => m.value === r.metric)?.label || r.metric} · umbral {r.threshold} · +{r.xp_bonus} XP
                     </div>
-                    <div style={{ fontSize: 11, color: "#5a4535", marginTop: 2 }}>
+                    <div style={{ fontSize: 11, color: "#9a7d62", marginTop: 2 }}>
                       {r.fecha_inicio} → {r.fecha_fin}
                     </div>
                   </div>
@@ -1517,7 +1517,7 @@ const NoticiasPanel = () => {
         <Field label="Texto breve">
           <textarea value={form.body} onChange={(e) => setField("body", e.target.value.slice(0, 400))}
             rows={3} maxLength={400} style={textarea} placeholder="Contá la novedad en pocas líneas" />
-          <div style={{ fontSize: 11, color: form.body.length >= 370 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+          <div style={{ fontSize: 11, color: form.body.length >= 370 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
             {form.body.length}/400
           </div>
         </Field>
@@ -1550,7 +1550,7 @@ const NoticiasPanel = () => {
         {loading ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>Cargando…</p>
         ) : items.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>Todavía no publicaste ninguna noticia.</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>Todavía no publicaste ninguna noticia.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {items.map((n) => {
@@ -1616,7 +1616,7 @@ const AdminPanel = ({ profile }) => {
               display: "flex", alignItems: "center", gap: 6,
               padding: "10px 22px", border: "none", background: "none",
               cursor: "pointer", fontWeight: 700, fontSize: 14, whiteSpace: "nowrap",
-              color: tab === key ? "#d4af37" : "#5a4535",
+              color: tab === key ? "#d4af37" : "#9a7d62",
               borderBottom: tab === key ? "3px solid #d4af37" : "3px solid transparent",
               marginBottom: -2, transition: "all 0.15s",
             }}

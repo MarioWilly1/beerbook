@@ -89,14 +89,14 @@ const GlassLockedCard = ({ glass, onClick }) => {
         <div style={{
           position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
           fontSize: 10, fontWeight: 800, background: "rgba(0,0,0,0.65)",
-          color: "#5a4535", border: "1px solid rgba(80,60,60,0.35)",
+          color: "#9a7d62", border: "1px solid rgba(80,60,60,0.35)",
         }}>
           {label}
         </div>
       </div>
       <div style={{ padding: "10px 12px 12px", background: "#160f07" }}>
         <p style={{
-          margin: "0 0 2px", fontWeight: 700, fontSize: 12, color: "#5a4535",
+          margin: "0 0 2px", fontWeight: 700, fontSize: 12, color: "#9a7d62",
           fontFamily: "'Playfair Display', serif", lineHeight: 1.3,
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
         }}>
@@ -146,7 +146,7 @@ const CollectGlassModal = ({ glass, onClose, onCollected }) => {
     <div style={overlayS} onClick={onClose}>
       <div style={{ ...panelS, textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", display: "flex" }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", display: "flex" }}>
             <XIcon size={18} />
           </button>
         </div>
@@ -172,7 +172,7 @@ const CollectGlassModal = ({ glass, onClose, onCollected }) => {
           style={{
             width: "100%", padding: "11px 0", borderRadius: 8, border: "none",
             background: uploading ? "#2a1e0f" : "#d4af37",
-            color: uploading ? "#5a4535" : "#0d0a06",
+            color: uploading ? "#9a7d62" : "#0d0a06",
             fontWeight: 700, fontSize: 14, cursor: uploading ? "not-allowed" : "pointer",
             display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
           }}
@@ -254,7 +254,7 @@ const SuggestGlassModal = ({ onClose }) => {
           <h2 style={{ margin: 0, flex: 1, fontFamily: "'Playfair Display', serif", color: "#f0e4cc", fontSize: 20 }}>
             🍷 {t("suggestGlass.title")}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, display: "flex" }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, display: "flex" }}>
             <XIcon size={20} />
           </button>
         </div>
@@ -286,7 +286,7 @@ const SuggestGlassModal = ({ onClose }) => {
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 11, color: descripcion.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginBottom: 14 }}>
+            <div style={{ fontSize: 11, color: descripcion.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginBottom: 14 }}>
               {descripcion.length}/400
             </div>
 
@@ -309,7 +309,7 @@ const SuggestGlassModal = ({ onClose }) => {
                       onClick={() => { setBeerSelected(b); setBeerResults([]); }}
                       style={{ padding: "8px 12px", cursor: "pointer", fontSize: 13, color: "#f0e4cc", borderBottom: "1px solid #2e2215" }}
                     >
-                      {b.nombre} {b.estilo && <span style={{ color: "#5a4535" }}>· {b.estilo}</span>}
+                      {b.nombre} {b.estilo && <span style={{ color: "#9a7d62" }}>· {b.estilo}</span>}
                     </div>
                   ))}
                 </div>
@@ -357,7 +357,7 @@ const SuggestGlassModal = ({ onClose }) => {
               style={{
                 width: "100%", padding: "11px 0", borderRadius: 8, border: "none",
                 background: sending ? "#2a1e0f" : "#d4af37",
-                color: sending ? "#5a4535" : "#0d0a06",
+                color: sending ? "#9a7d62" : "#0d0a06",
                 fontWeight: 700, fontSize: 15,
                 cursor: sending ? "not-allowed" : "pointer",
               }}
@@ -383,7 +383,7 @@ const GlassesTab = () => {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "60px 20px", color: "#5a4535" }}>
+      <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
         <p style={{ fontSize: 14 }}>{t("coleccion.loadingGlasses")}</p>
       </div>
     );
@@ -421,7 +421,7 @@ const GlassesTab = () => {
       </div>
 
       {error && totalCount === 0 ? null : totalCount === 0 ? (
-        <div style={{ textAlign: "center", padding: "40px 0", color: "#5a4535" }}>
+        <div style={{ textAlign: "center", padding: "40px 0", color: "#9a7d62" }}>
           <p>{t("coleccion.emptyGlasses")}</p>
         </div>
       ) : (
@@ -434,7 +434,7 @@ const GlassesTab = () => {
               <span style={{ fontSize: 13, color: "#9a7d62" }}>
                 <strong style={{ color: "#f0e4cc" }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
               </span>
-              <span style={{ fontSize: 12, color: "#5a4535", marginLeft: "auto" }}>{pct}%</span>
+              <span style={{ fontSize: 12, color: "#9a7d62", marginLeft: "auto" }}>{pct}%</span>
             </div>
             <div style={{ height: 6, background: "#2e2215", borderRadius: 10, overflow: "hidden" }}>
               <div style={{
@@ -448,7 +448,7 @@ const GlassesTab = () => {
           <div style={{ position: "relative", marginBottom: 12 }}>
             <span style={{
               position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
-              color: "#5a4535", pointerEvents: "none", display: "flex",
+              color: "#9a7d62", pointerEvents: "none", display: "flex",
             }}>
               <SearchIcon size={14} />
             </span>
@@ -468,7 +468,7 @@ const GlassesTab = () => {
               <button onClick={() => setNameSearch("")}
                 style={{
                   position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-                  background: "none", border: "none", color: "#5a4535",
+                  background: "none", border: "none", color: "#9a7d62",
                   cursor: "pointer", lineHeight: 1, display: "flex",
                 }}>
                 <XIcon size={16} />
@@ -490,7 +490,7 @@ const GlassesTab = () => {
             </select>
           </div>
 
-          <p style={{ fontSize: 12, color: "#5a4535", margin: "0 0 14px" }}>
+          <p style={{ fontSize: 12, color: "#9a7d62", margin: "0 0 14px" }}>
             {/* Conseguidas DENTRO del filtro actual — mismo fix que en
                 BeerColeccionTab (MiCuaderno.js), heredaba el mismo bug. */}
             {t("coleccion.countGlasses", { got: visible.filter((g) => g.owned).length, count: visible.length })}
@@ -507,7 +507,7 @@ const GlassesTab = () => {
           </div>
 
           {visible.length === 0 && !(error && items.length === 0) && (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#5a4535" }}>
+            <div style={{ textAlign: "center", padding: "40px 0", color: "#9a7d62" }}>
               <p>{t("coleccion.emptyFilterGlasses")}</p>
             </div>
           )}

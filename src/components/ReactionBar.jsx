@@ -70,7 +70,7 @@ const ReactionBar = ({
                   : "transparent",
                 cursor: isSelf ? "default" : "pointer",
                 fontSize: 14,
-                color: active ? "#d4af37" : count > 0 ? "#9a7d62" : "#5a4535",
+                color: active ? "#d4af37" : count > 0 ? "#9a7d62" : "#9a7d62",
                 fontWeight: active ? 700 : 400,
                 transition: "all 0.15s",
                 lineHeight: 1,

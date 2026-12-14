@@ -27,7 +27,7 @@ const HideEntryPicker = ({ onPick, onClose }) => {
         {loading ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("admin.loading")}</p>
         ) : beers.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("hideEntry.noBeers")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("hideEntry.noBeers")}</p>
         ) : (
           <>
             <input
@@ -39,7 +39,7 @@ const HideEntryPicker = ({ onPick, onClose }) => {
             />
             <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               {filtered.length === 0 ? (
-                <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", margin: "10px 0" }}>
+                <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "10px 0" }}>
                   {t("hideEntry.noResults")}
                 </p>
               ) : (

@@ -54,7 +54,7 @@ const ReportUserEntriesModal = ({ user, onClose }) => {
         {entries === null ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("admin.loading")}</p>
         ) : entries.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("feed.report.noEntries")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("feed.report.noEntries")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {entries.map((e) => (

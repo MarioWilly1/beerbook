@@ -73,7 +73,7 @@ const LugarPage = () => {
                     </span>
                   </>
                 ) : (
-                  <span style={{ color: "#5a4535" }}>💶 {t("lugar.noPriceData")}</span>
+                  <span style={{ color: "#9a7d62" }}>💶 {t("lugar.noPriceData")}</span>
                 )}
               </div>
             </div>
@@ -148,7 +148,7 @@ const BeerRow = ({ beer }) => (
         <div style={{ fontSize: 11, color: "#8b6b2e" }}>⭐ {beer.rating_promedio}</div>
       )}
       {beer.usuarios > 1 && (
-        <div style={{ fontSize: 10, color: "#5a4535" }}>{beer.usuarios} usuarios</div>
+        <div style={{ fontSize: 10, color: "#9a7d62" }}>{beer.usuarios} usuarios</div>
       )}
     </div>
   </div>
@@ -219,7 +219,7 @@ const priceCardStyle = {
 const unclaimedStyle = {
   fontSize:     11,
   fontWeight:   600,
-  color:        "#5a4535",
+  color:        "#9a7d62",
   background:   "#1c1409",
   border:       "1px solid #2e2215",
   borderRadius: 20,
@@ -271,7 +271,7 @@ const visitorLinkStyle = {
 };
 
 const mutedStyle = {
-  color:    "#5a4535",
+  color:    "#9a7d62",
   fontSize: 13,
   margin:   "24px 0 0",
 };

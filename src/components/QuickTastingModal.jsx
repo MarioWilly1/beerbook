@@ -155,7 +155,7 @@ const textareaStyle = {
   fontSize: 14, fontFamily: "inherit", resize: "none", outline: "none", boxSizing: "border-box",
 };
 const counterStyle = {
-  textAlign: "right", fontSize: 11, color: "#5a4535", margin: "4px 0 14px",
+  textAlign: "right", fontSize: 11, color: "#9a7d62", margin: "4px 0 14px",
 };
 const errorStyle = {
   color: "#c07a3f", fontSize: 12, margin: "0 0 10px",

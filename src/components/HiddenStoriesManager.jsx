@@ -78,7 +78,7 @@ const HiddenStoriesManager = ({ currentUserId }) => {
   };
 
   if (loading) {
-    return <p style={{ color: "#5a4535", fontSize: 13, margin: 0 }}>
+    return <p style={{ color: "#9a7d62", fontSize: 13, margin: 0 }}>
       {t("settings.privacy.hiddenStories.loading")}
     </p>;
   }
@@ -86,7 +86,7 @@ const HiddenStoriesManager = ({ currentUserId }) => {
   if (friends.length === 0) {
     return (
       <div style={emptyStyle}>
-        <p style={{ color: "#5a4535", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
           {t("settings.privacy.hiddenStories.noFriends")}
         </p>
       </div>
@@ -123,7 +123,7 @@ const HiddenStoriesManager = ({ currentUserId }) => {
       })}
 
       {hiddenSet.size > 0 && (
-        <p style={{ fontSize: 12, color: "#5a4535", marginTop: 12, lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: "#9a7d62", marginTop: 12, lineHeight: 1.5 }}>
           {t("settings.privacy.hiddenStories.note", { count: hiddenSet.size })}
         </p>
       )}

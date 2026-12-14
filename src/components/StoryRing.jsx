@@ -83,7 +83,7 @@ const StoryRing = ({ avatarUrl, nombre, size = 56, variant = "unseen", onClick, 
         <span
           style={{
             fontSize:     10,
-            color:        variant === "seen" ? "#5a4535" : "#9a7d62",
+            color:        variant === "seen" ? "#9a7d62" : "#9a7d62",
             maxWidth:     ringSize + 10,
             overflow:     "hidden",
             textOverflow: "ellipsis",

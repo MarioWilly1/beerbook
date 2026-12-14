@@ -80,7 +80,7 @@ const StoryBar = () => {
 
         {/* Estado vacío */}
         {friendGroups.length === 0 && myGroup?.stories.length === 0 && (
-          <p style={{ fontSize: 12, color: "#5a4535", margin: "auto 0", paddingLeft: 4 }}>
+          <p style={{ fontSize: 12, color: "#9a7d62", margin: "auto 0", paddingLeft: 4 }}>
             {t("stories.emptyBar")}
           </p>
         )}

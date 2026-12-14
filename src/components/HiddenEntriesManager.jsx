@@ -62,13 +62,13 @@ const HiddenEntriesManager = ({ currentUserId }) => {
   };
 
   if (loading) {
-    return <p style={{ color: "#5a4535", fontSize: 13, margin: 0 }}>{t("settings.privacy.hiddenEntries.loading")}</p>;
+    return <p style={{ color: "#9a7d62", fontSize: 13, margin: 0 }}>{t("settings.privacy.hiddenEntries.loading")}</p>;
   }
 
   if (rows.length === 0) {
     return (
       <div style={emptyStyle}>
-        <p style={{ color: "#5a4535", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
+        <p style={{ color: "#9a7d62", fontSize: 13, margin: 0, lineHeight: 1.5 }}>
           {t("settings.privacy.hiddenEntries.empty")}
         </p>
       </div>
@@ -111,7 +111,7 @@ const chipStyle = {
   background: "#2a1e0f", border: "1px solid #2e2215", fontSize: 12, color: "#9a7d62",
 };
 const chipRemoveBtn = {
-  background: "none", border: "none", color: "#5a4535", cursor: "pointer",
+  background: "none", border: "none", color: "#9a7d62", cursor: "pointer",
   fontSize: 11, padding: 0, marginLeft: 2, lineHeight: 1,
 };
 const emptyStyle = { padding: "14px 16px", background: "#1c1409", borderRadius: 8, border: "1px solid #2e2215" };

@@ -83,7 +83,7 @@ const BadgeCard = ({ badge }) => {
           {TIER_ICON[currentTier]} {t(`badge.tier.${currentTier}`)} · +{TIER_META[currentTier].xp} XP
         </div>
       ) : (
-        <div style={{ fontSize: 10, color: "#5a4535", fontWeight: 600, marginBottom: 6 }}>
+        <div style={{ fontSize: 10, color: "#9a7d62", fontWeight: 600, marginBottom: 6 }}>
           🔒 {t("badge.locked")}
         </div>
       )}

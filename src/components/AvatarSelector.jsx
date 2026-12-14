@@ -230,14 +230,14 @@ const modalStyle = {
 };
 const closeBtnStyle = {
   background: "none", border: "none", fontSize: 20, cursor: "pointer",
-  color: "#5a4535", lineHeight: 1, padding: "2px 6px", display: "flex",
+  color: "#9a7d62", lineHeight: 1, padding: "2px 6px", display: "flex",
 };
 const sectionStyle = {
   background: "#2a1e0f", border: "1px solid #2e2215", borderRadius: 10,
   padding: "14px 16px", marginBottom: 16,
 };
 const sectionTitleStyle = {
-  margin: "0 0 12px", fontSize: 12, fontWeight: 700, color: "#5a4535",
+  margin: "0 0 12px", fontSize: 12, fontWeight: 700, color: "#9a7d62",
   textTransform: "uppercase", letterSpacing: "0.5px",
 };
 const uploadBtnStyle = {

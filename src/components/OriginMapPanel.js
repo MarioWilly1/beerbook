@@ -69,7 +69,7 @@ const BeerRow = ({ beer, isSelected, onClick }) => (
       <div style={{ fontWeight: 700, fontSize: 13, color: "#f0e4cc", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{beer.nombre}</div>
       <div style={{ fontSize: 11, color: "#9a7d62", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{beer.estilo}</div>
     </div>
-    <div style={{ fontSize: 11, color: "#5a4535", flexShrink: 0 }}>👥</div>
+    <div style={{ fontSize: 11, color: "#9a7d62", flexShrink: 0 }}>👥</div>
   </div>
 );
 
@@ -239,12 +239,12 @@ const OriginMapPanel = ({ beers, focusBeer, onFocusConsumed }) => {
           👥 {t("map.triedByTitle")} — {selectedBeer.nombre}
         </p>
         <button onClick={() => setSelectedBeer(null)}
-          style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, display: "flex" }}><XIcon size={16} /></button>
+          style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, display: "flex" }}><XIcon size={16} /></button>
       </div>
       {triedLoading ? (
         <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("map.triedByLoading")}</p>
       ) : triedBy.length === 0 ? (
-        <p style={{ color: "#5a4535", fontSize: 13 }}>{t("map.triedByEmpty")}</p>
+        <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("map.triedByEmpty")}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {triedBy.map((ub) => <UserChip key={ub.user_id} ub={ub} />)}
@@ -254,7 +254,7 @@ const OriginMapPanel = ({ beers, focusBeer, onFocusConsumed }) => {
   );
 
   const statsStrip = (
-    <div style={{ padding: "7px 14px", background: "#1c1409", fontSize: 12, color: "#5a4535", borderTop: "1px solid #2e2215", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+    <div style={{ padding: "7px 14px", background: "#1c1409", fontSize: 12, color: "#9a7d62", borderTop: "1px solid #2e2215", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
       <span>{statsText}{selectedLabel}</span>
       <button
         onClick={() => setExpanded((e) => !e)}
@@ -308,7 +308,7 @@ const OriginMapPanel = ({ beers, focusBeer, onFocusConsumed }) => {
           }}>
             {searchPanel}
             {!selectedLoc ? (
-              <p style={{ color: "#5a4535", fontSize: 13, padding: "8px 20px 20px", textAlign: "center" }}>
+              <p style={{ color: "#9a7d62", fontSize: 13, padding: "8px 20px 20px", textAlign: "center" }}>
                 {t("map.hint")}
               </p>
             ) : (
@@ -321,7 +321,7 @@ const OriginMapPanel = ({ beers, focusBeer, onFocusConsumed }) => {
         </div>
 
         {/* Stats footer */}
-        <div style={{ padding: "7px 14px", background: "#1c1409", fontSize: 12, color: "#5a4535", borderTop: "1px solid #2e2215" }}>
+        <div style={{ padding: "7px 14px", background: "#1c1409", fontSize: 12, color: "#9a7d62", borderTop: "1px solid #2e2215" }}>
           {statsText}{selectedLabel}
         </div>
       </div>

@@ -80,7 +80,7 @@ const ReportEntryModal = ({ target, onClose }) => {
               style={textareaStyle}
               autoFocus
             />
-            <div style={{ fontSize: 11, color: "#5a4535", textAlign: "right", margin: "2px 0 12px" }}>
+            <div style={{ fontSize: 11, color: "#9a7d62", textAlign: "right", margin: "2px 0 12px" }}>
               {reason.length}/300
             </div>
             {error && <p style={{ margin: "0 0 12px", fontSize: 12, color: "#c0392b" }}>{error}</p>}

@@ -15,7 +15,7 @@ const SOCIAL_LINKS = {
 const FOOTER_CSS = `
   .app-footer a { color: #9a7d62; transition: color 0.15s; }
   .app-footer a:hover { color: #d4af37; }
-  .app-footer .social-link { color: #5a4535; }
+  .app-footer .social-link { color: #9a7d62; }
   .app-footer .social-link:hover { color: #d4af37; }
 `;
 
@@ -110,7 +110,7 @@ const linksRowStyle = {
   fontSize: 11.5,
 };
 const labelStyle = {
-  color: "#5a4535",
+  color: "#9a7d62",
   fontWeight: 700,
   textTransform: "uppercase",
   letterSpacing: "0.4px",

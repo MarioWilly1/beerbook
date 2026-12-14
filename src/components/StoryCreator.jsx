@@ -151,7 +151,7 @@ const StoryCreator = ({ currentUserId, onClose, onSuccess }) => {
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 11, color: "#5a4535", textAlign: "right", marginBottom: 12 }}>
+            <div style={{ fontSize: 11, color: "#9a7d62", textAlign: "right", marginBottom: 12 }}>
               {textContent.length}/200
             </div>
 
@@ -234,7 +234,7 @@ const closeBtnStyle = {
   background: "none",
   border:     "none",
   cursor:     "pointer",
-  color:      "#5a4535",
+  color:      "#9a7d62",
   lineHeight: 1,
   padding:    "2px 6px",
   display:    "flex",
@@ -253,7 +253,7 @@ const modeTabStyle = {
   borderRadius: 8,
   border:       "1px solid #2e2215",
   background:   "#0d0a06",
-  color:        "#5a4535",
+  color:        "#9a7d62",
   fontSize:     13,
   fontWeight:   600,
   cursor:       "pointer",
@@ -329,7 +329,7 @@ const colorLabelStyle = {
   margin:        "0 0 8px",
   fontSize:      11,
   fontWeight:    700,
-  color:         "#5a4535",
+  color:         "#9a7d62",
   textTransform: "uppercase",
   letterSpacing: "0.5px",
 };

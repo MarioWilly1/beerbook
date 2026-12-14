@@ -135,7 +135,7 @@ const Logros = () => {
                     display: "inline-block",
                     fontSize: 10,
                     fontWeight: 700,
-                    color: isUnlocked ? "#d4af37" : "#5a4535",
+                    color: isUnlocked ? "#d4af37" : "#9a7d62",
                     background: isUnlocked ? "rgba(212,175,55,0.12)" : "#2a1e0f",
                     border: `1px solid ${isUnlocked ? "rgba(212,175,55,0.35)" : "#2e2215"}`,
                     borderRadius: 5,
@@ -145,7 +145,7 @@ const Logros = () => {
                   +{ach.xpBonus} XP
                 </div>
                 {isUnlocked && date && (
-                  <div style={{ fontSize: 9, color: "#5a4535", marginTop: 4 }}>✓ {date}</div>
+                  <div style={{ fontSize: 9, color: "#9a7d62", marginTop: 4 }}>✓ {date}</div>
                 )}
                 {!isUnlocked && (
                   <div
@@ -219,7 +219,7 @@ const Logros = () => {
                       fontSize: 8,
                       fontWeight: 800,
                       letterSpacing: 0.5,
-                      color: isUnlocked ? "#c97b3d" : "#5a4535",
+                      color: isUnlocked ? "#c97b3d" : "#9a7d62",
                       background: isUnlocked ? "rgba(201,123,61,0.15)" : "#2a1e0f",
                       border: `1px solid ${isUnlocked ? "rgba(201,123,61,0.4)" : "#2e2215"}`,
                       borderRadius: 4,
@@ -250,7 +250,7 @@ const Logros = () => {
                       display: "inline-block",
                       fontSize: 10,
                       fontWeight: 700,
-                      color: isUnlocked ? "#c97b3d" : "#5a4535",
+                      color: isUnlocked ? "#c97b3d" : "#9a7d62",
                       background: isUnlocked ? "rgba(201,123,61,0.15)" : "#2a1e0f",
                       border: `1px solid ${isUnlocked ? "rgba(201,123,61,0.4)" : "#2e2215"}`,
                       borderRadius: 5,
@@ -260,7 +260,7 @@ const Logros = () => {
                     +{f.xpBonus} XP
                   </div>
                   {isUnlocked && date && (
-                    <div style={{ fontSize: 9, color: "#5a4535", marginTop: 4 }}>✓ {date}</div>
+                    <div style={{ fontSize: 9, color: "#9a7d62", marginTop: 4 }}>✓ {date}</div>
                   )}
                   {!isUnlocked && (
                     <div

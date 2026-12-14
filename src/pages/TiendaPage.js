@@ -180,7 +180,7 @@ const ItemCard = ({
           {t("shop.equipBtn")}
         </button>
       ) : !meetsGate ? (
-        <div style={{ ...btnBase, background: "none", border: "1px solid #2e2215", color: "#5a4535", cursor: "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+        <div style={{ ...btnBase, background: "none", border: "1px solid #2e2215", color: "#9a7d62", cursor: "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <LockIcon size={12} />
           {item.unlock_achievement_slug ? t("shop.lockedAchievement", { name: achievementName }) : t("shop.lockedPrestige", { n: item.unlock_min_prestige })}
         </div>
@@ -195,7 +195,7 @@ const ItemCard = ({
           style={{
             ...btnBase,
             background: canAfford ? "#d4af37" : "#2a1e0f",
-            color: canAfford ? "#0d0a06" : "#5a4535",
+            color: canAfford ? "#0d0a06" : "#9a7d62",
             border: canAfford ? "none" : "1px solid #2e2215",
             cursor: canAfford ? "pointer" : "not-allowed",
           }}

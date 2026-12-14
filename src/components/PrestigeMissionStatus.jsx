@@ -36,7 +36,7 @@ const MissionRow = ({ req, t }) => {
         { borderColor: "#2e2215", backgroundColor: "#241a0e" },
         { borderColor: "rgba(212,175,55,0.5)", backgroundColor: "rgba(212,175,55,0.08)", duration: 0.7, ease: "power2.out" }
       );
-      gsap.fromTo(iconRef.current, { color: "#5a4535" }, { color: "#d4af37", duration: 0.7, ease: "power2.out" });
+      gsap.fromTo(iconRef.current, { color: "#9a7d62" }, { color: "#d4af37", duration: 0.7, ease: "power2.out" });
       if (checkRef.current) {
         gsap.fromTo(checkRef.current, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)" });
       }
@@ -54,7 +54,7 @@ const MissionRow = ({ req, t }) => {
         background: req.met ? "rgba(212,175,55,0.08)" : "#241a0e",
       }}
     >
-      <div ref={iconRef} style={{ display: "flex", flexShrink: 0, color: req.met ? "#d4af37" : "#5a4535" }}>
+      <div ref={iconRef} style={{ display: "flex", flexShrink: 0, color: req.met ? "#d4af37" : "#9a7d62" }}>
         <Icon size={16} />
       </div>
 
@@ -63,7 +63,7 @@ const MissionRow = ({ req, t }) => {
           <span style={{ fontSize: 12, fontWeight: 600, color: req.met ? "#f0e4cc" : "#9a7d62" }}>
             {t(`prestige.metric.${req.metric}`)}
           </span>
-          <span style={{ fontSize: 11, fontWeight: 700, color: req.met ? "#d4af37" : "#5a4535", flexShrink: 0 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: req.met ? "#d4af37" : "#9a7d62", flexShrink: 0 }}>
             {req.current_value}/{req.min_required}
           </span>
         </div>
@@ -117,12 +117,12 @@ const PrestigeMissionStatus = ({ userId, onStatusChange, onVisibilityChange }) =
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [fetchProgress]);
 
-  if (requirements === null) return <p style={{ fontSize: 11, color: "#5a4535" }}>{t("prestige.missionsLoading")}</p>;
+  if (requirements === null) return <p style={{ fontSize: 11, color: "#9a7d62" }}>{t("prestige.missionsLoading")}</p>;
   if (requirements.length === 0) return null;
 
   return (
     <div style={{ marginTop: 8, marginBottom: 4 }}>
-      <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+      <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
         {t("prestige.missionsLabel")}
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

@@ -105,7 +105,7 @@ const HideEntryModal = ({ userId, beerId, beerNombre, onClose, onSaved }) => {
         {loading ? (
           <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("admin.loading")}</p>
         ) : friends.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("hideEntry.noFriends")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("hideEntry.noFriends")}</p>
         ) : (
           <>
             <input
@@ -121,7 +121,7 @@ const HideEntryModal = ({ userId, beerId, beerNombre, onClose, onSaved }) => {
             />
             <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 4, marginBottom: 14 }}>
               {filteredFriends.length === 0 ? (
-                <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", margin: "10px 0" }}>
+                <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "10px 0" }}>
                   {t("hideEntry.noResults")}
                 </p>
               ) : (

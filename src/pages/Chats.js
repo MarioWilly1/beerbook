@@ -77,7 +77,7 @@ const ConvRow = ({ conv, onClick, t }) => {
           <span style={{ fontWeight: hasUnread ? 700 : 600, color: "#f0e4cc", fontSize: 14, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {conv.other_username || t("chat.unknownUser")}
           </span>
-          <span style={{ fontSize: 11, color: "#5a4535", flexShrink: 0, marginLeft: 8 }}>
+          <span style={{ fontSize: 11, color: "#9a7d62", flexShrink: 0, marginLeft: 8 }}>
             {formatTime(conv.last_message_at)}
           </span>
         </div>

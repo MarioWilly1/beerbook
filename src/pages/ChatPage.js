@@ -35,7 +35,7 @@ const PhotoBubble = ({ url, isMe, time }) => {
           }}
         />
       )}
-      <span style={{ fontSize: 10, color: "#5a4535", marginTop: 2, padding: "0 2px" }}>{time}</span>
+      <span style={{ fontSize: 10, color: "#9a7d62", marginTop: 2, padding: "0 2px" }}>{time}</span>
     </div>
   );
 };
@@ -62,7 +62,7 @@ const BeerBubble = ({ content, isMe, time }) => {
             {[beer.estilo, beer.pais].filter(Boolean).join(" · ")}
           </span>
         )}
-        <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.5)" : "#5a4535", marginTop: 4, display: "block", textAlign: "right" }}>
+        <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.5)" : "#9a7d62", marginTop: 4, display: "block", textAlign: "right" }}>
           {time}
         </span>
       </div>
@@ -102,7 +102,7 @@ const StoryReplyBubble = ({ content, isMe, time, t }) => {
           </div>
         ) : (
           <div style={{ padding: "10px 14px", display: "flex", alignItems: "center", minHeight: 40 }}>
-            <span style={{ fontSize: 12, color: isMe ? "rgba(13,10,6,0.5)" : "#5a4535", fontStyle: "italic" }}>
+            <span style={{ fontSize: 12, color: isMe ? "rgba(13,10,6,0.5)" : "#9a7d62", fontStyle: "italic" }}>
               {t("chat.storyExpired")}
             </span>
           </div>
@@ -129,7 +129,7 @@ const StoryReplyBubble = ({ content, isMe, time, t }) => {
         </div>
       )}
       <div style={{ padding: "2px 12px 6px", textAlign: "right" }}>
-        <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.5)" : "#5a4535" }}>{time}</span>
+        <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.5)" : "#9a7d62" }}>{time}</span>
       </div>
     </div>
   );
@@ -205,7 +205,7 @@ const ChatPage = () => {
         return (
           <div style={bubbleStyle(isMe)}>
             <span style={{ fontSize: 14, lineHeight: 1.45, wordBreak: "break-word" }}>{msg.content}</span>
-            <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.55)" : "#5a4535", marginTop: 2, display: "block", textAlign: "right" }}>
+            <span style={{ fontSize: 10, color: isMe ? "rgba(13,10,6,0.55)" : "#9a7d62", marginTop: 2, display: "block", textAlign: "right" }}>
               {time}
             </span>
           </div>
@@ -229,7 +229,7 @@ const ChatPage = () => {
         {loading ? (
           <p style={{ color: "#9a7d62", textAlign: "center", padding: 24 }}>{t("chat.loading")}</p>
         ) : messages.length === 0 ? (
-          <div style={{ textAlign: "center", color: "#5a4535", padding: "40px 20px" }}>
+          <div style={{ textAlign: "center", color: "#9a7d62", padding: "40px 20px" }}>
             <p style={{ margin: "0 0 6px", fontSize: 13 }}>{t("chat.noMessages")}</p>
             <p style={{ margin: 0, fontSize: 12 }}>{t("chat.sendFirstMessage")}</p>
           </div>
@@ -366,7 +366,7 @@ const inputStyle = {
 const sendBtnStyle = (active) => ({
   width: 42, height: 42, borderRadius: "50%", border: "none",
   background: active ? "#d4af37" : "#2a1e0f",
-  color: active ? "#0d0a06" : "#5a4535",
+  color: active ? "#0d0a06" : "#9a7d62",
   fontSize: 16, cursor: active ? "pointer" : "default",
   display: "flex", alignItems: "center", justifyContent: "center",
   flexShrink: 0, transition: "background 0.15s, color 0.15s",

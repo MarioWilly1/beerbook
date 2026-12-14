@@ -119,7 +119,7 @@ const headerStyle = {
 const cacheNoticeStyle = {
   margin: "0 0 4px",
   fontSize: 12,
-  color: "#5a4535",
+  color: "#9a7d62",
   textAlign: "center",
 };
 const nameStyle = {

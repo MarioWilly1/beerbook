@@ -62,7 +62,7 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
               </div>
             )}
           </div>
-          <span style={{ fontSize: 12, color: "#5a4535", flexShrink: 0 }}>
+          <span style={{ fontSize: 12, color: "#9a7d62", flexShrink: 0 }}>
             {timeAgo(entry.created_at, t)}
           </span>
           {!isOwn && (
@@ -70,7 +70,7 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
               onClick={() => onReport(entry)}
               title={t("feed.reportBtn")}
               style={{
-                background: "none", border: "none", color: "#5a4535",
+                background: "none", border: "none", color: "#9a7d62",
                 fontSize: 13, cursor: "pointer", padding: "2px 4px", flexShrink: 0,
                 opacity: 0.6,
               }}

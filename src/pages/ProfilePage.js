@@ -278,7 +278,7 @@ const ProfilePage = () => {
           <div style={{ margin: "8px 0 6px" }}>
             <BeerLevelBar pct={stats.progressPct} />
           </div>
-          <div style={{ fontSize: 12, color: "#5a4535", textAlign: "right" }}>
+          <div style={{ fontSize: 12, color: "#9a7d62", textAlign: "right" }}>
             {t("profile.xpToNextLevel", { current: stats.xpIntoLevel, needed: stats.xpNeeded, next: stats.level + 1 })}
           </div>
 
@@ -314,7 +314,7 @@ const ProfilePage = () => {
 
           {featuredDetails.length > 0 && (
             <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
-              <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+              <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
                 {t("profile.featuredBadgesLabel")}
               </p>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
@@ -333,7 +333,7 @@ const ProfilePage = () => {
                       <span style={{ fontSize: 22 }}>{b.icon}</span>
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: meta.color }}>{t(`badge.${b.slug}.name`)}</div>
-                        <div style={{ fontSize: 11, color: "#5a4535" }}>{t(`badge.tier.${b.currentTier}`)}</div>
+                        <div style={{ fontSize: 11, color: "#9a7d62" }}>{t(`badge.tier.${b.currentTier}`)}</div>
                       </div>
                     </div>
                   );
@@ -346,7 +346,7 @@ const ProfilePage = () => {
 
           {verifiedEntries.length > 0 && (
             <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
-              <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+              <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
                 {t("profile.verifiedEntriesLabel")}
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: 10 }}>
@@ -384,18 +384,18 @@ const ProfilePage = () => {
           )}
 
           <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
-            <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+            <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
               {t("profile.recentAchievementsLabel")}
             </p>
             {achievements.recent.length === 0 ? (
-              <p style={{ margin: 0, fontSize: 13, color: "#5a4535" }}>{t("profile.noAchievementsYet")}</p>
+              <p style={{ margin: 0, fontSize: 13, color: "#9a7d62" }}>{t("profile.noAchievementsYet")}</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {achievements.recent.map((a) => (
                   <div key={a.slug} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <span style={{ fontSize: 18, flexShrink: 0 }}>{a.emoji}</span>
                     <span style={{ fontSize: 13, color: "#f0e4cc", flex: 1 }}>{a.nombre}</span>
-                    <span style={{ fontSize: 11, color: "#5a4535", flexShrink: 0 }}>
+                    <span style={{ fontSize: 11, color: "#9a7d62", flexShrink: 0 }}>
                       {new Date(a.unlockedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
                     </span>
                   </div>
@@ -480,7 +480,7 @@ const replayBtnStyle = {
   borderRadius: 999,
   border: "1px solid #2e2215",
   background: "transparent",
-  color: "#5a4535",
+  color: "#9a7d62",
   fontSize: 11,
   fontWeight: 600,
   cursor: "pointer",
@@ -488,12 +488,12 @@ const replayBtnStyle = {
 
 const StatCard = ({ label, value, sub, sub2 }) => (
   <div style={{ background: "#1c1409", border: "1px solid #2e2215", borderRadius: 12, padding: "14px 16px", textAlign: "center" }}>
-    <div style={{ fontSize: 11, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: 6 }}>
+    <div style={{ fontSize: 11, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: 6 }}>
       {label}
     </div>
     <div style={{ fontSize: 17, fontWeight: 700, color: "#f0e4cc" }}>{value}</div>
     {sub && <div style={{ fontSize: 11, color: "#9a7d62", marginTop: 3 }}>{sub}</div>}
-    {sub2 && <div style={{ fontSize: 10, color: "#5a4535", marginTop: 2 }}>{sub2}</div>}
+    {sub2 && <div style={{ fontSize: 10, color: "#9a7d62", marginTop: 2 }}>{sub2}</div>}
   </div>
 );
 

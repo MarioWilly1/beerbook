@@ -37,9 +37,9 @@ const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
         </div>
 
         {loading ? (
-          <p style={{ fontSize: 13, color: "#5a4535" }}>{t("tastingGallery.loading")}</p>
+          <p style={{ fontSize: 13, color: "#9a7d62" }}>{t("tastingGallery.loading")}</p>
         ) : tastings.length === 0 ? (
-          <p style={{ fontSize: 13, color: "#5a4535" }}>{t("tastingGallery.empty")}</p>
+          <p style={{ fontSize: 13, color: "#9a7d62" }}>{t("tastingGallery.empty")}</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {tastings.map((tasting, i) => (
@@ -59,7 +59,7 @@ const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
                     <span style={{ fontSize: 12, fontWeight: 700, color: "#d4af37" }}>
                       {i === 0 ? t("tastingGallery.latest") : t("tastingGallery.entryNumber", { n: tastings.length - i })}
                     </span>
-                    <span style={{ fontSize: 10, color: "#5a4535", flexShrink: 0 }}>
+                    <span style={{ fontSize: 10, color: "#9a7d62", flexShrink: 0 }}>
                       {new Date(tasting.created_at).toLocaleDateString(i18n.language, { day: "numeric", month: "short", year: "numeric" })}
                     </span>
                   </div>
@@ -75,7 +75,7 @@ const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
                   {tasting.location_name && (
                     <p style={{ margin: "2px 0 0", fontSize: 11, color: "#8b6b2e" }}>📍 {tasting.location_name}</p>
                   )}
-                  <p style={{ margin: "2px 0 0", fontSize: 10, color: "#5a4535" }}>+{tasting.xp_earned} XP</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 10, color: "#9a7d62" }}>+{tasting.xp_earned} XP</p>
                 </div>
               </div>
             ))}

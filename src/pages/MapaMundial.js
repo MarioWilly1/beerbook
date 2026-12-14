@@ -42,7 +42,7 @@ const BeerRow = ({ beer, isSelected, onClick }) => (
         {beer.estilo}
       </div>
     </div>
-    <div style={{ marginLeft: "auto", flexShrink: 0, fontSize: 11, color: "#5a4535" }}>👥</div>
+    <div style={{ marginLeft: "auto", flexShrink: 0, fontSize: 11, color: "#9a7d62" }}>👥</div>
   </div>
 );
 
@@ -249,7 +249,7 @@ const MapaMundial = () => {
               </h2>
               <button
                 onClick={() => { setSelectedIso(null); setSelectedBeer(null); }}
-                style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, display: "flex" }}
+                style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, display: "flex" }}
               ><XIcon size={18} /></button>
             </div>
             <p style={{ margin: "4px 0 0", fontSize: 12, color: "#9a7d62" }}>
@@ -260,7 +260,7 @@ const MapaMundial = () => {
           {/* Beer list */}
           <div style={{ flex: 1, padding: "12px 12px", position: "relative" }}>
             {countryBeers.length === 0 ? (
-              <p style={{ color: "#5a4535", fontSize: 13, textAlign: "center", marginTop: 40 }}>
+              <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", marginTop: 40 }}>
                 {t("map.noBeers")}
               </p>
             ) : (
@@ -292,7 +292,7 @@ const MapaMundial = () => {
                   </div>
                   <button
                     onClick={() => setSelectedBeer(null)}
-                    style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, flexShrink: 0, display: "flex" }}
+                    style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, flexShrink: 0, display: "flex" }}
                   ><XIcon size={18} /></button>
                 </div>
 
@@ -303,7 +303,7 @@ const MapaMundial = () => {
                 {triedLoading ? (
                   <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("map.triedByLoading")}</p>
                 ) : triedBy.length === 0 ? (
-                  <p style={{ color: "#5a4535", fontSize: 13 }}>{t("map.triedByEmpty")}</p>
+                  <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("map.triedByEmpty")}</p>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {triedBy.map((ub) => (

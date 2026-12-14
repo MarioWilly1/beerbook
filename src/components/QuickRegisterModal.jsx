@@ -160,7 +160,7 @@ const QuickRegisterModal = ({ onClose }) => {
             🍺 {t("quickRegister.title")}
           </h2>
           {phase !== "saving" && (
-            <button onClick={onClose} style={{ background: "none", border: "none", color: "#5a4535", cursor: "pointer", lineHeight: 1, display: "flex" }}>
+            <button onClick={onClose} style={{ background: "none", border: "none", color: "#9a7d62", cursor: "pointer", lineHeight: 1, display: "flex" }}>
               <XIcon size={20} />
             </button>
           )}
@@ -308,7 +308,7 @@ const secondaryLinkStyle = {
   width: "100%", marginTop: 12, padding: "8px 0", background: "none", border: "none",
   color: "#8b6b2e", fontSize: 13, fontWeight: 600, cursor: "pointer",
   display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-  textDecoration: "underline", textDecorationColor: "#5a4535",
+  textDecoration: "underline", textDecorationColor: "#9a7d62",
 };
 
 export default QuickRegisterModal;

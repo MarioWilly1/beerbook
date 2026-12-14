@@ -8,10 +8,15 @@ export const T = {
   goldDim:     '#8b6b2e',
   copper:      '#c07a3f',
   text:        '#f0e4cc',
-  textSub:     '#9a7d62',
-  textMuted:   '#5a4535',
+  textSub:     '#b8a083',
+  textMuted:   '#9a7d62',
   success:     '#2a6b3a',
   successBg:   '#0f2a18',
   error:       '#8b2020',
   errorBg:     '#2a0a0a',
+  // Color de TEXTO de error — #8b2020 (arriba) es demasiado oscuro/bajo
+  // contraste para texto sobre el fondo oscuro de la app; se queda solo
+  // para fondos/bordes (errorBg, botones de peligro). Para texto usa
+  // este tono más claro.
+  errorText:   '#e06c5a',
 };

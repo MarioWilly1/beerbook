@@ -123,7 +123,7 @@ const Amigos = () => {
         </div>
 
         {searchResults.length === 0 && searchTerm && !searching && (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("friends.noResults", { term: searchTerm })}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("friends.noResults", { term: searchTerm })}</p>
         )}
 
         {searchResults.map((user) => {
@@ -145,7 +145,7 @@ const Amigos = () => {
       <section style={sectionStyle}>
         <h3 style={sectionTitle}>{t("friends.myFriends")}</h3>
         {error && friends.length === 0 ? null : friends.length === 0 ? (
-          <p style={{ color: "#5a4535", fontSize: 13 }}>{t("friends.empty")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13 }}>{t("friends.empty")}</p>
         ) : (
           friends.map((f) => (
             <div key={f.id} style={rowStyle}>

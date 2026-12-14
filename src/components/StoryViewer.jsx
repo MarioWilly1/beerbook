@@ -281,7 +281,7 @@ const StoryViewer = ({
                   style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 />
               : <div style={{ ...textBgStyle, background: "#1c1409" }}>
-                  <span style={{ color: "#5a4535", fontSize: 14 }}>
+                  <span style={{ color: "#9a7d62", fontSize: 14 }}>
                     {t("stories.photoUnavailable")}
                   </span>
                 </div>
@@ -389,7 +389,7 @@ const StoryViewer = ({
             <button onClick={() => setShowViewers(false)} style={closeBtnStyle}><XIcon size={16} /></button>
           </div>
           {(!viewers || viewers.length === 0) ? (
-            <p style={{ color: "#5a4535", fontSize: 12, textAlign: "center" }}>
+            <p style={{ color: "#9a7d62", fontSize: 12, textAlign: "center" }}>
               {t("stories.noViewersYet")}
             </p>
           ) : (
@@ -398,7 +398,7 @@ const StoryViewer = ({
                 <div key={v.viewer_id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <Avatar avatarUrl={v.profiles?.avatar_url} nombre={v.profiles?.username} size={32} />
                   <span style={{ fontSize: 13, color: "#f0e4cc" }}>{v.profiles?.username || "?"}</span>
-                  <span style={{ fontSize: 11, color: "#5a4535", marginLeft: "auto" }}>
+                  <span style={{ fontSize: 11, color: "#9a7d62", marginLeft: "auto" }}>
                     {timeAgo(v.viewed_at)}
                   </span>
                 </div>
@@ -671,7 +671,7 @@ const replySendBtnStyle = (disabled) => ({
   borderRadius:   "50%",
   border:         "none",
   background:     disabled ? "rgba(28,20,9,0.7)" : "#d4af37",
-  color:          disabled ? "#5a4535" : "#0d0a06",
+  color:          disabled ? "#9a7d62" : "#0d0a06",
   fontSize:       15,
   cursor:         disabled ? "default" : "pointer",
   display:        "flex",

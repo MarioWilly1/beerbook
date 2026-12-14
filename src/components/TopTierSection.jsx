@@ -26,7 +26,7 @@ const SortableRow = ({ beer, rank, onRemove }) => {
   };
   return (
     <div ref={setNodeRef} style={style}>
-      <span {...attributes} {...listeners} style={{ cursor: "grab", color: "#5a4535", display: "flex", touchAction: "none" }}>
+      <span {...attributes} {...listeners} style={{ cursor: "grab", color: "#9a7d62", display: "flex", touchAction: "none" }}>
         <GrabberIcon size={14} />
       </span>
       <span style={{ fontSize: 12, fontWeight: 700, color: "#d4af37", width: 18, textAlign: "center" }}>{rank}</span>
@@ -133,12 +133,12 @@ const TopTierEditModal = ({ userId, pool, initialByCategory, categories, onClose
           ))}
         </div>
 
-        <p style={{ fontSize: 11, color: "#5a4535", margin: "0 0 10px" }}>
+        <p style={{ fontSize: 11, color: "#9a7d62", margin: "0 0 10px" }}>
           {t("topTier.editHint", { max: MAX_PER_CATEGORY })}
         </p>
 
         {currentBeers.length === 0 ? (
-          <p style={{ fontSize: 13, color: "#5a4535", margin: "0 0 16px" }}>{t("topTier.emptyCategory")}</p>
+          <p style={{ fontSize: 13, color: "#9a7d62", margin: "0 0 16px" }}>{t("topTier.emptyCategory")}</p>
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={currentIds} strategy={verticalListSortingStrategy}>
@@ -181,13 +181,13 @@ const TopTierEditModal = ({ userId, pool, initialByCategory, categories, onClose
                 </button>
               ))}
               {availableBeers.length === 0 && (
-                <p style={{ fontSize: 12, color: "#5a4535", margin: "4px 0" }}>{t("topTier.noMoreBeers")}</p>
+                <p style={{ fontSize: 12, color: "#9a7d62", margin: "4px 0" }}>{t("topTier.noMoreBeers")}</p>
               )}
             </div>
           </>
         )}
 
-        {saving && <p style={{ fontSize: 11, color: "#5a4535", marginTop: 10 }}>{t("topTier.saving")}</p>}
+        {saving && <p style={{ fontSize: 11, color: "#9a7d62", marginTop: 10 }}>{t("topTier.saving")}</p>}
       </div>
     </div>
   );
@@ -243,7 +243,7 @@ const TopTierSection = ({ userId, isSelf }) => {
   return (
     <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#5a4535", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
           {t("topTier.label")}
         </p>
         {isSelf && (
@@ -257,7 +257,7 @@ const TopTierSection = ({ userId, isSelf }) => {
       </div>
 
       {!hasAnyTop ? (
-        <p style={{ fontSize: 13, color: "#5a4535", margin: 0 }}>{t("topTier.emptyOwn")}</p>
+        <p style={{ fontSize: 13, color: "#9a7d62", margin: 0 }}>{t("topTier.emptyOwn")}</p>
       ) : (
         Object.entries(byCategory)
           .sort(([a], [b]) => (a === "global" ? -1 : b === "global" ? 1 : a.localeCompare(b)))

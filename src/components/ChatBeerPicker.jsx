@@ -37,7 +37,7 @@ const ChatBeerPicker = ({ onSelect, onClose }) => {
               {t("chat.loading")}
             </p>
           ) : filtered.length === 0 ? (
-            <p style={{ color: "#5a4535", textAlign: "center", padding: 20, margin: 0, fontSize: 13 }}>
+            <p style={{ color: "#9a7d62", textAlign: "center", padding: 20, margin: 0, fontSize: 13 }}>
               {t("chat.noBeerResults")}
             </p>
           ) : (
@@ -89,7 +89,7 @@ const modalStyle = {
 };
 const closeBtnStyle = {
   background: "none", border: "none",
-  cursor: "pointer", color: "#5a4535", lineHeight: 1, padding: "2px 6px",
+  cursor: "pointer", color: "#9a7d62", lineHeight: 1, padding: "2px 6px",
   display: "flex", alignItems: "center",
 };
 const searchStyle = {

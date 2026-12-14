@@ -76,7 +76,7 @@ const LeagueSelect = ({ leagues, league, onChange }) => {
             {t("ranking.leagueMembers", { count: current.user_count })}
           </span>
         )}
-        <span style={{ color: "#5a4535" }}>{open ? "▲" : "▼"}</span>
+        <span style={{ color: "#9a7d62" }}>{open ? "▲" : "▼"}</span>
       </button>
 
       {open && (
@@ -105,7 +105,7 @@ const LeagueSelect = ({ leagues, league, onChange }) => {
                 <span style={{ flex: 1, fontSize: 14, fontWeight: active ? 700 : 500, color: active ? "#d4af37" : "#f0e4cc" }}>
                   {leagueLabel(t, l.prestige)}
                 </span>
-                <span style={{ fontSize: 12, color: "#5a4535" }}>{t("ranking.leagueMembers", { count: l.user_count })}</span>
+                <span style={{ fontSize: 12, color: "#9a7d62" }}>{t("ranking.leagueMembers", { count: l.user_count })}</span>
               </div>
             );
           })}
@@ -154,7 +154,7 @@ const RankingRowXP = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onRepo
         <div style={{ fontSize: 14, fontWeight: 700, color: isSelf ? "#8b6b2e" : "#d4af37" }}>
           ⭐ {Number(entry.total_xp).toLocaleString()} XP
         </div>
-        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#5a4535" }}>🍺 {entry.total_beers} {verifiedLabel}</div>
+        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#9a7d62" }}>🍺 {entry.total_beers} {verifiedLabel}</div>
       </div>
       {!isSelf && onReport && <ReportIcon onReport={onReport} />}
     </div>
@@ -183,7 +183,7 @@ const RankingRowBeers = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onR
       </div>
       <div style={{ textAlign: "right" }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: "#2a6b3a" }}>🍺 {entry.total_beers}</div>
-        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#5a4535" }}>{verifiedLabel}</div>
+        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#9a7d62" }}>{verifiedLabel}</div>
       </div>
       {!isSelf && onReport && <ReportIcon onReport={onReport} />}
     </div>
@@ -403,7 +403,7 @@ const Ranking = () => {
                   fontWeight: 600, fontSize: 13,
                   cursor: disabled ? "not-allowed" : "pointer",
                   background: disabled ? "#2a1e0f" : active ? "#d4af37" : "#2a1e0f",
-                  color:      disabled ? "#5a4535" : active ? "#0d0a06" : "#9a7d62",
+                  color:      disabled ? "#9a7d62" : active ? "#0d0a06" : "#9a7d62",
                   opacity: disabled ? 0.4 : 1,
                   transition: "all 0.15s",
                 }}
@@ -416,7 +416,7 @@ const Ranking = () => {
 
         {/* List */}
         {error && list.length === 0 ? null : list.length === 0 ? (
-          <p style={{ color: "#5a4535", textAlign: "center", padding: 40 }}>{t(emptyKey)}</p>
+          <p style={{ color: "#9a7d62", textAlign: "center", padding: 40 }}>{t(emptyKey)}</p>
         ) : (
           <>
             {list.map((entry) => (
@@ -433,7 +433,7 @@ const Ranking = () => {
 
             {scope === "total" && isOwnLeague && !selfInList && selfEntry && (
               <>
-                <div style={{ textAlign: "center", color: "#5a4535", margin: "8px 0", fontSize: 13 }}>· · ·</div>
+                <div style={{ textAlign: "center", color: "#9a7d62", margin: "8px 0", fontSize: 13 }}>· · ·</div>
                 <RowComp
                   entry={selfEntry}
                   isSelf
@@ -445,7 +445,7 @@ const Ranking = () => {
             )}
 
             {scope === "total" && isOwnLeague && !selfInList && !selfEntry && (
-              <p style={{ textAlign: "center", color: "#5a4535", fontSize: 13, marginTop: 16 }}>
+              <p style={{ textAlign: "center", color: "#9a7d62", fontSize: 13, marginTop: 16 }}>
                 {dim === "beers"
                   ? t("ranking.notInRankingBeers")
                   : dim === "litros"
@@ -455,7 +455,7 @@ const Ranking = () => {
             )}
 
             {scope === "amigos" && list.length === 1 && (
-              <p style={{ textAlign: "center", color: "#5a4535", fontSize: 13, marginTop: 16 }}>
+              <p style={{ textAlign: "center", color: "#9a7d62", fontSize: 13, marginTop: 16 }}>
                 {t("ranking.onlyYou")}
               </p>
             )}

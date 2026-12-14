@@ -121,14 +121,14 @@ const LockedCard = ({ beer, onClick }) => {
         <div style={{
           position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
           fontSize: 10, fontWeight: 800, background: "rgba(0,0,0,0.65)",
-          color: "#5a4535", border: "1px solid rgba(80,60,60,0.35)",
+          color: "#9a7d62", border: "1px solid rgba(80,60,60,0.35)",
         }}>
           {label}
         </div>
       </div>
       <div style={{ padding: "10px 12px 12px", background: "#160f07" }}>
         <p style={{
-          margin: "0 0 2px", fontWeight: 700, fontSize: 12, color: "#5a4535",
+          margin: "0 0 2px", fontWeight: 700, fontSize: 12, color: "#9a7d62",
           fontFamily: "'Playfair Display', serif", lineHeight: 1.3,
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
         }}>
@@ -150,7 +150,7 @@ const LockedInfoModal = ({ beer, onClose }) => {
       <div style={{ ...panelS, textAlign: "center", padding: "36px 28px" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ fontSize: 56, marginBottom: 14 }}>🔒</div>
         <p style={{
-          margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: "#5a4535",
+          margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: "#9a7d62",
           fontFamily: "'Playfair Display', serif",
         }}>
           {beer.nombre}
@@ -158,14 +158,14 @@ const LockedInfoModal = ({ beer, onClose }) => {
         <span style={{
           display: "inline-block", padding: "3px 10px", borderRadius: 20,
           fontSize: 11, fontWeight: 700, marginBottom: 20,
-          background: "rgba(90,70,50,0.15)", color: "#5a4535", border: "1px solid rgba(90,70,50,0.3)",
+          background: "rgba(90,70,50,0.15)", color: "#9a7d62", border: "1px solid rgba(90,70,50,0.3)",
         }}>
           {beer.rareza ? t(`rareza.${beer.rareza}`) : t("rareza.unknown")}
         </span>
         <p style={{ color: "#8b6b2e", fontSize: 14, lineHeight: 1.6, margin: "0 0 8px" }}>
           {t("coleccion.lockedNotYet")}
         </p>
-        <p style={{ color: "#5a4535", fontSize: 12, lineHeight: 1.6, margin: "0 0 24px" }}>
+        <p style={{ color: "#9a7d62", fontSize: 12, lineHeight: 1.6, margin: "0 0 24px" }}>
           {t("coleccion.lockedHint")}
         </p>
         <button onClick={onClose}
@@ -192,7 +192,7 @@ const BeerColeccionTab = () => {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "60px 20px", color: "#5a4535" }}>
+      <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
         <p style={{ fontSize: 14 }}>{t("coleccion.loadingBeers")}</p>
       </div>
     );
@@ -229,7 +229,7 @@ const BeerColeccionTab = () => {
           <span style={{ fontSize: 13, color: "#9a7d62" }}>
             <strong style={{ color: "#f0e4cc" }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
           </span>
-          <span style={{ fontSize: 12, color: "#5a4535", marginLeft: "auto" }}>{pct}%</span>
+          <span style={{ fontSize: 12, color: "#9a7d62", marginLeft: "auto" }}>{pct}%</span>
         </div>
         <div style={{ height: 6, background: "#2e2215", borderRadius: 10, overflow: "hidden" }}>
           <div style={{
@@ -248,7 +248,7 @@ const BeerColeccionTab = () => {
               return (
                 <span key={r} style={{
                   fontSize: 11, padding: "3px 9px", borderRadius: 20,
-                  background: "rgba(0,0,0,0.3)", color: got === tot ? "#d4af37" : "#5a4535",
+                  background: "rgba(0,0,0,0.3)", color: got === tot ? "#d4af37" : "#9a7d62",
                   border: "1px solid #2e2215",
                 }}>
                   {RAREZA_EMOJI[r]} {got}/{tot}
@@ -262,7 +262,7 @@ const BeerColeccionTab = () => {
       <div style={{ position: "relative", marginBottom: 12 }}>
         <span style={{
           position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
-          color: "#5a4535", pointerEvents: "none", display: "flex",
+          color: "#9a7d62", pointerEvents: "none", display: "flex",
         }}>
           <SearchIcon size={14} />
         </span>
@@ -282,7 +282,7 @@ const BeerColeccionTab = () => {
           <button onClick={() => setNameSearch("")}
             style={{
               position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-              background: "none", border: "none", color: "#5a4535",
+              background: "none", border: "none", color: "#9a7d62",
               cursor: "pointer", lineHeight: 1, display: "flex",
             }}>
             <XIcon size={16} />
@@ -310,7 +310,7 @@ const BeerColeccionTab = () => {
         </select>
       </div>
 
-      <p style={{ fontSize: 12, color: "#5a4535", margin: "0 0 14px" }}>
+      <p style={{ fontSize: 12, color: "#9a7d62", margin: "0 0 14px" }}>
         {/* Conseguidas DENTRO del filtro actual, no el total del catálogo —
             antes mostraba visible.length/totalCount, que con cualquier
             filtro "vacío" (sin nada tildado) daba siempre N/N. */}
@@ -332,7 +332,7 @@ const BeerColeccionTab = () => {
       </div>
 
       {visible.length === 0 && (
-        <div style={{ textAlign: "center", padding: "40px 0", color: "#5a4535" }}>
+        <div style={{ textAlign: "center", padding: "40px 0", color: "#9a7d62" }}>
           <p>{t("coleccion.emptyFilterBeers")}</p>
         </div>
       )}
@@ -488,7 +488,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
             >
               ⓘ
             </button>
-            <span style={{ fontSize: 9, color: "#5a4535", flexShrink: 0 }}>
+            <span style={{ fontSize: 9, color: "#9a7d62", flexShrink: 0 }}>
               {expanded ? "▲" : "▼"}
             </span>
           </div>
@@ -562,7 +562,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 10, color: beer.comment.length >= 360 ? "#8b2020" : "#5a4535", textAlign: "right", marginTop: 3 }}>
+            <div style={{ fontSize: 10, color: beer.comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
               {beer.comment.length}/400
             </div>
           </div>
@@ -977,7 +977,7 @@ const MiCuaderno = () => {
               padding: "8px 16px", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600,
               borderRadius: "8px 8px 0 0",
               background:   activeTab === tab.id ? "#2a1e0f" : "none",
-              color:        activeTab === tab.id ? "#d4af37" : "#5a4535",
+              color:        activeTab === tab.id ? "#d4af37" : "#9a7d62",
               borderBottom: activeTab === tab.id ? "2px solid #d4af37" : "2px solid transparent",
               marginBottom: -1, transition: "all 0.15s",
             }}>
@@ -1014,7 +1014,7 @@ const MiCuaderno = () => {
           />
 
           {search && (
-            <p style={{ fontSize: 12, color: "#5a4535", margin: "-8px 0 14px" }}>
+            <p style={{ fontSize: 12, color: "#9a7d62", margin: "-8px 0 14px" }}>
               {visibleBeers.length} resultado{visibleBeers.length !== 1 ? "s" : ""} para &ldquo;{search.trim()}&rdquo;
             </p>
           )}

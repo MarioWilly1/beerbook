@@ -35,6 +35,9 @@ import QuickTastingModal from "../components/QuickTastingModal";
 import GlassesTab from "./GlassesTab";
 import DualPhotoVerification from "../components/DualPhotoVerification";
 import { RAREZA_EMOJI } from "../utils/rareza";
+import RarityChip from "../components/ui/RarityChip";
+import SegmentedTabs from "../components/ui/SegmentedTabs";
+import { getCountryAbbrev } from "../utils/countryDisplay";
 import {
   BookIcon, DiamondIcon, DeviceCameraIcon, TrashIcon,
   CheckIcon, SearchIcon, XIcon, ShieldCheckIcon,
@@ -56,14 +59,6 @@ function normalizeStr(str) {
 const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
 const RAREZA_ORDER  = ["mitica", "legendaria", "epica", "rara", "poco_comun", "comun"];
-const RAREZA_BADGE = {
-  comun:      { color: "#7a6a55", bg: "rgba(122,106,85,0.1)",   border: "rgba(122,106,85,0.25)"  },
-  poco_comun: { color: "#4a9e6a", bg: "rgba(74,158,106,0.12)",  border: "rgba(74,158,106,0.3)"   },
-  rara:       { color: "#4a90d9", bg: "rgba(74,144,217,0.12)",  border: "rgba(74,144,217,0.3)"   },
-  epica:      { color: "#a366e8", bg: "rgba(163,102,232,0.12)", border: "rgba(163,102,232,0.25)" },
-  legendaria: { color: "#d4af37", bg: "rgba(212,175,55,0.12)",  border: "rgba(212,175,55,0.3)"   },
-  mitica:     { color: "#e040fb", bg: "rgba(224,64,251,0.1)",   border: "rgba(224,64,251,0.25)"  },
-};
 const RAREZA_STYLE = {
   comun:      { border: "1px solid #2e2215",      glow: "none" },
   poco_comun: { border: "1.5px solid #2d6645",    glow: "none" },
@@ -84,11 +79,7 @@ const panelS = {
 
 // ── LockedCard ─────────────────────────────────────────────────────────────────
 const LockedCard = ({ beer, onClick }) => {
-  const { t } = useTranslation();
   const rs = RAREZA_STYLE[beer.rareza] || RAREZA_STYLE.comun;
-  const label = RAREZA_EMOJI[beer.rareza]
-    ? `${RAREZA_EMOJI[beer.rareza]} ${t(`rareza.${beer.rareza}`)}`
-    : "⚪";
 
   return (
     <div
@@ -118,12 +109,8 @@ const LockedCard = ({ beer, onClick }) => {
         }}>
           <span style={{ fontSize: 32, filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))" }}>🔒</span>
         </div>
-        <div style={{
-          position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
-          fontSize: 10, fontWeight: 800, background: "rgba(0,0,0,0.65)",
-          color: "#9a7d62", border: "1px solid rgba(80,60,60,0.35)",
-        }}>
-          {label}
+        <div style={{ position: "absolute", top: 8, right: 8 }}>
+          <RarityChip rareza={beer.rareza} style={{ background: "rgba(0,0,0,0.65)" }} />
         </div>
       </div>
       <div style={{ padding: "10px 12px 12px", background: "#160f07" }}>
@@ -134,7 +121,7 @@ const LockedCard = ({ beer, onClick }) => {
         }}>
           {beer.nombre}
         </p>
-        <p style={{ margin: 0, fontSize: 10, color: "#3a2e20" }}>
+        <p style={{ margin: 0, fontSize: 12, color: "#9a7d62" }}>
           {beer.estilo || "—"}
         </p>
       </div>
@@ -157,7 +144,7 @@ const LockedInfoModal = ({ beer, onClose }) => {
         </p>
         <span style={{
           display: "inline-block", padding: "3px 10px", borderRadius: 20,
-          fontSize: 11, fontWeight: 700, marginBottom: 20,
+          fontSize: 12, fontWeight: 700, marginBottom: 20,
           background: "rgba(90,70,50,0.15)", color: "#9a7d62", border: "1px solid rgba(90,70,50,0.3)",
         }}>
           {beer.rareza ? t(`rareza.${beer.rareza}`) : t("rareza.unknown")}
@@ -247,7 +234,7 @@ const BeerColeccionTab = () => {
               const got = items.filter((b) => b.rareza === r && b.owned).length;
               return (
                 <span key={r} style={{
-                  fontSize: 11, padding: "3px 9px", borderRadius: 20,
+                  fontSize: 12, padding: "3px 9px", borderRadius: 20,
                   background: "rgba(0,0,0,0.3)", color: got === tot ? "#d4af37" : "#9a7d62",
                   border: "1px solid #2e2215",
                 }}>
@@ -355,16 +342,16 @@ const ColeccionTab = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <select
-          value={collectionType}
-          onChange={(e) => setCollectionType(e.target.value)}
-          style={{ ...ctrlS, fontSize: 14, fontWeight: 700, padding: "9px 14px" }}
-        >
-          <option value="cervezas">{t("coleccion.optionBeers")}</option>
-          <option value="copas">{t("coleccion.optionGlasses")}</option>
-        </select>
-      </div>
+      <SegmentedTabs
+        variant="compact"
+        style={{ marginBottom: 16 }}
+        value={collectionType}
+        onChange={setCollectionType}
+        items={[
+          { id: "cervezas", label: t("coleccion.optionBeers") },
+          { id: "copas",    label: t("coleccion.optionGlasses") },
+        ]}
+      />
       {collectionType === "cervezas" ? <BeerColeccionTab /> : <GlassesTab />}
     </div>
   );
@@ -419,79 +406,65 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
     beer.Rating !== "" && Number(beer.Rating) > 0 &&
     beer.comment.trim().length > 0 &&
     beer.user_photo_url.trim().length > 0;
-  const rb = beer.rareza ? (RAREZA_BADGE[beer.rareza] || RAREZA_BADGE.comun) : null;
 
   return (
     <div style={nbCardStyle}>
-      {/* Always-visible header — click to expand */}
-      <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer" }}>
-        {/* Photo: user photo if available, catalog photo as fallback */}
-        <div style={{ position: "relative", height: "110px", borderRadius: "8px", background: "#0a080e", overflow: "hidden" }}>
-          <img
-            src={displayThumb}
-            alt={beer.nombre}
-            loading="lazy"
-            onClick={(e) => {
-              e.stopPropagation();
-              hasUserPhoto ? setShowGallery(true) : onShowImage(displayPhoto);
-            }}
-            style={{
-              width: "100%", height: "100%", objectFit: "cover",
-              cursor: "zoom-in", display: "block",
-            }}
-          />
-          {/* Badge de verificación + veces probada, agrupados sobre la
-              foto — antes "veces probada" era un recuadro propio que
-              ocupaba toda una fila debajo del nombre; acá va compacto,
-              junto a "Verificada" cuando existe. */}
-          <div style={{ position: "absolute", bottom: 6, right: 6, display: "flex", alignItems: "center", gap: 4 }}>
-            {hasUserPhoto && (
-              <span style={{
-                background: "rgba(0,0,0,0.7)", color: hasSelfie ? "#a366e8" : "#d4af37",
-                fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
-                pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
-              }}>
-                {hasSelfie ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <>📸 {t("beerform.verified")}</>}
-              </span>
-            )}
-            <QuickTastingWidget compact count={tastingCount} pending={tastingPending} onTap={() => onQuickTasting(beer)} />
-          </div>
+      {/* Foto — mismo lenguaje visual que BeerCard.js (La Barra): 4/5,
+          fondo reservado, insignias encima. Tocarla abre la ficha
+          (BeerInfoModal) — reemplaza al antiguo botón ⓘ. El acceso rápido
+          a "ver mis fotos" (antes en el tap de esta misma foto) se movió
+          al thumbnail de dentro del panel expandido (ver más abajo), para
+          no perder esa acción. */}
+      <div
+        onClick={(e) => { e.stopPropagation(); onInfoModal(beer); }}
+        style={{
+          position: "relative", aspectRatio: "4/5", borderRadius: "8px",
+          background: "#0a080e", overflow: "hidden", cursor: "pointer",
+        }}
+      >
+        <img
+          src={displayThumb}
+          alt={beer.nombre}
+          loading="lazy"
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
+        <div style={{ position: "absolute", bottom: 6, right: 6, display: "flex", alignItems: "center", gap: 4 }}>
+          {hasUserPhoto && (
+            <span style={{
+              background: "rgba(0,0,0,0.7)", color: hasSelfie ? "#a366e8" : "#d4af37",
+              fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+              pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
+            }}>
+              {hasSelfie ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={11} /> {t("beerform.verified")}</>}
+            </span>
+          )}
+          <QuickTastingWidget compact count={tastingCount} pending={tastingPending} onTap={() => onQuickTasting(beer)} />
+        </div>
+      </div>
+
+      {/* Nombre + meta + rareza — tocar expande el formulario de edición,
+          igual que antes; se quitó el indicador visual ▼/▲ (el toque ya
+          funcionaba en toda esta zona). */}
+      <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
+        <p style={{
+          margin: "0 0 3px", fontSize: 15, fontWeight: 700, color: "#f0e4cc",
+          lineHeight: 1.3, minHeight: "calc(1.3em * 2)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
+        }}>
+          {beer.nombre}
+        </p>
+
+        <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
+          <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {beer.estilo?.split(" / ")[0]}
+          </span>
+          <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+            &nbsp;· {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
+          </span>
         </div>
 
-        {/* Name + meta + bottom row */}
-        <div style={{ padding: "6px 0 2px" }}>
-          <p style={{
-            margin: "0 0 2px", fontSize: 12, fontWeight: 700, color: "#f0e4cc",
-            lineHeight: 1.3, overflowWrap: "break-word", wordBreak: "break-word",
-          }}>
-            {beer.nombre}
-          </p>
-          <p style={{ margin: "0 0 4px", fontSize: "11px", color: "#9a7d62" }}>
-            {beer.estilo} · {getCountryName(beer.pais, i18n.language)} · {beer.alcohol}%
-          </p>
-          <div style={{ display: "flex", alignItems: "center", gap: 3, minWidth: 0 }}>
-            {rb && (
-              <span style={{
-                fontSize: 9, fontWeight: 700, color: rb.color,
-                background: rb.bg, borderRadius: 4, padding: "1px 5px",
-                border: `1px solid ${rb.border}`, flexShrink: 0,
-                maxWidth: "60%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-              }}>
-                {RAREZA_EMOJI[beer.rareza] ? `${RAREZA_EMOJI[beer.rareza]} ${t(`rareza.${beer.rareza}`)}` : beer.rareza}
-              </span>
-            )}
-            <span style={{ flex: 1 }} />
-            <button
-              onClick={(e) => { e.stopPropagation(); onInfoModal(beer); }}
-              title={t("beerInfo.btnTitle")}
-              style={nbInfoBtnStyle}
-            >
-              ⓘ
-            </button>
-            <span style={{ fontSize: 9, color: "#9a7d62", flexShrink: 0 }}>
-              {expanded ? "▲" : "▼"}
-            </span>
-          </div>
+        <div style={{ marginTop: "auto" }}>
+          {beer.rareza && <RarityChip rareza={beer.rareza} />}
         </div>
       </div>
 
@@ -562,7 +535,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 10, color: beer.comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
+            <div style={{ fontSize: 12, color: beer.comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
               {beer.comment.length}/400
             </div>
           </div>
@@ -577,14 +550,14 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               style={{ display: "none" }}
             />
             {uploadErr && (
-              <p style={{ margin: "0 0 6px", fontSize: 11, color: "#c07a3f" }}>{uploadErr}</p>
+              <p style={{ margin: "0 0 6px", fontSize: 12, color: "#c07a3f" }}>{uploadErr}</p>
             )}
             {beer.user_photo_url ? (
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <img
                   src={beer.user_photo_url} alt="Tu foto"
                   style={{ width: 72, height: 72, borderRadius: 8, objectFit: "cover", cursor: "pointer", flexShrink: 0 }}
-                  onClick={() => onShowImage(beer.user_photo_url)}
+                  onClick={() => (tastingCount > 1 ? setShowGallery(true) : onShowImage(beer.user_photo_url))}
                 />
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
                   <button
@@ -674,12 +647,12 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               {beer.place_id && beer.location.isPublic ? (
                 <Link
                   to={`/lugar/${beer.place_id}`}
-                  style={{ fontSize: 11, color: "#d4af37", background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.25)", borderRadius: 5, padding: "2px 7px", textDecoration: "none" }}
+                  style={{ fontSize: 12, color: "#d4af37", background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.25)", borderRadius: 5, padding: "2px 7px", textDecoration: "none" }}
                 >
                   📍 {beer.location.name}
                 </Link>
               ) : (
-                <span style={{ fontSize: 11, color: "#d4af37", background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.25)", borderRadius: 5, padding: "2px 7px" }}>
+                <span style={{ fontSize: 12, color: "#d4af37", background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.25)", borderRadius: 5, padding: "2px 7px" }}>
                   📍 {beer.location.name}{!beer.location.isPublic && ` · ${t("location.private")}`}
                 </span>
               )}
@@ -964,27 +937,17 @@ const MiCuaderno = () => {
         </NativeSectionTitle>
       )}
 
-      {/* Tab bar */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "1px solid #2e2215" }}>
-        {[
+      {/* Tab bar — primer nivel de navegación de esta pantalla, SegmentedTabs
+          a todo el ancho (mismo componente/criterio que La Barra). */}
+      <SegmentedTabs
+        style={{ marginBottom: 20 }}
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
           { id: "cuaderno",  label: t("notebook.tabCuaderno"), Icon: BookIcon },
           { id: "coleccion", label: t("coleccion.titleBeers"), Icon: DiamondIcon },
-        ].map((tab) => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-            className="config-tab"
-            style={{
-              display: "flex", alignItems: "center", gap: 6,
-              padding: "8px 16px", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 600,
-              borderRadius: "8px 8px 0 0",
-              background:   activeTab === tab.id ? "#2a1e0f" : "none",
-              color:        activeTab === tab.id ? "#d4af37" : "#9a7d62",
-              borderBottom: activeTab === tab.id ? "2px solid #d4af37" : "2px solid transparent",
-              marginBottom: -1, transition: "all 0.15s",
-            }}>
-            <tab.Icon size={14} /> {tab.label}
-          </button>
-        ))}
-      </div>
+        ]}
+      />
 
       {/* ── CUADERNO TAB ── */}
       {activeTab === "cuaderno" && (
@@ -1075,15 +1038,14 @@ const MiCuaderno = () => {
 };
 
 const XpBadge = ({ xp }) => (
-  <span style={{ fontSize: "10px", color: "#d4af37", fontWeight: 700, marginLeft: "4px" }}>+{xp} XP</span>
+  <span style={{ fontSize: "12px", color: "#d4af37", fontWeight: 700, marginLeft: "4px" }}>+{xp} XP</span>
 );
 
 const nbCardStyle       = { border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", minWidth: 0 };
-const nbInfoBtnStyle    = { background: "none", border: "none", color: "#8b6b2e", fontSize: 13, cursor: "pointer", padding: "0 2px", lineHeight: 1, flexShrink: 0, transition: "color 0.15s" };
 const nbFieldStyle      = { marginBottom: "8px" };
-const nbLabelStyle      = { display: "block", fontSize: "11px", fontWeight: "600", color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: "3px" };
+const nbLabelStyle      = { display: "block", fontSize: "12px", fontWeight: "600", color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: "3px" };
 const nbInputStyle      = { width: "100%", padding: "6px 8px", border: "1px solid #2e2215", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box", background: "#2a1e0f", color: "#f0e4cc" };
-const nbBonusBannerStyle = { background: "rgba(212,175,55,0.10)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: "6px", padding: "6px 10px", fontSize: "11px", color: "#d4af37", fontWeight: "600", marginBottom: "8px" };
+const nbBonusBannerStyle = { background: "rgba(212,175,55,0.10)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: "6px", padding: "6px 10px", fontSize: "12px", color: "#d4af37", fontWeight: "600", marginBottom: "8px" };
 const nbSaveBtn         = { flex: 1, padding: "8px 10px", background: "#d4af37", color: "#0d0a06", border: "none", borderRadius: "6px", fontWeight: "700", cursor: "pointer", fontSize: "12px" };
 const nbDeleteBtn       = { padding: "8px 10px", background: "#2a0a0a", color: "#c07a3f", border: "1px solid #8b2020", borderRadius: "6px", fontWeight: "600", cursor: "pointer", fontSize: "12px" };
 const nbPhotoBtn        = { padding: "8px 12px", background: "#1c1409", border: "1.5px dashed #3a2e20", borderRadius: 8, fontSize: 13, color: "#9a7d62", cursor: "pointer", fontWeight: 600, textAlign: "center" };

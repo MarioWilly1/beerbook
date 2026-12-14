@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { RARITY, injectStyles } from "./CollectionCard";
+import RarityChip from "./ui/RarityChip";
 
 // Espejo de CollectionCard.js (misma rareza/animaciones, reexportadas
 // desde ahí) pero muestra la foto PROPIA del usuario en vez de la del
@@ -47,14 +48,12 @@ const GlassCollectionCard = ({ glass }) => {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: 48 }}>🍷</div>
         )}
 
-        <div style={{ position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
-          fontSize: 10, fontWeight: 800, zIndex: 3, backdropFilter: "blur(4px)",
-          background: "rgba(0,0,0,0.65)", ...rarity.badge }}>
-          {rarity.glyph} {t(`rareza.${rarezaKey}`)}
+        <div style={{ position: "absolute", top: 8, right: 8, zIndex: 3 }}>
+          <RarityChip rareza={rarezaKey} style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)" }} />
         </div>
 
         <div style={{ position: "absolute", bottom: 8, left: 8, background: "rgba(0,0,0,0.7)",
-          padding: "3px 8px", borderRadius: 20, fontSize: 10, fontWeight: 700, color: "#d4af37",
+          padding: "3px 8px", borderRadius: 20, fontSize: 12, fontWeight: 700, color: "#d4af37",
           border: "1px solid rgba(212,175,55,0.4)", zIndex: 3 }}>
           ✓ {t("coleccion.obtainedBadge")}
         </div>
@@ -66,7 +65,7 @@ const GlassCollectionCard = ({ glass }) => {
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {glass.nombre}
         </p>
-        <p style={{ margin: 0, fontSize: 11, color: "#9a7d62",
+        <p style={{ margin: 0, fontSize: 12, color: "#9a7d62",
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {glass.marca || "—"}
         </p>

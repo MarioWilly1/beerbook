@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
+import RarityChip from "./ui/RarityChip";
 
 // ── Keyframe CSS injected once ────────────────────────────────────────────────
 const STYLES = `
@@ -151,25 +152,32 @@ const CollectionCard = ({ beer }) => {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: 48 }}>🍺</div>
         )}
 
-        {/* Edición especial badge (top-left) */}
+        {/* Edición especial badge (top-left) — ancho reservado para no
+            chocar con el RarityChip de la derecha; una sola línea con
+            elipsis en vez de envolver y taparlo. */}
         {beer.es_edicion_especial && (
-          <div style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)",
-            padding: "3px 8px", borderRadius: 20, fontSize: 10, fontWeight: 700, color: "#f0d060",
-            border: "1px solid rgba(240,208,96,0.5)", zIndex: 3 }}>
+          <div style={{
+            position: "absolute", top: 8, left: 8, maxWidth: "calc(100% - 100px)",
+            background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)",
+            padding: "3px 8px", borderRadius: 20, fontSize: 12, fontWeight: 700, color: "#f0d060",
+            border: "1px solid rgba(240,208,96,0.5)", zIndex: 3,
+            overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+          }}>
             ✨ {beer.motivo_edicion || t("coleccion.specialEdition")}
           </div>
         )}
 
-        {/* Rareza badge (top-right) */}
-        <div style={{ position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
-          fontSize: 10, fontWeight: 800, zIndex: 3, backdropFilter: "blur(4px)",
-          background: "rgba(0,0,0,0.65)", ...rarity.badge }}>
-          {rarity.glyph} {t(`rareza.${rarezaKey}`)}
+        {/* Rareza — mismo RarityChip que La Barra/Bitácora, sobre la foto;
+            el glow/shimmer/holo de la propia tarjeta (ver RARITY arriba) no
+            se toca, son el efecto especial de esta pantalla, no un icono
+            con una acción escondida detrás. */}
+        <div style={{ position: "absolute", top: 8, right: 8, zIndex: 3 }}>
+          <RarityChip rareza={rarezaKey} style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)" }} />
         </div>
 
         {/* Badge "conseguida" */}
         <div style={{ position: "absolute", bottom: 8, left: 8, background: "rgba(0,0,0,0.7)",
-          padding: "3px 8px", borderRadius: 20, fontSize: 10, fontWeight: 700, color: "#d4af37",
+          padding: "3px 8px", borderRadius: 20, fontSize: 12, fontWeight: 700, color: "#d4af37",
           border: "1px solid rgba(212,175,55,0.4)", zIndex: 3 }}>
           ✓ {t("coleccion.obtainedBadge")}
         </div>
@@ -182,7 +190,7 @@ const CollectionCard = ({ beer }) => {
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {beer.nombre}
         </p>
-        <p style={{ margin: 0, fontSize: 11, color: "#9a7d62",
+        <p style={{ margin: 0, fontSize: 12, color: "#9a7d62",
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {[beer.estilo, beer.pais].filter(Boolean).join(" · ")}
         </p>

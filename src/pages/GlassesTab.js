@@ -6,7 +6,7 @@ import { hashToString } from "../utils/perceptualHash";
 import { useCollectibleGlasses } from "../hooks/useCollectibleGlasses";
 import GlassCollectionCard from "../components/GlassCollectionCard";
 import InlineError from "../components/InlineError";
-import { RAREZA_EMOJI } from "../utils/rareza";
+import RarityChip from "../components/ui/RarityChip";
 import { XIcon, DeviceCameraIcon, PlusIcon, SearchIcon } from "@primer/octicons-react";
 
 // Mismo helper que Dashboard.js/MiCuaderno.js/OriginMapPanel.js.
@@ -50,17 +50,13 @@ const inputS = {
   fontSize: 14, outline: "none", boxSizing: "border-box",
 };
 const labelS = {
-  display: "block", fontSize: 11, fontWeight: 700, color: "#9a7d62",
+  display: "block", fontSize: 12, fontWeight: 700, color: "#9a7d62",
   textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: 5,
 };
 
 // ── GlassLockedCard ──────────────────────────────────────────────────────────
 const GlassLockedCard = ({ glass, onClick }) => {
-  const { t } = useTranslation();
   const rs = RAREZA_STYLE[glass.rareza] || RAREZA_STYLE.comun;
-  const label = RAREZA_EMOJI[glass.rareza]
-    ? `${RAREZA_EMOJI[glass.rareza]} ${t(`rareza.${glass.rareza}`)}`
-    : "⚪";
 
   return (
     <div
@@ -86,12 +82,8 @@ const GlassLockedCard = ({ glass, onClick }) => {
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.25)" }}>
           <span style={{ fontSize: 32, filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))" }}>🔒</span>
         </div>
-        <div style={{
-          position: "absolute", top: 8, right: 8, padding: "3px 9px", borderRadius: 20,
-          fontSize: 10, fontWeight: 800, background: "rgba(0,0,0,0.65)",
-          color: "#9a7d62", border: "1px solid rgba(80,60,60,0.35)",
-        }}>
-          {label}
+        <div style={{ position: "absolute", top: 8, right: 8 }}>
+          <RarityChip rareza={glass.rareza} style={{ background: "rgba(0,0,0,0.65)" }} />
         </div>
       </div>
       <div style={{ padding: "10px 12px 12px", background: "#160f07" }}>
@@ -102,7 +94,7 @@ const GlassLockedCard = ({ glass, onClick }) => {
         }}>
           {glass.nombre}
         </p>
-        <p style={{ margin: 0, fontSize: 10, color: "#3a2e20" }}>
+        <p style={{ margin: 0, fontSize: 12, color: "#9a7d62" }}>
           {glass.marca || "—"}
         </p>
       </div>
@@ -286,7 +278,7 @@ const SuggestGlassModal = ({ onClose }) => {
               autoCorrect="on"
               autoCapitalize="sentences"
             />
-            <div style={{ fontSize: 11, color: descripcion.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginBottom: 14 }}>
+            <div style={{ fontSize: 12, color: descripcion.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginBottom: 14 }}>
               {descripcion.length}/400
             </div>
 
@@ -317,7 +309,7 @@ const SuggestGlassModal = ({ onClose }) => {
               {beerSelected && (
                 <button
                   onClick={() => { setBeerSelected(null); setBeerQuery(""); }}
-                  style={{ marginTop: 6, background: "none", border: "none", color: "#c07a3f", fontSize: 11, cursor: "pointer", padding: 0 }}
+                  style={{ marginTop: 6, background: "none", border: "none", color: "#c07a3f", fontSize: 12, cursor: "pointer", padding: 0 }}
                 >
                   {t("suggestGlass.beerRemove")}
                 </button>

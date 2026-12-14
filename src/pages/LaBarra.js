@@ -8,6 +8,13 @@ import NativeSectionTitle from "../components/NativeSectionTitle";
 
 const TAB_ORDER = ["catalogo", "comunidad"];
 
+// Comunidad todavía no tiene contenido real (ver ComunidadPlaceholder,
+// "Próximamente") — se oculta la pestaña y se deja de montar el pager
+// interno (Catálogo pasa a ser el único contenido de Barra) hasta que
+// haya algo que mostrar ahí. Poner esto en true vuelve exactamente al
+// comportamiento de antes, sin tocar nada más.
+const COMUNIDAD_ENABLED = false;
+
 // Wrapper con tabs internas — el Catálogo (Dashboard.js) sigue intacto,
 // se le suma "Comunidad" como pestaña hermana. Mismo patrón que
 // Social.js: no toca el componente envuelto, solo decide cuál mostrar.
@@ -39,7 +46,7 @@ const LaBarra = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
-  const tabBar = (
+  const tabBar = COMUNIDAD_ENABLED ? (
     <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
       <button
         onClick={() => setTab("catalogo")}
@@ -54,27 +61,32 @@ const LaBarra = () => {
         {t("nav.tabCommunity")}
       </button>
     </div>
-  );
+  ) : null;
 
   if (isNative) {
     return (
       <div>
-        {/* Título de contenido, distinto de "Barra" (nombre de la pestaña
-            en NativeShell.js) — tocarlo vuelve al Catálogo sin importar en
-            qué pestaña interna estés (ver NativeSectionTitle.jsx). */}
+        {/* Título de contenido — alineado con "Barra" (nombre de la pestaña
+            en NativeShell.js, ver dashboard.nativeTitle). Tocarlo vuelve al
+            Catálogo sin importar en qué pestaña interna estés (ver
+            NativeSectionTitle.jsx). */}
         <NativeSectionTitle onClick={() => setTab("catalogo")}>
           {t("dashboard.nativeTitle")}
         </NativeSectionTitle>
-        <NativeSwipeTabs
-          tabKey={tab}
-          tabOrder={TAB_ORDER}
-          onSwipe={setTab}
-          renderTab={(key) =>
-            key === "catalogo"
-              ? <Dashboard tabsSlot={tabBar} />
-              : <>{tabBar}<ComunidadPlaceholder /></>
-          }
-        />
+        {COMUNIDAD_ENABLED ? (
+          <NativeSwipeTabs
+            tabKey={tab}
+            tabOrder={TAB_ORDER}
+            onSwipe={setTab}
+            renderTab={(key) =>
+              key === "catalogo"
+                ? <Dashboard tabsSlot={tabBar} />
+                : <>{tabBar}<ComunidadPlaceholder /></>
+            }
+          />
+        ) : (
+          <Dashboard tabsSlot={tabBar} />
+        )}
       </div>
     );
   }
@@ -82,7 +94,7 @@ const LaBarra = () => {
   return (
     <div>
       {tabBar}
-      {tab === "catalogo" ? <Dashboard /> : <ComunidadPlaceholder />}
+      {!COMUNIDAD_ENABLED || tab === "catalogo" ? <Dashboard /> : <ComunidadPlaceholder />}
     </div>
   );
 };

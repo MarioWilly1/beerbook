@@ -46,6 +46,15 @@ const TAB_PATHS = TABS.map((tb) => tb.to);
 // slide sin romper la medición del carrusel anidado (ver el comentario
 // grande en NativeSwipeTabs.jsx). Social.js aplica ese padding por dentro.
 const UNPADDED_KEYS = new Set(["/feed"]);
+// El FAB de Registro Rápido solo tiene sentido donde "añadir una cerveza
+// ahora mismo" es una acción clara: el cuaderno propio y la Taberna
+// (Feed/Amigos/Chat, mismo componente Social.js para las 3 — el tab
+// interno es estado local, la URL sigue siendo una de estas). En Perfil,
+// Historia, Configuración, Logros, Ranking, Tienda, Noticias, el perfil
+// de otro usuario, una conversación individual o el panel de admin no
+// hay ninguna acción de registro que ofrecer ahí — antes se mostraba en
+// todas esas pantallas igual, tapando contenido sin dar ningún atajo útil.
+const FAB_VISIBLE_PATHS = new Set(["/cuaderno", "/feed", "/amigos", "/chats"]);
 
 const NativeShell = ({ children, session, profile }) => {
   const { t } = useTranslation();
@@ -138,9 +147,10 @@ const NativeShell = ({ children, session, profile }) => {
           Registro Rápido: abre la cámara directo, identifica la cerveza por
           código de barras o buscador, y guarda la primera cata en el
           mismo toque (ver QuickRegisterModal.jsx). Se oculta en la propia
-          pantalla de Registrar — no tiene sentido ofrecer un atajo hacia
-          donde ya estás. */}
-      {location.pathname !== "/" && (
+          pantalla de Registrar (no tiene sentido un atajo hacia donde ya
+          estás) y en cualquier pantalla sin una acción de registro clara
+          (ver FAB_VISIBLE_PATHS más arriba). */}
+      {FAB_VISIBLE_PATHS.has(location.pathname) && (
         <button
           className="native-fab"
           onClick={() => setShowQuickRegister(true)}

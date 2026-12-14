@@ -63,32 +63,35 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
     watchDrag: (_api, evt) => !shouldIgnoreSwipeTarget(evt.target),
   });
   const [extraKey, setExtraKey] = useState(null);
-  const [preloaded, setPreloaded] = useState(false);
+  // Pestañas ya montadas. Una vez montada, una pestaña NO se desmonta
+  // mientras dura la sesión (como TikTok/Instagram): así no hay pantalla
+  // en negro ni refetch al volver, y se conserva el scroll.
+  const [mounted, setMounted] = useState(() => new Set([tabKey]));
   const index = tabOrder.indexOf(tabKey);
-  const prevKey = tabOrder[index - 1] ?? null;
-  const nextKey = tabOrder[index + 1] ?? null;
 
   // DEBUG: refs para medir deltas reales en el dispositivo.
   const settleAtRef = useRef(Date.now());
-  const preloadedRef = useRef(false);
-  preloadedRef.current = preloaded;
   const dragStartAtRef = useRef(null);
+  const mountedRef = useRef(mounted);
+  mountedRef.current = mounted;
 
-  // Arranca el delay de precarga cada vez que tabKey se asienta en un
-  // valor nuevo — si tabKey vuelve a cambiar antes de que pase
-  // PRELOAD_DELAY_MS (el usuario sigue navegando rápido), se cancela y
-  // arranca de nuevo para la posición nueva, nunca se acumulan timers.
+  // Calentamiento: tras asentarse la pestaña actual se montan, una a una y
+  // escalonadas (vecinas primero), las demás pestañas. Cada una hace sus
+  // fetches UNA sola vez por sesión; después quedan montadas y el swipe o
+  // el toque en la barra enseñan contenido ya pintado.
   useEffect(() => {
     if (!isNative) return;
     settleAtRef.current = Date.now();
-    setPreloaded(false);
-    logDebug(`[swipe] settle en "${tabKey}" (prev=${prevKey} next=${nextKey}) — arranca timer de precarga`);
-    const timer = setTimeout(() => {
-      const elapsed = Date.now() - settleAtRef.current;
-      logDebug(`[swipe] PRECARGA LISTA para vecinos de "${tabKey}" — ${elapsed}ms desde el settle`);
-      setPreloaded(true);
-    }, PRELOAD_DELAY_MS);
-    return () => clearTimeout(timer);
+    setMounted((prev) => (prev.has(tabKey) ? prev : new Set(prev).add(tabKey)));
+    const pending = tabOrder
+      .filter((k) => k !== tabKey)
+      .sort((a, b) => Math.abs(tabOrder.indexOf(a) - index) - Math.abs(tabOrder.indexOf(b) - index));
+    const timers = pending.map((k, i) =>
+      setTimeout(() => {
+        setMounted((prev) => (prev.has(k) ? prev : new Set(prev).add(k)));
+      }, PRELOAD_DELAY_MS + i * 600)
+    );
+    return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative, tabKey]);
 
@@ -160,7 +163,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       const msDesdeSettle = Date.now() - settleAtRef.current;
       logDebug(
         `[swipe] pointerDown a los ${msDesdeSettle}ms desde el settle — ` +
-        `preloaded=${preloadedRef.current} (¿arrastró antes de que termine la precarga de ${PRELOAD_DELAY_MS}ms? ${msDesdeSettle < PRELOAD_DELAY_MS ? "SI" : "no"})`
+        `montadas=${[...mountedRef.current].join(",")}`
       );
     };
     const onPointerUp = () => {
@@ -177,6 +180,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       const newExtraKey = extraIndex != null ? tabOrder[extraIndex] ?? null : null;
       const msDesdePointerDown = dragStartAtRef.current != null ? Date.now() - dragStartAtRef.current : null;
       logDebug(`[swipe] slidesInView -> vecino "${newExtraKey}" visible a los ${msDesdePointerDown}ms desde pointerDown`);
+      if (newExtraKey) setMounted((prev) => (prev.has(newExtraKey) ? prev : new Set(prev).add(newExtraKey)));
       setExtraKey(newExtraKey);
     };
     emblaApi.on("pointerDown", onPointerDown);
@@ -204,7 +208,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
       <div style={{ display: "flex", alignItems: "flex-start", willChange: "transform" }}>
         {tabOrder.map((key) => (
           <div key={key} style={{ flex: "0 0 100%", minWidth: 0 }}>
-            {(key === tabKey || key === extraKey || (preloaded && (key === prevKey || key === nextKey))) && renderTab(key)}
+            {(key === tabKey || key === extraKey || mounted.has(key)) && renderTab(key)}
           </div>
         ))}
       </div>

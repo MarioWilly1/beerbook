@@ -26,8 +26,13 @@ const nativeFallback = (
 // PublicWebApp.js). Capacitor.isNativePlatform() no cambia durante la vida
 // de la sesión, así que no hay problema de reglas de hooks al delegar en
 // dos componentes distintos en vez de ramificar dentro del mismo.
+// Solo para desarrollo: `npm run start:app` define REACT_APP_FORCE_APP=1 y abre
+// la app completa en el navegador del PC (útil para el catálogo y el panel).
+// En producción esa variable no existe, así que la web pública no cambia.
+const FORCE_APP = process.env.REACT_APP_FORCE_APP === "1";
+
 const App = () => (
-  Capacitor.isNativePlatform() ? (
+  Capacitor.isNativePlatform() || FORCE_APP ? (
     <Suspense fallback={nativeFallback}>
       <NativeApp />
     </Suspense>

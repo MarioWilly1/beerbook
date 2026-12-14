@@ -17,7 +17,7 @@ import LocationPicker from "./LocationPicker";
 import VolumeSelector from "./VolumeSelector";
 import { RAREZA_COLECCIONABLE } from "../utils/rareza";
 import DualPhotoVerification from "./DualPhotoVerification";
-import { CheckIcon, XIcon, ShieldCheckIcon } from "@primer/octicons-react";
+import { CheckIcon, XIcon, ShieldCheckIcon, DeviceCameraIcon } from "@primer/octicons-react";
 import RarityChip from "./ui/RarityChip";
 
 const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
@@ -225,7 +225,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
             pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
           }}>
-            {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={12} /> {t("beerform.reinforcedVerified")}</> : <>📸 {t("beerform.verified")}</>}
+            {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={12} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={12} /> {t("beerform.verified")}</>}
           </span>
         )}
       </div>
@@ -247,12 +247,16 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           {beer.nombre}
         </p>
 
-        <p style={{
-          margin: "0 0 5px", fontSize: 13, color: "#9a7d62",
-          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-        }}>
-          {beer.estilo?.split(" / ")[0]} · {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
-        </p>
+        {/* Solo el estilo se recorta con elipsis si no entra — país
+            abreviado y grado quedan siempre visibles, nunca se cortan. */}
+        <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
+          <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {beer.estilo?.split(" / ")[0]}
+          </span>
+          <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+            &nbsp;· {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
+          </span>
+        </div>
 
         <div style={{ marginTop: "auto" }}>
           {beer.rareza && <RarityChip rareza={beer.rareza} />}

@@ -146,9 +146,13 @@ export function getCountryName(spanishName, locale) {
  */
 export function getCountryAbbrev(spanishName) {
   if (!spanishName) return spanishName;
-  // Algunas cervezas guardan región entre paréntesis (ej. "España (País
-  // Vasco)") — se recorta antes de buscar el código, si no la clave nunca
-  // matchea y se devuelve el nombre completo sin abreviar.
-  const root = spanishName.replace(/\s*\(.*\)\s*$/, "").toLowerCase().trim();
-  return ES_NAME_TO_CODE[root] || spanishName;
+  // Algunas cervezas guardan región entre paréntesis, pero en los dos
+  // órdenes posibles: "España (País Vasco)" (país primero) o "Milwaukee,
+  // Wisconsin (Estados Unidos)" (ciudad primero, país dentro del
+  // paréntesis) — se prueba la parte de afuera y, si no matchea nada, la
+  // de adentro, antes de rendirse y devolver el nombre completo sin abreviar.
+  const match = spanishName.match(/^(.*?)\s*\((.*)\)\s*$/);
+  const outer = (match ? match[1] : spanishName).toLowerCase().trim();
+  const inner = match ? match[2].toLowerCase().trim() : null;
+  return ES_NAME_TO_CODE[outer] || (inner && ES_NAME_TO_CODE[inner]) || spanishName;
 }

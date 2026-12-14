@@ -95,6 +95,50 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isNative, tabKey]);
 
+  const rafRef = useRef(null);
+  // Embla mide el ancho del carril una sola vez, en el montaje — pero en
+  // ese momento <main> (NativeShell.js) puede no tener todavía su
+  // scrollbar clásica (o puede perderla después, si el contenido cambia
+  // de alto), y el ancho disponible cambia sin que Embla se entere. Eso
+  // producía a Bitácora desplazada ~15px respecto al resto de pestañas
+  // (el primer tramo del carril quedaba con un ancho de slide cacheado
+  // distinto del real). reInit() le pide a Embla que vuelva a medir:
+  // una vez tras el primer pintado (cuando <main> ya asentó su layout
+  // real), y después cada vez que el contenedor cambia de tamaño —esto
+  // cubre tanto un resize/rotación como la propia scrollbar apareciendo
+  // o desapareciendo, porque ambas cambian el ancho de contenido de
+  // <main> y por lo tanto el de este carril, que ResizeObserver detecta
+  // igual sea cual sea la causa.
+  //
+  // reInit() por sí solo NO reposiciona el carril: recalcula los anchos
+  // y la lista de snaps hacia ADELANTE, pero deja el desplazamiento
+  // actual tal cual estaba (medido con el ancho viejo) — confirmado en
+  // el dispositivo, reInit() solo no bastaba, el desfase seguía ahí
+  // idéntico. Por eso cada reInit() va seguido de un scrollTo() al
+  // snap actual, sin animación, para que la posición se recalcule
+  // también con el ancho nuevo.
+  useEffect(() => {
+    if (!isNative || !emblaApi) return undefined;
+    const resnap = () => {
+      emblaApi.reInit();
+      emblaApi.scrollTo(emblaApi.selectedScrollSnap(), true);
+    };
+    const raf1 = requestAnimationFrame(() => {
+      const raf2 = requestAnimationFrame(resnap);
+      rafRef.current = raf2;
+    });
+    rafRef.current = raf1;
+
+    const root = emblaApi.rootNode();
+    const observer = new ResizeObserver(resnap);
+    observer.observe(root);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      observer.disconnect();
+    };
+  }, [isNative, emblaApi]);
+
   // "Última versión" de los props para los listeners de Embla, que se
   // agregan una sola vez por instancia de emblaApi (no en cada render) —
   // sin esto, cerrarían sobre valores desactualizados.
@@ -207,7 +251,12 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
     <div ref={emblaRef} style={{ overflow: "hidden", minHeight: "100%" }}>
       <div style={{ display: "flex", alignItems: "flex-start", willChange: "transform" }}>
         {tabOrder.map((key) => (
-          <div key={key} style={{ flex: "0 0 100%", minWidth: 0 }}>
+          // padding horizontal acá, no en <main> (NativeShell.js) ni en
+          // este propio div: tiene que estar DENTRO de la slide que
+          // Embla mide, nunca en uno de sus ancestros — ver el comentario
+          // de mainStyle para el porqué. boxSizing:border-box para que
+          // el padding no sume ancho extra al 100% del flex-basis.
+          <div key={key} style={{ flex: "0 0 100%", minWidth: 0, padding: "0 16px", boxSizing: "border-box" }}>
             {(key === tabKey || key === extraKey || mounted.has(key)) && renderTab(key)}
           </div>
         ))}

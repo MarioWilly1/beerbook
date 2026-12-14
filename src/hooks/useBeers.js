@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../services/supabase';
+import { getPreloadedBeers } from '../services/beersPreload';
 
 export const useBeers = () => {
   const [beers, setBeers] = useState([]);
@@ -8,17 +9,23 @@ export const useBeers = () => {
 
   // `silent` — usado por el pull-to-refresh nativo: refresca los datos sin
   // tocar `loading`, así la lista actual queda visible en vez de tapada por
-  // el estado de carga inicial.
-  const fetchBeers = useCallback(async ({ silent = false } = {}) => {
+  // el estado de carga inicial. `usePreload` — solo el primer fetch (ver
+  // abajo): reutiliza la petición que beersPreload.js ya arrancó en
+  // paralelo con sesión/perfil, en vez de duplicarla.
+  const fetchBeers = useCallback(async ({ silent = false, usePreload = false } = {}) => {
     try {
       if (!silent) setLoading(true);
-      const { data, error } = await supabase
-        .from('beers_new')
-        .select('*')
-        .order('nombre', { ascending: true });
-
-      if (error) throw error;
-      setBeers(data || []);
+      const data = usePreload
+        ? await getPreloadedBeers()
+        : await supabase
+            .from('beers_new')
+            .select('*')
+            .order('nombre', { ascending: true })
+            .then(({ data, error }) => {
+              if (error) throw error;
+              return data || [];
+            });
+      setBeers(data);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -26,7 +33,7 @@ export const useBeers = () => {
     }
   }, []);
 
-  useEffect(() => { fetchBeers(); }, [fetchBeers]);
+  useEffect(() => { fetchBeers({ usePreload: true }); }, [fetchBeers]);
 
   return { beers, loading, error, refetch: fetchBeers };
 };

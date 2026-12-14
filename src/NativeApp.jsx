@@ -4,10 +4,18 @@ import { Toaster } from "react-hot-toast";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import { StatusBar } from "@capacitor/status-bar";
+import { SplashScreen } from "@capacitor/splash-screen";
 import i18n from "./i18n";
 import { useAuth } from "./hooks/useAuth";
 import { useProfile } from "./hooks/useProfile";
 import { supabase } from "./services/supabase";
+// Import de solo efecto secundario — arranca el fetch del catálogo apenas
+// este chunk (exclusivo de nativo) carga, en paralelo con useAuth()/
+// useProfile() de abajo, en vez de esperar a que el árbol de auth resuelva
+// y recién ahí montar Dashboard (que antes disparaba la misma petición en
+// cascada). Ver services/beersPreload.js y el useEffect de SplashScreen
+// más abajo, que espera a esta misma promesa antes de ocultar el splash.
+import { getPreloadedBeers } from "./services/beersPreload";
 import Layout from "./components/Layout";
 import LaBarra from "./pages/LaBarra";
 import MiCuaderno from "./pages/MiCuaderno";
@@ -48,6 +56,37 @@ function NativeApp() {
       i18n.changeLanguage(profile.preferred_language);
     }
   }, [profile?.preferred_language]);
+
+  // Oculta el splash nativo en cuanto hay algo real que mostrar — antes
+  // launchShowDuration (capacitor.config.ts) lo mantenía EXACTAMENTE 2s
+  // pase lo que pase, aunque el catálogo ya estuviera listo antes (medido:
+  // ~1.7s). Dos casos: sin sesión, la pantalla de login ya está lista de
+  // inmediato; con sesión, se espera a getPreloadedBeers() (el mismo fetch
+  // que usará Dashboard, ver useBeers.js) para que el catálogo tenga datos
+  // reales detrás del splash. Temporizador de seguridad de 3s por si la
+  // red falla del todo (sin conexión, Supabase caído) — SplashScreen.hide()
+  // es un no-op seguro si ya estaba oculto, así que no hace falta
+  // coordinar con la otra rama más que con la bandera `cancelled`.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+    let cancelled = false;
+    const hideOnce = () => {
+      if (cancelled) return;
+      cancelled = true;
+      SplashScreen.hide().catch(() => {});
+    };
+    const safety = setTimeout(hideOnce, 3000);
+
+    if (authLoading) {
+      // todavía resolviendo sesión — ninguna pantalla real lista aún.
+    } else if (!session) {
+      hideOnce();
+    } else if (profile) {
+      getPreloadedBeers().then(hideOnce).catch(hideOnce);
+    }
+
+    return () => { cancelled = true; clearTimeout(safety); };
+  }, [authLoading, session, profile]);
 
   // Immersive fullscreen on native (status bar overlays WebView)
   useEffect(() => {

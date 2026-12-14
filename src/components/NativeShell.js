@@ -19,6 +19,13 @@ import PerfilHub from "../pages/PerfilHub";
 const FAB_CSS = `
   .native-fab { transition: transform 0.15s ease; }
   .native-fab:active { transform: scale(0.92); }
+
+  /* La scrollbar clásica de Android reservaba ~5px de ancho dentro de
+     <main>, que NativeSwipeTabs (Embla) mide como parte del ancho
+     disponible para el carril — contribuía al desplazamiento de
+     Bitácora. Scroll sigue funcionando igual, solo deja de dibujarse. */
+  .native-main-scroll { scrollbar-width: none; }
+  .native-main-scroll::-webkit-scrollbar { display: none; }
 `;
 
 // Envoltorio de navegación exclusivo de la app nativa (Capacitor) — hermano
@@ -99,7 +106,7 @@ const NativeShell = ({ children, session, profile }) => {
         <span style={brandStyle}>🍺 RiBeer's</span>
       </header>
 
-      <main style={mainStyle}>
+      <main className="native-main-scroll" style={mainStyle}>
         {/* Swipe real (sigue el dedo en vivo, resuelve con rebote elástico o
             completa el cambio) entre las 4 secciones principales — mismo
             componente que ya probamos a fondo en las pestañas internas de
@@ -115,7 +122,9 @@ const NativeShell = ({ children, session, profile }) => {
             renderTab={renderMainTab}
           />
         ) : (
-          children
+          // padding horizontal reubicado acá (ver comentario de mainStyle)
+          // — mismo inset visual de siempre, un nivel por debajo de <main>.
+          <div style={secondaryScreenStyle}>{children}</div>
         )}
       </main>
 
@@ -217,8 +226,27 @@ const brandStyle = {
 const mainStyle = {
   flex: 1,
   overflowY: "auto",
-  padding: "16px 16px 20px",
+  // Causa real del desplazamiento de Bitácora: embla-carousel mide cada
+  // slide con offsetLeft/offsetWidth (NodeRects, no getBoundingClientRect).
+  // offsetLeft de un elemento SIEMPRE incluye el padding de su
+  // offsetParent (confirmado en el dispositivo: ponerle position:relative
+  // a <main> no cambió nada, el offsetLeft del contenedor de Embla seguía
+  // siendo 16, el padding horizontal de este <main>). Pero un elemento
+  // con `transform` activo se convierte en el offsetParent de SUS hijos
+  // — el carril de Embla (NativeSwipeTabs.jsx) le aplica transform para
+  // moverse, así que las slides (hijas del carril) miden su offsetLeft
+  // relativo AL CARRIL (0 para la primera, sin padding de por medio),
+  // mientras el contenedor (el div de Embla, hijo directo de este
+  // <main>) arrastraba el padding horizontal de <main> en su propio
+  // offsetLeft. Dos orígenes de medida distintos = desfase fijo de 16px.
+  // Arreglo: el padding horizontal baja de <main> a dentro de cada slide
+  // (ver NativeSwipeTabs.jsx y el wrapper de `children` más abajo) — por
+  // debajo del nivel que Embla mide, así container y slides comparten el
+  // mismo origen (0). El padding vertical sí puede quedarse acá: el eje
+  // de Embla es "x", top/bottom nunca entran en este cálculo.
+  padding: "16px 0 20px",
 };
+const secondaryScreenStyle = { padding: "0 16px" };
 const tabBarStyle = {
   display: "flex",
   justifyContent: "space-around",

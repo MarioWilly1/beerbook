@@ -18,7 +18,13 @@ const config: CapacitorConfig = {
     : { androidScheme: 'https' },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2000,
+      // launchAutoHide:false — antes el splash se quedaba EXACTAMENTE
+      // launchShowDuration ms (2s) pase lo que pase, aunque el catálogo
+      // ya estuviera listo antes (medido: ~1.7s). Ahora NativeApp.jsx
+      // llama a SplashScreen.hide() en cuanto hay algo real que mostrar
+      // (login sin sesión, o catálogo precargado con sesión), con un
+      // temporizador de seguridad de 3s por si la red falla.
+      launchAutoHide: false,
       backgroundColor: '#0d0a06',
       showSpinner: false,
       splashFullScreen: true,

@@ -32,8 +32,14 @@ const config: CapacitorConfig = {
       androidSplashResourceName: 'splash',
     },
     StatusBar: {
-      style: 'DARK',
+      // Iconos claros (LIGHT) para que se lean sobre el fondo oscuro de la
+      // app — ver el efecto en NativeApp.jsx, que reafirma esto mismo en
+      // cada resume (y es la versión que de verdad manda: con targetSdk
+      // 35+ Android fuerza edge-to-edge, así que overlay/backgroundColor
+      // acá solo importan para el primer frame antes de que React monte).
+      style: 'LIGHT',
       backgroundColor: '#0d0a06',
+      overlaysWebView: true,
     },
     Camera: {
       permissions: ['camera', 'photos'],

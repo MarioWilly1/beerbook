@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
-import { StatusBar } from "@capacitor/status-bar";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import { SplashScreen } from "@capacitor/splash-screen";
 import i18n from "./i18n";
 import { useAuth } from "./hooks/useAuth";
@@ -88,13 +88,26 @@ function NativeApp() {
     return () => { cancelled = true; clearTimeout(safety); };
   }, [authLoading, session, profile]);
 
-  // Immersive fullscreen on native (status bar overlays WebView)
+  // Barra de estado visible (ya no inmersiva con .hide(), que en la
+  // práctica se veía como un overlay transparente con iconos oscuros
+  // invisibles al deslizar desde arriba) con iconos claros para que se
+  // lean sobre el fondo oscuro de la app. overlay:true se mantiene porque
+  // con targetSdk 35+ Android fuerza edge-to-edge de todas formas — el
+  // webview sigue dibujando debajo de la barra de estado la pida o no, y
+  // es el padding de env(safe-area-inset-top) en NativeShell.js el que de
+  // verdad evita que el contenido quede tapado (setBackgroundColor queda
+  // de todos modos para versiones de Android más viejas donde sí aplica).
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
-    StatusBar.hide().catch(() => {});
+    const applyStatusBar = () => {
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+      StatusBar.setBackgroundColor({ color: "#0d0a06" }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Light }).catch(() => {});
+      StatusBar.show().catch(() => {});
+    };
+    applyStatusBar();
     const sub = CapacitorApp.addListener("appStateChange", ({ isActive }) => {
-      if (isActive) StatusBar.hide().catch(() => {});
+      if (isActive) applyStatusBar();
     });
     return () => { sub.then((h) => h.remove()); };
   }, []);

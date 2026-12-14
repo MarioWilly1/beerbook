@@ -156,7 +156,7 @@
   "feed": {
     "loading":      "Cargando feed...",
     "title":        "Feed",
-    "nativeTitle":  "Actividad",
+    "nativeTitle":  "Taberna",
     "subtitle":     "Actividad reciente de tus amigos",
     "userPhotoAlt": "Foto del usuario",
     "empty": {
@@ -275,7 +275,7 @@
   },
   "dashboard": {
     "title":        "Explora todas las cervezas disponibles",
-    "nativeTitle":  "Registra",
+    "nativeTitle":  "Barra",
     "loading":      "Cargando cervezas...",
     "collectionProgressShort": "{{count}}/{{total}} cervezas probadas",
     "suggestBeer":  "¿No encuentras tu cerveza? Sugerirla →",
@@ -472,6 +472,7 @@
   },
   "notebook": {
     "title":              "Mi Cuaderno",
+    "nativeTitle":        "Bitácora",
     "tabCuaderno":        "Cuaderno",
     "loading":            "Cargando tu cuaderno...",
     "empty":              "No has guardado ninguna cerveza aún.",

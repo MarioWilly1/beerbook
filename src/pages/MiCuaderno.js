@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import ReactDOM from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Capacitor } from "@capacitor/core";
 import { useIsMobile } from "../hooks/useIsMobile";
@@ -696,6 +696,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
 // ── MiCuaderno (main) ─────────────────────────────────────────────────────────
 const MiCuaderno = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const isMobile = useIsMobile();
   const { beers, loading } = useMyBeers();
   const { refetch: refetchStats } = useUserStats();
@@ -704,6 +705,20 @@ const MiCuaderno = () => {
   const [infoModal, setInfoModal]         = useState(null);
   const [deleteTarget, setDeleteTarget]   = useState(null);
   const [activeTab, setActiveTab]         = useState("cuaderno");
+
+  // NativeSwipeTabs (el pager de las 4 pestañas principales en
+  // NativeShell.js) mantiene montada esta pantalla como "vecino
+  // precargado" incluso cuando no está visible, así que `activeTab`
+  // puede seguir vivo en segundo plano — igual que le pasaba a La Barra
+  // (ver LaBarra.js): al volver a Bitácora desde otra pestaña se quedaba
+  // en "Colección" en vez de volver a "Cuaderno". Mismo arreglo: solo
+  // resetea en los cruces de pestaña PRINCIPAL (location.key cambia con
+  // cada navigate() de nivel superior), nunca al deslizar entre
+  // Cuaderno<->Colección (eso es estado local, sin tocar el router).
+  useEffect(() => {
+    setActiveTab("cuaderno");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
   const [search, setSearch]               = useState("");
   const [styleFilter, setStyleFilter]     = useState(null);
   const [countryFilter, setCountryFilter] = useState(null);
@@ -937,12 +952,15 @@ const MiCuaderno = () => {
 
   return (
     <div>
-      {/* Título de contenido, distinto de "Bitácora" (nombre de la pestaña
-          en NativeShell.js) — solo nativo, mismo criterio que LaBarra.js.
-          Tocarlo vuelve a la sub-pestaña Cuaderno. */}
+      {/* Título de contenido — ahora alineado con "Bitácora" (nombre de la
+          pestaña en NativeShell.js), ver notebook.nativeTitle. Antes decía
+          "Cuaderno" (mismo texto que la sub-pestaña de abajo, confuso con
+          dos nombres distintos para la misma sección). Solo nativo, mismo
+          criterio que LaBarra.js/Social.js. Tocarlo vuelve a la
+          sub-pestaña Cuaderno. */}
       {Capacitor.isNativePlatform() && (
         <NativeSectionTitle onClick={() => setActiveTab("cuaderno")}>
-          {t("notebook.tabCuaderno")}
+          {t("notebook.nativeTitle")}
         </NativeSectionTitle>
       )}
 

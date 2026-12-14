@@ -156,7 +156,7 @@
   "feed": {
     "loading":      "Loading feed...",
     "title":        "Feed",
-    "nativeTitle":  "Activity",
+    "nativeTitle":  "Tavern",
     "subtitle":     "Recent activity from your friends",
     "userPhotoAlt": "User photo",
     "empty": {
@@ -275,7 +275,7 @@
   },
   "dashboard": {
     "title":        "Explore every beer available",
-    "nativeTitle":  "Log it",
+    "nativeTitle":  "Bar",
     "loading":      "Loading beers...",
     "collectionProgressShort": "{{count}}/{{total}} beers tried",
     "suggestBeer":  "Can't find your beer? Suggest it →",
@@ -472,6 +472,7 @@
   },
   "notebook": {
     "title":              "My Notebook",
+    "nativeTitle":        "Logbook",
     "tabCuaderno":        "Notebook",
     "loading":            "Loading your notebook...",
     "empty":              "You haven't saved any beers yet.",

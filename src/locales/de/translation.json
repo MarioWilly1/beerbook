@@ -156,7 +156,7 @@
   "feed": {
     "loading":      "Feed wird geladen...",
     "title":        "Feed",
-    "nativeTitle":  "Aktivität",
+    "nativeTitle":  "Taverne",
     "subtitle":     "Letzte Aktivitäten deiner Freunde",
     "userPhotoAlt": "Foto des Benutzers",
     "empty": {
@@ -275,7 +275,7 @@
   },
   "dashboard": {
     "title":        "Entdecke alle verfügbaren Biere",
-    "nativeTitle":  "Erfassen",
+    "nativeTitle":  "Theke",
     "loading":      "Biere werden geladen...",
     "collectionProgressShort": "{{count}}/{{total}} Biere probiert",
     "suggestBeer":  "Dein Bier nicht gefunden? Vorschlagen →",
@@ -472,6 +472,7 @@
   },
   "notebook": {
     "title":              "Mein Notizbuch",
+    "nativeTitle":        "Logbuch",
     "tabCuaderno":        "Notizbuch",
     "loading":            "Notizbuch wird geladen...",
     "empty":              "Du hast noch keine Biere gespeichert.",

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Capacitor } from "@capacitor/core";
 import { useBeers } from "../hooks/useBeers";
@@ -150,26 +150,66 @@ const Dashboard = ({ tabsSlot }) => {
     [beers]
   );
 
+  const filteredBeers = useMemo(() => {
+    const [minAlc, maxAlc] = alcoholFilter;
+    return beers
+      .filter((beer) => !search || normalizeStr(beer.nombre).includes(normalizeStr(search)))
+      .filter((beer) => !styleFilter || normalizeStr(beer.estilo).includes(normalizeStr(styleFilter)))
+      .filter((beer) => !countryFilter || beer.pais?.includes(countryFilter))
+      .filter((beer) => !familiaFilter || beer.familia === familiaFilter)
+      .filter((beer) => {
+        if (minAlc === 0 && maxAlc === 15) return true;
+        const alc = Number(beer.alcohol) || 0;
+        return alc >= minAlc && alc <= maxAlc;
+      })
+      .filter((beer) => !trendingFilter || trendingIds.has(beer.id))
+      .sort((a, b) => {
+        if (!trendingFilter) return 0;
+        return rankOf(a.id) - rankOf(b.id);
+      });
+  }, [beers, search, styleFilter, countryFilter, familiaFilter, alcoholFilter, trendingFilter, trendingIds, rankOf]);
+
+  // Carga por tandas — 252 tarjetas a la vez (cada una con su propio
+  // estado/efectos en BeerCard) iba lenta en el móvil. En vez de montar
+  // todo el catálogo de una, se renderizan BATCH_SIZE y se van sumando
+  // más tandas a medida que un centinela al final de la grilla entra en
+  // viewport (IntersectionObserver), sin tocar el CSS grid ni BeerCard.
+  const BATCH_SIZE = 40;
+  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
+  const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    setVisibleCount(BATCH_SIZE);
+  }, [search, styleFilter, countryFilter, familiaFilter, alcoholFilter, trendingFilter]);
+
+  // Si un escaneo de código de barras encuentra una cerveza más allá de
+  // la tanda visible, hay que asegurarse de que su tarjeta esté montada
+  // para que autoOpen la abra.
+  useEffect(() => {
+    if (scanMatchId == null) return;
+    const idx = filteredBeers.findIndex((b) => b.id === scanMatchId);
+    if (idx >= 0 && idx >= visibleCount) {
+      setVisibleCount(Math.ceil((idx + 1) / BATCH_SIZE) * BATCH_SIZE);
+    }
+  }, [scanMatchId, filteredBeers, visibleCount]);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setVisibleCount((v) => Math.min(v + BATCH_SIZE, filteredBeers.length));
+        }
+      },
+      { rootMargin: "600px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [filteredBeers.length, visibleCount]);
+
   if (loading) return <p style={{ color: "#9a7d62" }}>{t("dashboard.loading")}</p>;
   if (error) return <p style={{ color: "#8b2020" }}>Error: {error}</p>;
-
-  const [minAlc, maxAlc] = alcoholFilter;
-
-  const filteredBeers = beers
-    .filter((beer) => !search || normalizeStr(beer.nombre).includes(normalizeStr(search)))
-    .filter((beer) => !styleFilter || normalizeStr(beer.estilo).includes(normalizeStr(styleFilter)))
-    .filter((beer) => !countryFilter || beer.pais?.includes(countryFilter))
-    .filter((beer) => !familiaFilter || beer.familia === familiaFilter)
-    .filter((beer) => {
-      if (minAlc === 0 && maxAlc === 15) return true;
-      const alc = Number(beer.alcohol) || 0;
-      return alc >= minAlc && alc <= maxAlc;
-    })
-    .filter((beer) => !trendingFilter || trendingIds.has(beer.id))
-    .sort((a, b) => {
-      if (!trendingFilter) return 0;
-      return rankOf(a.id) - rankOf(b.id);
-    });
 
   return (
     <NativePullToRefresh onRefresh={() => refetchBeers({ silent: true })}>
@@ -321,7 +361,7 @@ const Dashboard = ({ tabsSlot }) => {
           gap: "10px",
         }}
       >
-        {filteredBeers.map((beer) => (
+        {filteredBeers.slice(0, visibleCount).map((beer) => (
           <BeerCard
             key={beer.id}
             beer={beer}
@@ -336,6 +376,12 @@ const Dashboard = ({ tabsSlot }) => {
           />
         ))}
       </div>
+      {/* Centinela invisible: al entrar en viewport (margen de 600px) suma
+          la siguiente tanda. rootMargin grande para que la carga ocurra
+          antes de que el usuario vea el hueco al hacer scroll rápido. */}
+      {visibleCount < filteredBeers.length && (
+        <div ref={sentinelRef} style={{ height: 1 }} aria-hidden="true" />
+      )}
     </div>
     </NativePullToRefresh>
   );

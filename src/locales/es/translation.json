@@ -63,6 +63,10 @@
     "pageTitle": "Configuración",
     "loading":   "Cargando configuración...",
     "legalLink": "Política de Privacidad y Términos de Servicio",
+    "suggestBeer": {
+      "label": "¿Falta alguna cerveza en el catálogo?",
+      "btn":   "Sugerir una cerveza"
+    },
     "tabs": {
       "profile":     "Perfil",
       "privacy":     "Privacidad",
@@ -279,6 +283,8 @@
     "loading":      "Cargando cervezas...",
     "collectionProgressShort": "{{count}} de {{total}} probadas",
     "suggestBeer":  "¿No encuentras tu cerveza? Sugerirla →",
+    "noResults":    "No encontramos \"{{query}}\" en el catálogo.",
+    "suggestBeerBtn": "Sugerir esta cerveza",
     "mapBtn":       "Ver mapa de origen"
   },
   "community": {

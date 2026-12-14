@@ -8,6 +8,7 @@ import {
 } from "@primer/octicons-react";
 import { useTotalUnread } from "../hooks/useTotalUnread";
 import { useBackClose } from "../hooks/useBackClose";
+import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import { consumeBack } from "../utils/backHandlerStack";
 import NativeSwipeTabs from "./NativeSwipeTabs";
 import QuickRegisterModal from "./QuickRegisterModal";
@@ -62,6 +63,11 @@ const NativeShell = ({ children, session, profile }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [showQuickRegister, setShowQuickRegister] = useState(false);
+  // La barra inferior tapaba el botón de "Sugerir esta cerveza" cuando el
+  // buscador de La Barra ("/") abre el teclado — se oculta solo ahí y solo
+  // mientras el teclado esté realmente abierto, para liberar ese espacio.
+  const keyboardOpen = useKeyboardOpen();
+  const hideTabBar = keyboardOpen && location.pathname === "/";
 
   const isMainTab = TAB_PATHS.includes(location.pathname);
 
@@ -164,28 +170,30 @@ const NativeShell = ({ children, session, profile }) => {
         <QuickRegisterModal onClose={() => setShowQuickRegister(false)} />
       )}
 
-      <nav style={tabBarStyle}>
-        {TABS.map(({ to, labelKey, Icon, end, badge }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            replace
-            style={({ isActive }) => ({
-              ...tabBtnStyle,
-              color: isActive ? "#d4af37" : "#9a7d62",
-            })}
-          >
-            <span style={{ position: "relative", display: "flex" }}>
-              <Icon size={22} />
-              {badge === "social" && totalUnread > 0 && (
-                <span style={badgeStyle}>{totalUnread > 99 ? "99+" : totalUnread}</span>
-              )}
-            </span>
-            <span style={tabLabelStyle}>{t(labelKey)}</span>
-          </NavLink>
-        ))}
-      </nav>
+      {!hideTabBar && (
+        <nav style={tabBarStyle}>
+          {TABS.map(({ to, labelKey, Icon, end, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              replace
+              style={({ isActive }) => ({
+                ...tabBtnStyle,
+                color: isActive ? "#d4af37" : "#9a7d62",
+              })}
+            >
+              <span style={{ position: "relative", display: "flex" }}>
+                <Icon size={22} />
+                {badge === "social" && totalUnread > 0 && (
+                  <span style={badgeStyle}>{totalUnread > 99 ? "99+" : totalUnread}</span>
+                )}
+              </span>
+              <span style={tabLabelStyle}>{t(labelKey)}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   );
 };
@@ -227,8 +235,9 @@ const headerStyle = {
   backgroundSize: "cover",
   backgroundPosition: "center",
   borderBottom: "1px solid #2e2215",
-  // Con StatusBar.setOverlaysWebView (App.js) la barra de estado del sistema
-  // se superpone al WebView — sin este padding el reloj/batería tapan el
+  // Con StatusBar.setOverlaysWebView (NativeApp.jsx) la barra de estado
+  // del sistema se superpone al WebView (en targetSdk 35+ Android fuerza
+  // esto de todas formas) — sin este padding el reloj/batería tapan el
   // logo. Mismo criterio que paddingBottom en tabBarStyle, para la zona
   // segura de arriba.
   paddingTop: "env(safe-area-inset-top, 0px)",

@@ -63,6 +63,10 @@
     "pageTitle": "Einstellungen",
     "loading":   "Einstellungen werden geladen...",
     "legalLink": "Datenschutzerklärung und Nutzungsbedingungen",
+    "suggestBeer": {
+      "label": "Fehlt ein Bier im Katalog?",
+      "btn":   "Ein Bier vorschlagen"
+    },
     "tabs": {
       "profile":     "Profil",
       "privacy":     "Datenschutz",
@@ -279,6 +283,8 @@
     "loading":      "Biere werden geladen...",
     "collectionProgressShort": "{{count}} von {{total}} probiert",
     "suggestBeer":  "Dein Bier nicht gefunden? Vorschlagen →",
+    "noResults":    "Wir haben \"{{query}}\" nicht im Katalog gefunden.",
+    "suggestBeerBtn": "Dieses Bier vorschlagen",
     "mapBtn":       "Herkunftskarte anzeigen"
   },
   "community": {

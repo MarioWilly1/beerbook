@@ -13,6 +13,7 @@ import ChallengesBellButton from "../components/ChallengesBellButton";
 import NativePullToRefresh from "../components/NativePullToRefresh";
 import BarcodeScanner from "../components/BarcodeScanner";
 import SuggestBeerModal from "../components/SuggestBeerModal";
+import Button from "../components/ui/Button";
 import { GlobeIcon, ChevronUpIcon, ChevronDownIcon, DeviceCameraIcon } from "@primer/octicons-react";
 import { STYLE_KEYWORDS, normalizeStr } from "../utils/styleCategories";
 import { toastInfo } from "../utils/toast";
@@ -76,6 +77,7 @@ const Dashboard = ({ tabsSlot }) => {
 
   const [refresh, setRefresh] = useState(false);
   const [showSuggest, setShowSuggest] = useState(false);
+  const [suggestPrefill, setSuggestPrefill] = useState("");
   const [showMap, setShowMap] = useState(false);
   const [focusBeer, setFocusBeer] = useState(null);
   const [showScanner, setShowScanner] = useState(false);
@@ -271,7 +273,7 @@ const Dashboard = ({ tabsSlot }) => {
           onFocusConsumed={() => setFocusBeer(null)}
         />
       )}
-      {showSuggest && <SuggestBeerModal onClose={() => setShowSuggest(false)} t={t} />}
+      {showSuggest && <SuggestBeerModal onClose={() => setShowSuggest(false)} t={t} prefillNombre={suggestPrefill} />}
       {showScanner && (
         <BarcodeScanner onDetected={handleBarcodeDetected} onClose={() => setShowScanner(false)} />
       )}
@@ -300,19 +302,6 @@ const Dashboard = ({ tabsSlot }) => {
         countries={countries}
         familias={familias}
       />
-
-      {isNative && (
-        <button
-          onClick={() => setShowSuggest(true)}
-          style={{
-            display: "block", background: "none", border: "none", color: "#8b6b2e",
-            fontSize: 13, cursor: "pointer", padding: 0, marginBottom: 16,
-            textDecoration: "underline", textDecorationColor: "#9a7d62",
-          }}
-        >
-          {t("dashboard.suggestBeer")}
-        </button>
-      )}
 
       {/* Solo se recibe en la app nativa (LaBarra.js) — en web tabsSlot es
           undefined y este bloque no renderiza nada, cero cambio visual. */}
@@ -349,6 +338,25 @@ const Dashboard = ({ tabsSlot }) => {
           focusBeer={focusBeer}
           onFocusConsumed={() => setFocusBeer(null)}
         />
+      )}
+
+      {/* Sin resultados de búsqueda: en vez del link suelto "Sugerirla" que
+          vivía en la cabecera (quitado, ver tarea 5), la sugerencia aparece
+          acá, pegada al contador (no centrada en la pantalla) para que el
+          botón quede visible con el teclado abierto sin tener que bajar. */}
+      {search && filteredBeers.length === 0 && (
+        <div style={{ padding: "0 0 24px" }}>
+          <p style={{ margin: "0 0 12px", fontSize: 14, color: "#9a7d62" }}>
+            {t("dashboard.noResults", { query: search })}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => { setSuggestPrefill(search); setShowSuggest(true); }}
+            style={{ borderColor: "#d4af37", color: "#d4af37" }}
+          >
+            {t("dashboard.suggestBeerBtn")}
+          </Button>
+        </div>
       )}
 
       {/* Grilla uniforme — el detalle de BeerCard se abre como overlay

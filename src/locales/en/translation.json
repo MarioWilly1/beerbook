@@ -63,6 +63,10 @@
     "pageTitle": "Settings",
     "loading":   "Loading settings...",
     "legalLink": "Privacy Policy & Terms of Service",
+    "suggestBeer": {
+      "label": "Missing a beer from the catalog?",
+      "btn":   "Suggest a beer"
+    },
     "tabs": {
       "profile":     "Profile",
       "privacy":     "Privacy",
@@ -279,6 +283,8 @@
     "loading":      "Loading beers...",
     "collectionProgressShort": "{{count}} of {{total}} tried",
     "suggestBeer":  "Can't find your beer? Suggest it →",
+    "noResults":    "We couldn't find \"{{query}}\" in the catalog.",
+    "suggestBeerBtn": "Suggest this beer",
     "mapBtn":       "View origin map"
   },
   "community": {

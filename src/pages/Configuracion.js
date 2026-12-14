@@ -12,9 +12,11 @@ import HiddenEntriesManager from "../components/HiddenEntriesManager";
 import HideEntryPicker from "../components/HideEntryPicker";
 import HideEntryModal from "../components/HideEntryModal";
 import Onboarding from "../components/Onboarding";
+import SuggestBeerModal from "../components/SuggestBeerModal";
+import Button from "../components/ui/Button";
 import { getWorldCountries, findCountryByName } from "../utils/worldCountries";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon } from "@primer/octicons-react";
+import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon } from "@primer/octicons-react";
 
 const TABS = [
   { key: "perfil",       Icon: PersonIcon,   tKey: "settings.tabs.profile"     },
@@ -611,6 +613,7 @@ const SupportTab = ({ session, t }) => {
   const [sent, setSent]           = useState(false);
   const [tickets, setTickets]     = useState([]);
   const [ticketsLoading, setTicketsLoading] = useState(true);
+  const [showSuggest, setShowSuggest] = useState(false);
 
   const loadTickets = useCallback(async () => {
     setTicketsLoading(true);
@@ -645,6 +648,21 @@ const SupportTab = ({ session, t }) => {
 
   return (
     <div>
+      {/* Entrada a SuggestBeerModal — antes solo vivía como link suelto en
+          la cabecera de La Barra (quitado, ver Dashboard.js); acá queda un
+          segundo punto de entrada permanente, sin depender de estar
+          buscando algo que no aparece. */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, background: "#1c1409", border: "1px solid #2e2215", borderRadius: 12, padding: "14px 16px", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <LightBulbIcon size={18} />
+          <span style={{ fontSize: 14, fontWeight: 600, color: "#f0e4cc" }}>{t("settings.suggestBeer.label")}</span>
+        </div>
+        <Button variant="secondary" onClick={() => setShowSuggest(true)}>
+          {t("settings.suggestBeer.btn")}
+        </Button>
+      </div>
+      {showSuggest && <SuggestBeerModal onClose={() => setShowSuggest(false)} t={t} />}
+
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 20px", lineHeight: 1.6 }}>
         {t("settings.support.description")}
       </p>

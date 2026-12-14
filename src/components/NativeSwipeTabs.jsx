@@ -55,7 +55,13 @@ import { logDebug } from "../utils/debugLog";
 // pagarlo a cambio de que el swipe se sienta instantáneo.
 const PRELOAD_DELAY_MS = 500;
 
-const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
+// unpaddedKeys — claves cuyo contenido NO debe recibir el padding
+// horizontal de esta slide (ver el comentario grande más abajo, junto al
+// div de cada slide): úsalo cuando esa pantalla anida su propio
+// NativeSwipeTabs (ej. Social.js con Feed/Amigos/Chat) y aplica el
+// padding ella misma, por dentro, a salvo del anidamiento.
+const EMPTY_SET = new Set();
+const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = EMPTY_SET }) => {
   const isNative = Capacitor.isNativePlatform();
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
@@ -251,12 +257,35 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab }) => {
     <div ref={emblaRef} style={{ overflow: "hidden", minHeight: "100%" }}>
       <div style={{ display: "flex", alignItems: "flex-start", willChange: "transform" }}>
         {tabOrder.map((key) => (
-          // padding horizontal acá, no en <main> (NativeShell.js) ni en
-          // este propio div: tiene que estar DENTRO de la slide que
-          // Embla mide, nunca en uno de sus ancestros — ver el comentario
-          // de mainStyle para el porqué. boxSizing:border-box para que
-          // el padding no sume ancho extra al 100% del flex-basis.
-          <div key={key} style={{ flex: "0 0 100%", minWidth: 0, padding: "0 16px", boxSizing: "border-box" }}>
+          // position:"relative" acá — cuando esta slide contiene OTRO
+          // NativeSwipeTabs anidado, el contenedor de ESE Embla interno
+          // mide su offsetLeft contra su offsetParent — y sin esto, ese
+          // offsetParent termina siendo el CARRIL de este Embla externo
+          // (tiene transform, así que "roba" el puesto de offsetParent a
+          // cualquier ancestro real más arriba), dando un offsetLeft
+          // gigante (cientos de px: el índice de esta slide × su ancho)
+          // en vez de relativo a esta slide. Con position:relative acá,
+          // el Embla anidado para en ESTA slide al buscar su
+          // offsetParent (mismo bug que Bitácora, mismo mecanismo,
+          // confirmado con el mismo método de medición).
+          //
+          // El padding horizontal NO puede ir acá cuando la slide anida
+          // otro NativeSwipeTabs: el offsetLeft de un elemento SIEMPRE
+          // incluye cualquier padding en su camino hasta el offsetParent
+          // — es geometría pura, probado con y sin boxSizing, con el
+          // padding en este div o en uno hijo, siempre cuenta igual. Por
+          // eso `unpaddedKeys` existe: para esas claves puntuales (ver
+          // Social.js, que anida Feed/Amigos/Chat) el padding se aplica
+          // DENTRO de cada pantalla hoja, nunca en un ancestro del
+          // carrusel anidado.
+          <div
+            key={key}
+            style={
+              unpaddedKeys.has(key)
+                ? { flex: "0 0 100%", minWidth: 0, position: "relative" }
+                : { flex: "0 0 100%", minWidth: 0, position: "relative", padding: "0 16px", boxSizing: "border-box" }
+            }
+          >
             {(key === tabKey || key === extraKey || mounted.has(key)) && renderTab(key)}
           </div>
         ))}

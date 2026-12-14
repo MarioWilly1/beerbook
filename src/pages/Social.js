@@ -35,18 +35,29 @@ const Social = ({ defaultTab }) => {
       || (location.pathname === "/amigos" ? "amigos" : location.pathname === "/chats" ? "chat" : "feed")
   );
 
+  const isNative = Capacitor.isNativePlatform();
+  // En nativo este wrapper ya NO recibe el padding horizontal de la slide
+  // externa (NativeShell.js pasa "/feed" en unpaddedKeys) — anida su
+  // propio NativeSwipeTabs (Feed/Amigos/Chat) y ese padding ahí rompía su
+  // medición (ver el comentario grande en NativeSwipeTabs.jsx). El título
+  // y la fila de pestañas se paddean acá mismo, por fuera del carrusel
+  // interno, así que no les afecta ese problema. En web no cambia nada:
+  // el padding de siempre lo sigue dando Layout.js.
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      {/* Título de contenido, distinto de "Taberna" (nombre de la pestaña
-          en NativeShell.js) — solo nativo, mismo criterio que LaBarra.js /
-          MiCuaderno.js. Tocarlo vuelve a la sub-pestaña Feed. */}
-      {Capacitor.isNativePlatform() && (
-        <NativeSectionTitle onClick={() => setTab("feed")}>
-          {t("feed.nativeTitle")}
-        </NativeSectionTitle>
+      {/* Título de contenido — alineado con "Taberna" (nombre de la
+          pestaña en NativeShell.js, ver feed.nativeTitle). Solo nativo,
+          mismo criterio que LaBarra.js / MiCuaderno.js. Tocarlo vuelve a
+          la sub-pestaña Feed. */}
+      {isNative && (
+        <div style={{ padding: "0 16px" }}>
+          <NativeSectionTitle onClick={() => setTab("feed")}>
+            {t("feed.nativeTitle")}
+          </NativeSectionTitle>
+        </div>
       )}
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, padding: isNative ? "0 16px" : 0, boxSizing: "border-box" }}>
         <button
           onClick={() => setTab("feed")}
           style={{ ...tabBtnStyle, ...(tab === "feed" ? tabBtnActive : {}) }}

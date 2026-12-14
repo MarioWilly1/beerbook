@@ -41,6 +41,11 @@ const TABS = [
   { to: "/perfil-app", labelKey: "nativeNav.profile", Icon: PersonIcon },
 ];
 const TAB_PATHS = TABS.map((tb) => tb.to);
+// "/feed" (Taberna/Social.js) anida su propio NativeSwipeTabs
+// (Feed/Amigos/Chat) — no puede recibir el padding horizontal de ESTA
+// slide sin romper la medición del carrusel anidado (ver el comentario
+// grande en NativeSwipeTabs.jsx). Social.js aplica ese padding por dentro.
+const UNPADDED_KEYS = new Set(["/feed"]);
 
 const NativeShell = ({ children, session, profile }) => {
   const { t } = useTranslation();
@@ -120,6 +125,7 @@ const NativeShell = ({ children, session, profile }) => {
             tabOrder={TAB_PATHS}
             onSwipe={(key) => navigate(key, { replace: true })}
             renderTab={renderMainTab}
+            unpaddedKeys={UNPADDED_KEYS}
           />
         ) : (
           // padding horizontal reubicado acá (ver comentario de mainStyle)

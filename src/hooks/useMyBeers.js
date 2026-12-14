@@ -43,6 +43,7 @@ export const useMyBeers = () => {
             alcohol,
             descripcion,
             foto_url,
+            foto_thumb_url,
             info_detallada,
             info_detallada_en,
             info_detallada_de,

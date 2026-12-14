@@ -186,16 +186,16 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
     <div ref={cardRef} style={cardStyle}>
       {/* ── Sección siempre visible — click para expandir ── */}
       <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer" }}>
-        {/* Foto */}
-        <div style={{ position: "relative" }}>
+        {/* Foto — miniatura en la tarjeta, el original solo se carga en el visor */}
+        <div style={{ position: "relative", height: "110px", borderRadius: "8px", background: "#0a080e", overflow: "hidden" }}>
           <img
-            src={beer.foto_url}
+            src={beer.foto_thumb_url || beer.foto_url}
             alt={beer.nombre}
             loading="lazy"
             onClick={(e) => { e.stopPropagation(); beer.foto_url && setLightboxSrc(beer.foto_url); }}
             style={{
-              width: "100%", height: "110px", objectFit: "cover",
-              borderRadius: "8px", cursor: beer.foto_url ? "zoom-in" : "default", display: "block",
+              width: "100%", height: "100%", objectFit: "cover",
+              cursor: beer.foto_url ? "zoom-in" : "default", display: "block",
             }}
           />
           {isTrending && (

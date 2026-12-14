@@ -14,7 +14,7 @@ export const useCollectibleBeers = () => {
     const [{ data: catalog, error: catalogErr }, { data: userBeers, error: userBeersErr }] = await Promise.all([
       supabase
         .from("beers_new")
-        .select("id, nombre, rareza, es_edicion_especial, motivo_edicion, foto_url, estilo, pais, familia")
+        .select("id, nombre, rareza, es_edicion_especial, motivo_edicion, foto_url, foto_thumb_url, estilo, pais, familia")
         .or("rareza.in.(rara,epica,legendaria,mitica),es_edicion_especial.eq.true"),
       supabase
         .from("user_beers")

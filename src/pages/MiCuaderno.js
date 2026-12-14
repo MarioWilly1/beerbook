@@ -103,8 +103,9 @@ const LockedCard = ({ beer, onClick }) => {
     >
       <div style={{ position: "relative", aspectRatio: "3/4", overflow: "hidden" }}>
         <img
-          src={beer.foto_url}
+          src={beer.foto_thumb_url || beer.foto_url}
           alt={beer.nombre}
+          loading="lazy"
           style={{
             width: "100%", height: "100%", objectFit: "cover",
             filter: "grayscale(1) brightness(0.55)", display: "block",
@@ -411,6 +412,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
   };
 
   const displayPhoto = beer.user_photo_url?.trim() || beer.foto_url;
+  const displayThumb = beer.user_photo_url?.trim() || beer.foto_thumb_url || beer.foto_url;
   const hasUserPhoto = !!beer.user_photo_url?.trim();
   const hasSelfie = !!beer.selfie_photo_url?.trim();
   const isComplete =
@@ -424,17 +426,18 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
       {/* Always-visible header — click to expand */}
       <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer" }}>
         {/* Photo: user photo if available, catalog photo as fallback */}
-        <div style={{ position: "relative" }}>
+        <div style={{ position: "relative", height: "110px", borderRadius: "8px", background: "#0a080e", overflow: "hidden" }}>
           <img
-            src={displayPhoto}
+            src={displayThumb}
             alt={beer.nombre}
+            loading="lazy"
             onClick={(e) => {
               e.stopPropagation();
               hasUserPhoto ? setShowGallery(true) : onShowImage(displayPhoto);
             }}
             style={{
-              width: "100%", height: "110px", objectFit: "cover",
-              borderRadius: "8px", cursor: "zoom-in", display: "block",
+              width: "100%", height: "100%", objectFit: "cover",
+              cursor: "zoom-in", display: "block",
             }}
           />
           {/* Badge de verificación + veces probada, agrupados sobre la

@@ -130,7 +130,7 @@ const TopBar = () => (
 const BeerRow = ({ beer }) => (
   <div style={beerRowStyle}>
     {beer.foto_url ? (
-      <img src={beer.foto_url} alt={beer.nombre} style={thumbStyle} />
+      <img src={beer.foto_thumb_url || beer.foto_url} alt={beer.nombre} loading="lazy" style={thumbStyle} />
     ) : (
       <div style={{ ...thumbStyle, background: "#2a1e0f", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
         🍺
@@ -259,6 +259,7 @@ const thumbStyle = {
   objectFit:   "cover",
   borderRadius: 6,
   flexShrink:  0,
+  background:  "#0a080e",
 };
 
 const visitorLinkStyle = {

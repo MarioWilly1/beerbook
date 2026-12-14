@@ -67,7 +67,13 @@
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
     "@playwright/test": "^1.62.1",
+    "dotenv": "^18.0.10",
     "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "sharp@0.32.6": true,
+    "sharp@0.35.6": true
   }
 }

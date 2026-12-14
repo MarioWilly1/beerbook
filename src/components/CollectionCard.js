@@ -144,7 +144,7 @@ const CollectionCard = ({ beer }) => {
       {/* Foto */}
       <div style={{ position: "relative", aspectRatio: "3/4", background: "#0a080e", overflow: "hidden" }}>
         {beer.foto_url ? (
-          <img src={beer.foto_url} alt={beer.nombre}
+          <img src={beer.foto_thumb_url || beer.foto_url} alt={beer.nombre} loading="lazy"
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block",
                      filter: isMitica ? "saturate(1.2) brightness(1.05)" : "none" }} />
         ) : (

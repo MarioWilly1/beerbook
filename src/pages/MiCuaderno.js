@@ -34,12 +34,13 @@ import QuickTastingWidget from "../components/QuickTastingWidget";
 import QuickTastingModal from "../components/QuickTastingModal";
 import GlassesTab from "./GlassesTab";
 import DualPhotoVerification from "../components/DualPhotoVerification";
-import { RAREZA_EMOJI } from "../utils/rareza";
+import { RAREZA_BADGE } from "../utils/rareza";
 import RarityChip from "../components/ui/RarityChip";
 import SegmentedTabs from "../components/ui/SegmentedTabs";
+import FilterButton from "../components/ui/FilterButton";
 import { getCountryAbbrev } from "../utils/countryDisplay";
 import {
-  BookIcon, DiamondIcon, DeviceCameraIcon, TrashIcon,
+  BookIcon, DiamondIcon, BeakerIcon, ContainerIcon, LockIcon, DeviceCameraIcon, TrashIcon,
   CheckIcon, SearchIcon, XIcon, ShieldCheckIcon,
 } from "@primer/octicons-react";
 
@@ -105,9 +106,10 @@ const LockedCard = ({ beer, onClick }) => {
         <div style={{
           position: "absolute", inset: 0,
           display: "flex", alignItems: "center", justifyContent: "center",
-          background: "rgba(0,0,0,0.25)",
+          background: "rgba(0,0,0,0.25)", color: "#f0e4cc",
+          filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))",
         }}>
-          <span style={{ fontSize: 32, filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))" }}>🔒</span>
+          <LockIcon size={32} />
         </div>
         <div style={{ position: "absolute", top: 8, right: 8 }}>
           <RarityChip rareza={beer.rareza} style={{ background: "rgba(0,0,0,0.65)" }} />
@@ -205,16 +207,17 @@ const BeerColeccionTab = () => {
 
   return (
     <div>
+      {/* Un único contador (antes se repetía: título "Colección" acá +
+          "7/23" acá Y en el párrafo de abajo). El título ya lo dice la
+          pestaña (SegmentedTabs de arriba), así que no hace falta
+          repetirlo acá. */}
       <div style={{
         background: "#1c1409", border: "1px solid #2e2215", borderRadius: 12,
         padding: "16px 18px", marginBottom: 16,
       }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10 }}>
-          <span style={{ fontSize: 18, fontWeight: 800, color: "#d4af37", fontFamily: "'Playfair Display', serif" }}>
-            🎴 {t("coleccion.titleBeers")}
-          </span>
-          <span style={{ fontSize: 13, color: "#9a7d62" }}>
-            <strong style={{ color: "#f0e4cc" }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
+          <span style={{ fontSize: 14, color: "#9a7d62" }}>
+            <strong style={{ color: "#f0e4cc", fontSize: 18 }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
           </span>
           <span style={{ fontSize: 12, color: "#9a7d62", marginLeft: "auto" }}>{pct}%</span>
         </div>
@@ -234,11 +237,16 @@ const BeerColeccionTab = () => {
               const got = items.filter((b) => b.rareza === r && b.owned).length;
               return (
                 <span key={r} style={{
+                  display: "inline-flex", alignItems: "center", gap: 5,
                   fontSize: 12, padding: "3px 9px", borderRadius: 20,
                   background: "rgba(0,0,0,0.3)", color: got === tot ? "#d4af37" : "#9a7d62",
                   border: "1px solid #2e2215",
                 }}>
-                  {RAREZA_EMOJI[r]} {got}/{tot}
+                  <span aria-hidden="true" style={{
+                    width: 7, height: 7, borderRadius: "50%", flexShrink: 0,
+                    background: (RAREZA_BADGE[r] || RAREZA_BADGE.comun).color,
+                  }} />
+                  {got}/{tot}
                 </span>
               );
             })}
@@ -246,63 +254,61 @@ const BeerColeccionTab = () => {
         )}
       </div>
 
-      <div style={{ position: "relative", marginBottom: 12 }}>
-        <span style={{
-          position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
-          color: "#9a7d62", pointerEvents: "none", display: "flex",
-        }}>
-          <SearchIcon size={14} />
-        </span>
-        <input
-          type="text"
-          value={nameSearch}
-          onChange={(e) => setNameSearch(e.target.value)}
-          placeholder={t("coleccion.searchBeersPlaceholder")}
-          style={{
-            width: "100%", boxSizing: "border-box",
-            padding: "9px 32px 9px 34px",
-            background: "#1c1409", border: "1px solid #2e2215",
-            borderRadius: 8, color: "#f0e4cc", fontSize: 14, outline: "none",
-          }}
-        />
-        {nameSearch && (
-          <button onClick={() => setNameSearch("")}
+      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+        <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+          <span style={{
+            position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
+            color: "#9a7d62", pointerEvents: "none", display: "flex",
+          }}>
+            <SearchIcon size={14} />
+          </span>
+          <input
+            type="text"
+            value={nameSearch}
+            onChange={(e) => setNameSearch(e.target.value)}
+            placeholder={t("coleccion.searchBeersPlaceholder")}
             style={{
-              position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-              background: "none", border: "none", color: "#9a7d62",
-              cursor: "pointer", lineHeight: 1, display: "flex",
-            }}>
-            <XIcon size={16} />
-          </button>
-        )}
-      </div>
+              width: "100%", minHeight: 44, boxSizing: "border-box",
+              padding: "9px 32px 9px 34px",
+              background: "#1c1409", border: "1px solid #2e2215",
+              borderRadius: 8, color: "#f0e4cc", fontSize: 14, outline: "none",
+            }}
+          />
+          {nameSearch && (
+            <button onClick={() => setNameSearch("")}
+              style={{
+                position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
+                background: "none", border: "none", color: "#9a7d62",
+                cursor: "pointer", lineHeight: 1, display: "flex",
+              }}>
+              <XIcon size={16} />
+            </button>
+          )}
+        </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-        <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
-          <option value="all">{t("coleccion.filterAllRareza")}</option>
-          {RAREZA_ORDER.filter((r) => items.some((b) => b.rareza === r)).map((r) => (
-            <option key={r} value={r}>{t(`rareza.${r}`)}</option>
-          ))}
-        </select>
-        {families.length > 0 && (
-          <select value={familiaFilter} onChange={(e) => setFamiliaFilter(e.target.value)} style={ctrlS}>
-            <option value="all">{t("coleccion.filterAllFamilia")}</option>
-            {families.map((f) => <option key={f} value={f}>{f}</option>)}
+        {/* Mismo botón "Filtros" + panel que La Barra (BeerFilters.js),
+            extraído a components/ui/FilterButton.jsx — reemplaza a los
+            tres desplegables sueltos que había acá. */}
+        <FilterButton active={rarezaFilter !== "all" || familiaFilter !== "all" || showFilter !== "all"}>
+          <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
+            <option value="all">{t("coleccion.filterAllRareza")}</option>
+            {RAREZA_ORDER.filter((r) => items.some((b) => b.rareza === r)).map((r) => (
+              <option key={r} value={r}>{t(`rareza.${r}`)}</option>
+            ))}
           </select>
-        )}
-        <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
-          <option value="all">{t("coleccion.filterAllShow")}</option>
-          <option value="owned">{t("coleccion.filterOwned")}</option>
-          <option value="locked">{t("coleccion.filterLocked")}</option>
-        </select>
+          {families.length > 0 && (
+            <select value={familiaFilter} onChange={(e) => setFamiliaFilter(e.target.value)} style={ctrlS}>
+              <option value="all">{t("coleccion.filterAllFamilia")}</option>
+              {families.map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
+          )}
+          <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
+            <option value="all">{t("coleccion.filterAllShow")}</option>
+            <option value="owned">{t("coleccion.filterOwned")}</option>
+            <option value="locked">{t("coleccion.filterLocked")}</option>
+          </select>
+        </FilterButton>
       </div>
-
-      <p style={{ fontSize: 12, color: "#9a7d62", margin: "0 0 14px" }}>
-        {/* Conseguidas DENTRO del filtro actual, no el total del catálogo —
-            antes mostraba visible.length/totalCount, que con cualquier
-            filtro "vacío" (sin nada tildado) daba siempre N/N. */}
-        {t("coleccion.countBeers", { got: visible.filter((b) => b.owned).length, count: visible.length })}
-      </p>
 
       <div style={{
         display: "grid",
@@ -330,7 +336,8 @@ const BeerColeccionTab = () => {
 };
 
 const ctrlS = {
-  padding: "7px 10px", borderRadius: 8, border: "1px solid #2e2215",
+  width: "100%", boxSizing: "border-box",
+  padding: "9px 10px", borderRadius: 8, border: "1px solid #2e2215",
   background: "#1c1409", color: "#f0e4cc", fontSize: 12, cursor: "pointer",
 };
 
@@ -348,8 +355,8 @@ const ColeccionTab = () => {
         value={collectionType}
         onChange={setCollectionType}
         items={[
-          { id: "cervezas", label: t("coleccion.optionBeers") },
-          { id: "copas",    label: t("coleccion.optionGlasses") },
+          { id: "cervezas", label: t("coleccion.optionBeers"), Icon: BeakerIcon },
+          { id: "copas",    label: t("coleccion.optionGlasses"), Icon: ContainerIcon },
         ]}
       />
       {collectionType === "cervezas" ? <BeerColeccionTab /> : <GlassesTab />}
@@ -444,26 +451,31 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
 
       {/* Nombre + meta + rareza — tocar expande el formulario de edición,
           igual que antes; se quitó el indicador visual ▼/▲ (el toque ya
-          funcionaba en toda esta zona). */}
+          funcionaba en toda esta zona). El nombre ya no reserva 2 líneas
+          fijas (eso dejaba un hueco muerto debajo cuando entraba en una
+          sola) — meta+rareza van agrupadas y anclan abajo juntas
+          (marginTop:auto en el grupo, no en cada una por separado), así
+          el hueco se reparte arriba del grupo en vez de quedar fijo justo
+          debajo del nombre. */}
       <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
         <p style={{
-          margin: "0 0 3px", fontSize: 15, fontWeight: 700, color: "#f0e4cc",
-          lineHeight: 1.3, minHeight: "calc(1.3em * 2)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          margin: 0, fontSize: 15, fontWeight: 700, color: "#f0e4cc",
+          lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
           overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
         }}>
           {beer.nombre}
         </p>
 
-        <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
-          <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {beer.estilo?.split(" / ")[0]}
-          </span>
-          <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-            &nbsp;· {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
-          </span>
-        </div>
-
-        <div style={{ marginTop: "auto" }}>
+        <div style={{ marginTop: "auto", paddingTop: 3 }}>
+          {/* Solo estilo · país — sin el grado, a pedido explícito. */}
+          <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
+            <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {beer.estilo?.split(" / ")[0]}
+            </span>
+            <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+              &nbsp;· {getCountryAbbrev(beer.pais)}
+            </span>
+          </div>
           {beer.rareza && <RarityChip rareza={beer.rareza} />}
         </div>
       </div>

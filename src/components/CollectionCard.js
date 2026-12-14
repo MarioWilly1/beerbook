@@ -152,21 +152,6 @@ const CollectionCard = ({ beer }) => {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: 48 }}>🍺</div>
         )}
 
-        {/* Edición especial badge (top-left) — ancho reservado para no
-            chocar con el RarityChip de la derecha; una sola línea con
-            elipsis en vez de envolver y taparlo. */}
-        {beer.es_edicion_especial && (
-          <div style={{
-            position: "absolute", top: 8, left: 8, maxWidth: "calc(100% - 100px)",
-            background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)",
-            padding: "3px 8px", borderRadius: 20, fontSize: 12, fontWeight: 700, color: "#f0d060",
-            border: "1px solid rgba(240,208,96,0.5)", zIndex: 3,
-            overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-          }}>
-            ✨ {beer.motivo_edicion || t("coleccion.specialEdition")}
-          </div>
-        )}
-
         {/* Rareza — mismo RarityChip que La Barra/Bitácora, sobre la foto;
             el glow/shimmer/holo de la propia tarjeta (ver RARITY arriba) no
             se toca, son el efecto especial de esta pantalla, no un icono
@@ -185,6 +170,16 @@ const CollectionCard = ({ beer }) => {
 
       {/* Info */}
       <div style={{ padding: "10px 12px 12px", background: rarity.card.background }}>
+        {/* Edición especial — fuera de la foto (antes chocaba con el
+            RarityChip ahí arriba), una sola línea con elipsis. */}
+        {beer.es_edicion_especial && (
+          <p style={{
+            margin: "0 0 3px", fontSize: 12, fontWeight: 700, color: "#f0d060",
+            overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+          }}>
+            ✨ {beer.motivo_edicion || t("coleccion.specialEdition")}
+          </p>
+        )}
         <p style={{ margin: "0 0 2px", fontWeight: 700, fontSize: 13, color: "#f0e4cc",
           fontFamily: "'Playfair Display', serif", lineHeight: 1.3,
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

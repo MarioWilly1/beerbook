@@ -14,7 +14,11 @@ const SegmentedTabs = ({ items, value, onChange, variant = "full", style }) => (
   <div
     role="tablist"
     style={{
-      display: "flex",
+      // "compact" se ajusta a su contenido (inline-flex) — no tiene
+      // sentido que ocupe todo el ancho en un nivel anidado (ej.
+      // Cervezas|Copas dentro de Colección); "full" sigue repartiendo
+      // el ancho disponible entre sus segmentos.
+      display: variant === "full" ? "flex" : "inline-flex",
       gap: 6,
       padding: 4,
       borderRadius: 12,

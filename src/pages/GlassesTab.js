@@ -7,7 +7,8 @@ import { useCollectibleGlasses } from "../hooks/useCollectibleGlasses";
 import GlassCollectionCard from "../components/GlassCollectionCard";
 import InlineError from "../components/InlineError";
 import RarityChip from "../components/ui/RarityChip";
-import { XIcon, DeviceCameraIcon, PlusIcon, SearchIcon } from "@primer/octicons-react";
+import FilterButton from "../components/ui/FilterButton";
+import { XIcon, DeviceCameraIcon, PlusIcon, SearchIcon, LockIcon } from "@primer/octicons-react";
 
 // Mismo helper que Dashboard.js/MiCuaderno.js/OriginMapPanel.js.
 function normalizeStr(str) {
@@ -41,7 +42,8 @@ const panelS = {
   maxHeight: "90dvh", overflowY: "auto", boxSizing: "border-box",
 };
 const ctrlS = {
-  padding: "7px 10px", borderRadius: 8, border: "1px solid #2e2215",
+  width: "100%", boxSizing: "border-box",
+  padding: "9px 10px", borderRadius: 8, border: "1px solid #2e2215",
   background: "#1c1409", color: "#f0e4cc", fontSize: 12, cursor: "pointer",
 };
 const inputS = {
@@ -79,8 +81,11 @@ const GlassLockedCard = ({ glass, onClick }) => {
         ) : (
           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, filter: "grayscale(1) brightness(0.55)" }}>🍷</div>
         )}
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.25)" }}>
-          <span style={{ fontSize: 32, filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))" }}>🔒</span>
+        <div style={{
+          position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center",
+          background: "rgba(0,0,0,0.25)", color: "#f0e4cc", filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.8))",
+        }}>
+          <LockIcon size={32} />
         </div>
         <div style={{ position: "absolute", top: 8, right: 8 }}>
           <RarityChip rareza={glass.rareza} style={{ background: "rgba(0,0,0,0.65)" }} />
@@ -418,13 +423,13 @@ const GlassesTab = () => {
         </div>
       ) : (
         <>
+          {/* Un único contador — el título ya lo dice la pestaña "Copas"
+              de arriba (SegmentedTabs), no hace falta repetirlo acá ni
+              duplicar el recuento más abajo. */}
           <div style={{ background: "#1c1409", border: "1px solid #2e2215", borderRadius: 12, padding: "16px 18px", marginBottom: 16 }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10 }}>
-              <span style={{ fontSize: 18, fontWeight: 800, color: "#d4af37", fontFamily: "'Playfair Display', serif" }}>
-                🍷 {t("coleccion.titleGlasses")}
-              </span>
-              <span style={{ fontSize: 13, color: "#9a7d62" }}>
-                <strong style={{ color: "#f0e4cc" }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
+              <span style={{ fontSize: 14, color: "#9a7d62" }}>
+                <strong style={{ color: "#f0e4cc", fontSize: 18 }}>{ownedCount}</strong> / {totalCount} {t("coleccion.obtainedSuffix")}
               </span>
               <span style={{ fontSize: 12, color: "#9a7d62", marginLeft: "auto" }}>{pct}%</span>
             </div>
@@ -437,56 +442,52 @@ const GlassesTab = () => {
             </div>
           </div>
 
-          <div style={{ position: "relative", marginBottom: 12 }}>
-            <span style={{
-              position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
-              color: "#9a7d62", pointerEvents: "none", display: "flex",
-            }}>
-              <SearchIcon size={14} />
-            </span>
-            <input
-              type="text"
-              value={nameSearch}
-              onChange={(e) => setNameSearch(e.target.value)}
-              placeholder={t("coleccion.searchGlassesPlaceholder")}
-              style={{
-                width: "100%", boxSizing: "border-box",
-                padding: "9px 32px 9px 34px",
-                background: "#1c1409", border: "1px solid #2e2215",
-                borderRadius: 8, color: "#f0e4cc", fontSize: 14, outline: "none",
-              }}
-            />
-            {nameSearch && (
-              <button onClick={() => setNameSearch("")}
+          <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+              <span style={{
+                position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)",
+                color: "#9a7d62", pointerEvents: "none", display: "flex",
+              }}>
+                <SearchIcon size={14} />
+              </span>
+              <input
+                type="text"
+                value={nameSearch}
+                onChange={(e) => setNameSearch(e.target.value)}
+                placeholder={t("coleccion.searchGlassesPlaceholder")}
                 style={{
-                  position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
-                  background: "none", border: "none", color: "#9a7d62",
-                  cursor: "pointer", lineHeight: 1, display: "flex",
-                }}>
-                <XIcon size={16} />
-              </button>
-            )}
-          </div>
+                  width: "100%", minHeight: 44, boxSizing: "border-box",
+                  padding: "9px 32px 9px 34px",
+                  background: "#1c1409", border: "1px solid #2e2215",
+                  borderRadius: 8, color: "#f0e4cc", fontSize: 14, outline: "none",
+                }}
+              />
+              {nameSearch && (
+                <button onClick={() => setNameSearch("")}
+                  style={{
+                    position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)",
+                    background: "none", border: "none", color: "#9a7d62",
+                    cursor: "pointer", lineHeight: 1, display: "flex",
+                  }}>
+                  <XIcon size={16} />
+                </button>
+              )}
+            </div>
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-            <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
-              <option value="all">{t("coleccion.filterAllRareza")}</option>
-              {RAREZA_ORDER.filter((r) => items.some((g) => g.rareza === r)).map((r) => (
-                <option key={r} value={r}>{t(`rareza.${r}`)}</option>
-              ))}
-            </select>
-            <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
-              <option value="all">{t("coleccion.filterAllShow")}</option>
-              <option value="owned">{t("coleccion.filterOwned")}</option>
-              <option value="locked">{t("coleccion.filterLocked")}</option>
-            </select>
+            <FilterButton active={rarezaFilter !== "all" || showFilter !== "all"}>
+              <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
+                <option value="all">{t("coleccion.filterAllRareza")}</option>
+                {RAREZA_ORDER.filter((r) => items.some((g) => g.rareza === r)).map((r) => (
+                  <option key={r} value={r}>{t(`rareza.${r}`)}</option>
+                ))}
+              </select>
+              <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
+                <option value="all">{t("coleccion.filterAllShow")}</option>
+                <option value="owned">{t("coleccion.filterOwned")}</option>
+                <option value="locked">{t("coleccion.filterLocked")}</option>
+              </select>
+            </FilterButton>
           </div>
-
-          <p style={{ fontSize: 12, color: "#9a7d62", margin: "0 0 14px" }}>
-            {/* Conseguidas DENTRO del filtro actual — mismo fix que en
-                BeerColeccionTab (MiCuaderno.js), heredaba el mismo bug. */}
-            {t("coleccion.countGlasses", { got: visible.filter((g) => g.owned).length, count: visible.length })}
-          </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(148px, 1fr))", gap: 14 }}>
             {visible.map((glass) =>

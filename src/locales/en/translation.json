@@ -67,6 +67,10 @@
       "label": "Missing a beer from the catalog?",
       "btn":   "Suggest a beer"
     },
+    "suggestGlass": {
+      "label": "Missing a glass from the collection?",
+      "btn":   "Suggest a glass"
+    },
     "tabs": {
       "profile":     "Profile",
       "privacy":     "Privacy",

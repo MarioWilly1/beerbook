@@ -180,9 +180,12 @@ const CollectionCard = ({ beer }) => {
             ✨ {beer.motivo_edicion || t("coleccion.specialEdition")}
           </p>
         )}
+        {/* Máximo 2 líneas (antes 1 con elipsis, recortaba demasiado
+            pronto nombres largos de ediciones especiales/colaboraciones). */}
         <p style={{ margin: "0 0 2px", fontWeight: 700, fontSize: 13, color: "#f0e4cc",
           fontFamily: "'Playfair Display', serif", lineHeight: 1.3,
-          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word" }}>
           {beer.nombre}
         </p>
         <p style={{ margin: 0, fontSize: 12, color: "#9a7d62",

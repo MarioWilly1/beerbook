@@ -67,6 +67,10 @@
       "label": "Fehlt ein Bier im Katalog?",
       "btn":   "Ein Bier vorschlagen"
     },
+    "suggestGlass": {
+      "label": "Fehlt ein Glas in der Sammlung?",
+      "btn":   "Ein Glas vorschlagen"
+    },
     "tabs": {
       "profile":     "Profil",
       "privacy":     "Datenschutz",

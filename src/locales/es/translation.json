@@ -67,6 +67,10 @@
       "label": "¿Falta alguna cerveza en el catálogo?",
       "btn":   "Sugerir una cerveza"
     },
+    "suggestGlass": {
+      "label": "¿Falta alguna copa en la colección?",
+      "btn":   "Sugerir una copa"
+    },
     "tabs": {
       "profile":     "Perfil",
       "privacy":     "Privacidad",

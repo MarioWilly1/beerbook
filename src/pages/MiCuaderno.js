@@ -310,10 +310,14 @@ const BeerColeccionTab = () => {
         </FilterButton>
       </div>
 
+      {/* paddingBottom ~80px — el FAB de Registro Rápido flota fijo sobre
+          esta pantalla (ver FAB_VISIBLE_PATHS en NativeShell.js, incluye
+          "/cuaderno" entero) y tapaba las últimas tarjetas al hacer
+          scroll hasta el final. */}
       <div style={{
         display: "grid",
         gridTemplateColumns: "repeat(auto-fill, minmax(148px, 1fr))",
-        gap: 14,
+        gap: 14, paddingBottom: 80,
       }}>
         {visible.map((beer) =>
           beer.owned ? (
@@ -467,9 +471,13 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
         </p>
 
         <div style={{ marginTop: "auto", paddingTop: 3 }}>
-          {/* Solo estilo · país — sin el grado, a pedido explícito. */}
+          {/* Solo estilo · país — sin el grado, a pedido explícito. País
+              con ancho mínimo (el que necesite su texto) y estilo se
+              queda con el resto (flex-basis 0, no "auto" — así reclama
+              todo el espacio sobrante de forma fiable en vez de quedarse
+              recortado aunque sobre sitio). */}
           <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
-            <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <span style={{ flex: "1 1 0%", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {beer.estilo?.split(" / ")[0]}
             </span>
             <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
@@ -968,25 +976,31 @@ const MiCuaderno = () => {
         ) : (
         <>
           {/* Mismo buscador+filtros que el Catálogo — sin Trending, no
-              aplica a "mis" cervezas (es un ranking global de actividad). */}
-          <BeerFilters
-            search={search}
-            setSearch={setSearch}
-            styleFilter={styleFilter}
-            setStyleFilter={setStyleFilter}
-            countryFilter={countryFilter}
-            setCountryFilter={setCountryFilter}
-            familiaFilter={familiaFilter}
-            setFamiliaFilter={setFamiliaFilter}
-            alcoholFilter={alcoholFilter}
-            setAlcoholFilter={setAlcoholFilter}
-            trendingFilter={false}
-            setTrendingFilter={() => {}}
-            showTrending={false}
-            styles={styles}
-            countries={countries}
-            familias={familias}
-          />
+              aplica a "mis" cervezas (es un ranking global de actividad).
+              BeerFilters trae su propio marginBottom:20 pensado para La
+              Barra (ahí sigue el contador+iconos) — acá, sin nada pegado
+              debajo, se veía como un hueco vacío; se recorta con un
+              margen negativo en el envoltorio. */}
+          <div style={{ marginBottom: -10 }}>
+            <BeerFilters
+              search={search}
+              setSearch={setSearch}
+              styleFilter={styleFilter}
+              setStyleFilter={setStyleFilter}
+              countryFilter={countryFilter}
+              setCountryFilter={setCountryFilter}
+              familiaFilter={familiaFilter}
+              setFamiliaFilter={setFamiliaFilter}
+              alcoholFilter={alcoholFilter}
+              setAlcoholFilter={setAlcoholFilter}
+              trendingFilter={false}
+              setTrendingFilter={() => {}}
+              showTrending={false}
+              styles={styles}
+              countries={countries}
+              familias={familias}
+            />
+          </div>
 
           {search && (
             <p style={{ fontSize: 12, color: "#9a7d62", margin: "-8px 0 14px" }}>

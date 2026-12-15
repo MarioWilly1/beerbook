@@ -715,7 +715,8 @@
     "btnTitle":     "View technical description",
     "sectionLabel": "Technical description",
     "unavailable":  "Description not available yet.",
-    "closeBtn":     "Close"
+    "closeBtn":     "Close",
+    "imageRights":  "Image © its owner. Are you the owner and want it removed? ribeers.app@gmail.com"
   },
   "stories": {
     "myStory": "Your story",

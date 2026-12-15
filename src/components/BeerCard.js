@@ -17,7 +17,7 @@ import LocationPicker from "./LocationPicker";
 import VolumeSelector from "./VolumeSelector";
 import { RAREZA_COLECCIONABLE } from "../utils/rareza";
 import DualPhotoVerification from "./DualPhotoVerification";
-import { CheckIcon, XIcon, ShieldCheckIcon, DeviceCameraIcon } from "@primer/octicons-react";
+import { CheckIcon, XIcon, ShieldCheckIcon, DeviceCameraIcon, InfoIcon } from "@primer/octicons-react";
 import RarityChip from "./ui/RarityChip";
 
 const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
@@ -50,6 +50,11 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
   );
   const [saving,     setSaving]    = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
+  // Derechos de imagen: solo aplica cuando el lightbox muestra la foto del
+  // catálogo (ajena) — la propia foto de cata del usuario (abierta desde el
+  // formulario expandido) no necesita este aviso. Se setea junto con
+  // lightboxSrc en cada caso, nunca queda "pegado" de una apertura anterior.
+  const [lightboxCaption, setLightboxCaption] = useState(null);
   const [infoOpen,   setInfoOpen]  = useState(false);
 
   // Match de escaneo de código de barras (Fase F1): abre la ficha directo y
@@ -175,17 +180,17 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
   return (
     <div ref={cardRef} style={cardStyle}>
       {/* Foto — proporción 4/5 fija (espacio reservado mientras carga) con
-          las insignias encima. Tocarla abre la ficha completa (BeerInfoModal:
-          descripción + botón de mapa de origen si aplica) — reemplaza al
-          antiguo botón ⓘ y al 🌐 (que ya vive dentro de ese mismo modal). El
-          zoom de la foto del catálogo se dejó fuera a propósito (ver
-          inventario de iconos): si hace falta, puede sumarse dentro del
-          propio modal más adelante. */}
+          las insignias encima. Cada zona táctil hace UNA sola cosa (a
+          pedido explícito, antes la foto entera Y el icono "i" abrían lo
+          mismo): tocar la foto abre solo el zoom a pantalla completa (con
+          el aviso de derechos de imagen); el icono "i" es el único camino
+          hacia la ficha (BeerInfoModal, que también tiene el botón de
+          mapa de origen). */}
       <div
-        onClick={(e) => { e.stopPropagation(); setInfoOpen(true); }}
+        onClick={(e) => { e.stopPropagation(); setLightboxCaption(t("beerInfo.imageRights")); setLightboxSrc(beer.foto_url || beer.foto_thumb_url); }}
         style={{
           position: "relative", aspectRatio: "4/5", borderRadius: "8px",
-          background: "#0a080e", overflow: "hidden", cursor: "pointer",
+          background: "#0a080e", overflow: "hidden", cursor: "zoom-in",
         }}
       >
         <img
@@ -228,6 +233,29 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             {selfiePhotoUrl?.trim() ? <><ShieldCheckIcon size={12} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={12} /> {t("beerform.verified")}</>}
           </span>
         )}
+
+        {/* Icono "i" — único camino a la ficha. Objetivo táctil real de
+            44x44 (antes 24x24): el círculo visual queda chico (28px)
+            centrado adentro, el botón en sí es el que mide 44px. */}
+        <button
+          onClick={(e) => { e.stopPropagation(); setInfoOpen(true); }}
+          title={t("beerInfo.btnTitle")}
+          aria-label={t("beerInfo.btnTitle")}
+          style={{
+            position: "absolute", bottom: 0, left: 0,
+            width: 44, height: 44, padding: 0, background: "none", border: "none",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{
+            width: 28, height: 28, borderRadius: "50%",
+            background: "rgba(0,0,0,0.7)", border: "1px solid rgba(212,175,55,0.4)",
+            color: "#d4af37", display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <InfoIcon size={13} />
+          </span>
+        </button>
       </div>
 
       {/* Nombre + meta + rareza — tocar expande el formulario de registro
@@ -269,7 +297,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
         )}
       </div>
 
-      <Lightbox src={lightboxSrc} alt={beer.nombre} onClose={() => setLightboxSrc(null)} />
+      <Lightbox src={lightboxSrc} alt={beer.nombre} caption={lightboxCaption} onClose={() => setLightboxSrc(null)} />
 
       {/* ── Detalle: overlay flotante, no empuja el grid (Spotify/Untappd) ── */}
       {expanded && ReactDOM.createPortal(
@@ -365,7 +393,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
                   src={photoUrl} alt="Tu foto"
                   loading="lazy"
                   style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", cursor: "pointer", flexShrink: 0 }}
-                  onClick={() => setLightboxSrc(photoUrl)}
+                  onClick={() => { setLightboxCaption(null); setLightboxSrc(photoUrl); }}
                 />
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
                   <button

@@ -715,7 +715,8 @@
     "btnTitle":     "Ver descripción técnica",
     "sectionLabel": "Descripción técnica",
     "unavailable":  "Descripción no disponible todavía.",
-    "closeBtn":     "Cerrar"
+    "closeBtn":     "Cerrar",
+    "imageRights":  "Imagen © de su titular. ¿Eres el titular y quieres que la retiremos? ribeers.app@gmail.com"
   },
   "stories": {
     "myStory": "Tu historia",

@@ -715,7 +715,8 @@
     "btnTitle":     "Technische Beschreibung anzeigen",
     "sectionLabel": "Technische Beschreibung",
     "unavailable":  "Beschreibung noch nicht verfügbar.",
-    "closeBtn":     "Schließen"
+    "closeBtn":     "Schließen",
+    "imageRights":  "Bild © des Rechteinhabers. Bist du der Rechteinhaber und möchtest, dass wir es entfernen? ribeers.app@gmail.com"
   },
   "stories": {
     "myStory": "Deine Story",

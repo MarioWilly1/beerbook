@@ -1,8 +1,9 @@
 import { useEffect } from "react";
+import ReactDOM from "react-dom";
 import { XIcon } from "@primer/octicons-react";
 import { useBackClose } from "../hooks/useBackClose";
 
-const Lightbox = ({ src, alt = "", onClose }) => {
+const Lightbox = ({ src, alt = "", onClose, caption }) => {
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -14,7 +15,17 @@ const Lightbox = ({ src, alt = "", onClose }) => {
 
   if (!src) return null;
 
-  return (
+  // Portal a document.body — igual que BeerInfoModal.jsx. Sin esto, un
+  // Lightbox invocado desde dentro de una pestaña nativa (BeerCard.js,
+  // NotebookCard...) queda "atrapado": el carril de NativeSwipeTabs.jsx
+  // mueve sus pestañas con CSS transform, y cualquier ancestro con
+  // transform se vuelve el "containing block" de sus descendientes
+  // position:fixed — el overlay deja de cubrir toda la pantalla (o ni
+  // siquiera pinta) en vez de taparla entera. Confirmado en el móvil: el
+  // mismo Lightbox, con el mismo src, SÍ pintaba bien en cuanto vivía
+  // dentro de un modal YA portado (BeerInfoModal), y no pintaba nada
+  // cuando se invocaba directo desde la tarjeta.
+  return ReactDOM.createPortal(
     <div
       onClick={onClose}
       style={{
@@ -28,18 +39,30 @@ const Lightbox = ({ src, alt = "", onClose }) => {
         padding: 20,
       }}
     >
-      <img
-        src={src}
-        alt={alt}
+      <div
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: "min(900px, 90vw)",
-          maxHeight: "85vh",
-          borderRadius: 12,
-          boxShadow: "0 24px 64px rgba(0,0,0,0.5)",
-          objectFit: "contain",
-        }}
-      />
+        style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, maxWidth: "min(900px, 90vw)" }}
+      >
+        <img
+          src={src}
+          alt={alt}
+          style={{
+            maxWidth: "100%",
+            maxHeight: "80vh",
+            borderRadius: 12,
+            boxShadow: "0 24px 64px rgba(0,0,0,0.5)",
+            objectFit: "contain",
+          }}
+        />
+        {/* Derechos de imagen — solo aparece cuando el llamador pasa
+            `caption` (ej. la foto del catálogo en BeerInfoModal); el resto
+            de usos de Lightbox (fotos propias del usuario) no la necesitan. */}
+        {caption && (
+          <p style={{ margin: 0, fontSize: 12, color: "rgba(240,228,204,0.6)", textAlign: "center", lineHeight: 1.5 }}>
+            {caption}
+          </p>
+        )}
+      </div>
 
       <button
         onClick={onClose}
@@ -63,7 +86,8 @@ const Lightbox = ({ src, alt = "", onClose }) => {
       >
         <XIcon size={18} />
       </button>
-    </div>
+    </div>,
+    document.body
   );
 };
 

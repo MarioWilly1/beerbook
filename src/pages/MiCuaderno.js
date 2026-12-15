@@ -41,7 +41,7 @@ import FilterButton from "../components/ui/FilterButton";
 import { getCountryAbbrev } from "../utils/countryDisplay";
 import {
   BookIcon, DiamondIcon, BeakerIcon, ContainerIcon, LockIcon, DeviceCameraIcon, TrashIcon,
-  CheckIcon, SearchIcon, XIcon, ShieldCheckIcon,
+  CheckIcon, SearchIcon, XIcon, ShieldCheckIcon, InfoIcon,
 } from "@primer/octicons-react";
 
 // Mismo helper que Dashboard.js/OriginMapPanel.js — no está extraído a un
@@ -376,6 +376,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
   const [uploadErr, setUploadErr] = useState("");
   const [showGallery, setShowGallery] = useState(false);
   const [showDualVerify, setShowDualVerify] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState(null);
   const fileInputRef = useRef(null);
   // Atrás físico de Android cierra el formulario expandido en vez de
   // navegar — antes mandaba de vuelta a Barra con el modal todavía abierto.
@@ -420,17 +421,16 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
 
   return (
     <div style={nbCardStyle}>
-      {/* Foto — mismo lenguaje visual que BeerCard.js (La Barra): 4/5,
-          fondo reservado, insignias encima. Tocarla abre la ficha
-          (BeerInfoModal) — reemplaza al antiguo botón ⓘ. El acceso rápido
-          a "ver mis fotos" (antes en el tap de esta misma foto) se movió
-          al thumbnail de dentro del panel expandido (ver más abajo), para
-          no perder esa acción. */}
+      {/* Foto — mismo lenguaje visual que BeerCard.js (La Barra). Cada zona
+          táctil hace UNA sola cosa (antes la foto Y el icono "i" abrían lo
+          mismo): tocar la foto abre solo el zoom a pantalla completa (con
+          aviso de derechos de imagen SOLO si es la foto del catálogo, no
+          si es la propia); el icono "i" es el único camino a la ficha. */}
       <div
-        onClick={(e) => { e.stopPropagation(); onInfoModal(beer); }}
+        onClick={(e) => { e.stopPropagation(); setLightboxSrc(displayPhoto); }}
         style={{
           position: "relative", aspectRatio: "4/5", borderRadius: "8px",
-          background: "#0a080e", overflow: "hidden", cursor: "pointer",
+          background: "#0a080e", overflow: "hidden", cursor: "zoom-in",
         }}
       >
         <img
@@ -439,16 +439,43 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
           loading="lazy"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
-        <div style={{ position: "absolute", bottom: 6, right: 6, display: "flex", alignItems: "center", gap: 4 }}>
-          {hasUserPhoto && (
-            <span style={{
-              background: "rgba(0,0,0,0.7)", color: hasSelfie ? "#a366e8" : "#d4af37",
-              fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
-              pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
-            }}>
-              {hasSelfie ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={11} /> {t("beerform.verified")}</>}
-            </span>
-          )}
+        {/* Icono "i" — único camino a la ficha. Objetivo táctil real de
+            44x44 (antes 24x24), círculo visual de 28px centrado adentro. */}
+        <button
+          onClick={(e) => { e.stopPropagation(); onInfoModal(beer); }}
+          title={t("beerInfo.btnTitle")}
+          aria-label={t("beerInfo.btnTitle")}
+          style={{
+            position: "absolute", bottom: 0, left: 0,
+            width: 44, height: 44, padding: 0, background: "none", border: "none",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{
+            width: 28, height: 28, borderRadius: "50%",
+            background: "rgba(0,0,0,0.7)", border: "1px solid rgba(212,175,55,0.4)",
+            color: "#d4af37", display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            <InfoIcon size={13} />
+          </span>
+        </button>
+
+        {/* Verificada — arriba (el bottom-right queda solo para el
+            contador de catas, para no amontonar dos objetivos táctiles
+            de 44px en la misma esquina). */}
+        {hasUserPhoto && (
+          <span style={{
+            position: "absolute", top: 6, right: 6,
+            background: "rgba(0,0,0,0.7)", color: hasSelfie ? "#a366e8" : "#d4af37",
+            fontSize: 12, fontWeight: 700, padding: "2px 6px", borderRadius: 5,
+            pointerEvents: "none", display: "flex", alignItems: "center", gap: 3,
+          }}>
+            {hasSelfie ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={11} /> {t("beerform.verified")}</>}
+          </span>
+        )}
+
+        <div style={{ position: "absolute", bottom: 0, right: 0 }}>
           <QuickTastingWidget compact count={tastingCount} pending={tastingPending} onTap={() => onQuickTasting(beer)} />
         </div>
       </div>
@@ -682,6 +709,13 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
         </div>,
         document.body
       )}
+
+      <Lightbox
+        src={lightboxSrc}
+        alt={beer.nombre}
+        caption={hasUserPhoto ? null : t("beerInfo.imageRights")}
+        onClose={() => setLightboxSrc(null)}
+      />
     </div>
   );
 };

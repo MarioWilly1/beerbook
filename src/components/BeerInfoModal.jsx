@@ -1,8 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import { getCountryName, resolveSupportedLocale } from "../utils/countryDisplay";
 import { XIcon, GlobeIcon } from "@primer/octicons-react";
+import Lightbox from "./Lightbox";
 
 // Descripción según el idioma activo, con fallback a español si la
 // traducción automática (MyMemory, ver utils/translate.js) no existe o
@@ -17,6 +18,7 @@ function descriptionFor(beer, locale) {
 
 const BeerInfoModal = ({ beer, onClose, onVerMapa, isInMyBeers }) => {
   const { t, i18n } = useTranslation();
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -24,30 +26,43 @@ const BeerInfoModal = ({ beer, onClose, onVerMapa, isInMyBeers }) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const photo = beer.foto_url || beer.foto_thumb_url;
+
   return ReactDOM.createPortal(
-    <div style={overlayStyle} onClick={onClose}>
+    <div style={overlayStyle} onClick={zoomed ? undefined : onClose}>
       <div style={panelStyle} onClick={(e) => e.stopPropagation()}>
 
-        {/* Header */}
+        {/* Header — las etiquetas van en su propia fila a todo el ancho
+            del panel (no exprimidas junto a la foto+título), así una
+            etiqueta larga (estilo con "/") sigue envolviendo en vez de
+            desbordar el panel. */}
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-          <div style={{ flex: 1 }}>
-            <h3 style={titleStyle}>{beer.nombre}</h3>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-              <span style={tagStyle}>{beer.estilo}</span>
-              <span style={tagStyle}>{getCountryName(beer.pais, i18n.language)}</span>
-              {beer.alcohol && (
-                <span style={{ ...tagStyle, color: "#c07a3f", borderColor: "rgba(192,122,63,0.4)" }}>
-                  {beer.alcohol}% ABV
-                </span>
-              )}
-              {isInMyBeers && (
-                <span style={{ ...tagStyle, color: "#d4af37", borderColor: "rgba(212,175,55,0.4)" }}>
-                  ✓ {t("beerform.inNotebook")}
-                </span>
-              )}
-            </div>
-          </div>
+          {photo && (
+            <img
+              src={photo}
+              alt={beer.nombre}
+              loading="lazy"
+              onClick={() => setZoomed(true)}
+              style={{ width: 64, height: 64, borderRadius: 10, objectFit: "cover", flexShrink: 0, cursor: "zoom-in" }}
+            />
+          )}
+          <h3 style={{ ...titleStyle, flex: 1, minWidth: 0 }}>{beer.nombre}</h3>
           <button onClick={onClose} style={closeBtnStyle} title={t("beerInfo.closeBtn")}><XIcon size={16} /></button>
+        </div>
+
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+          <span style={tagStyle}>{beer.estilo}</span>
+          <span style={tagStyle}>{getCountryName(beer.pais, i18n.language)}</span>
+          {beer.alcohol && (
+            <span style={{ ...tagStyle, color: "#c07a3f", borderColor: "rgba(192,122,63,0.4)" }}>
+              {beer.alcohol}% ABV
+            </span>
+          )}
+          {isInMyBeers && (
+            <span style={{ ...tagStyle, color: "#d4af37", borderColor: "rgba(212,175,55,0.4)" }}>
+              ✓ {t("beerform.inNotebook")}
+            </span>
+          )}
         </div>
 
         <div style={dividerStyle} />
@@ -73,6 +88,15 @@ const BeerInfoModal = ({ beer, onClose, onVerMapa, isInMyBeers }) => {
         )}
 
       </div>
+
+      {zoomed && photo && (
+        <Lightbox
+          src={photo}
+          alt={beer.nombre}
+          caption={t("beerInfo.imageRights")}
+          onClose={() => setZoomed(false)}
+        />
+      )}
     </div>,
     document.body
   );
@@ -111,7 +135,7 @@ const titleStyle = {
 };
 
 const tagStyle = {
-  fontSize:    11,
+  fontSize:    12,
   fontWeight:  600,
   color:       "#d4af37",
   background:  "rgba(212,175,55,0.1)",
@@ -139,7 +163,7 @@ const dividerStyle = {
 
 const sectionLabelStyle = {
   margin:         "0 0 10px",
-  fontSize:       10,
+  fontSize:       12,
   fontWeight:     700,
   color:          "#8b6b2e",
   textTransform:  "uppercase",

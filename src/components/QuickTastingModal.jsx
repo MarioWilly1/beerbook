@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import { DeviceCameraIcon, XIcon } from "@primer/octicons-react";
 import { supabase } from "../services/supabase";
@@ -9,14 +10,15 @@ import VolumeSelector from "./VolumeSelector";
 const COMMENT_MAX = 140;
 
 // Formulario compacto para registrar una re-cata (botón "+" de
-// QuickTastingWidget) — reemplaza el insert en blanco de antes. Pide foto
-// y comentario (ambos obligatorios); la Puntuación NO se pide acá, sigue
-// siendo un campo a nivel de la cerveza, editable desde el formulario
-// completo (ver migración 20260810000000, que blindó esto para que la cata
-// rápida ya no la pise). Reutiliza el mismo <input type="file"> y el mismo
-// pipeline de compresión/hash que el resto de la app — la detección de
-// fotos duplicadas y el XP de re-cata (+3) ya cubren cualquier insert en
-// beer_tastings, sin necesitar nada especial acá.
+// QuickTastingWidget). Pide foto OBLIGATORIA (decisión explícita: sin foto
+// no se guarda, mantiene el incentivo de subir foto); comentario y volumen
+// son opcionales. La Puntuación NO se pide acá, sigue siendo un campo a
+// nivel de la cerveza, editable desde el formulario completo (ver
+// migración 20260810000000, que blindó esto para que la cata rápida ya no
+// la pise). Reutiliza el mismo <input type="file"> y el mismo pipeline de
+// compresión/hash que el resto de la app — la detección de fotos
+// duplicadas y el XP de re-cata (+3, siempre con foto) ya cubren
+// cualquier insert en beer_tastings, sin necesitar nada especial acá.
 const QuickTastingModal = ({ beer, onClose, onSaved }) => {
   const { t } = useTranslation();
   const [photoFile, setPhotoFile]       = useState(null);
@@ -27,7 +29,7 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
   const [error, setError]               = useState("");
   const fileInputRef = useRef(null);
 
-  const canSave = !!photoFile && comment.trim().length > 0 && !saving;
+  const canSave = !!photoFile && !saving;
 
   const handlePhotoChange = (e) => {
     const file = e.target.files?.[0];
@@ -60,7 +62,11 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
     }
   };
 
-  return (
+  // Portal a document.body — igual que Lightbox.jsx/BeerInfoModal.jsx. Sin
+  // esto, invocado desde dentro de una pestaña nativa (MiCuaderno.js vive
+  // en NativeSwipeTabs), el overlay position:fixed queda atrapado por el
+  // transform del carril de pestañas y nunca llega a pintarse en pantalla.
+  return ReactDOM.createPortal(
     <div onClick={saving ? undefined : onClose} style={overlayStyle}>
       <div onClick={(e) => e.stopPropagation()} style={cardStyle}>
         <div style={headerRowStyle}>
@@ -118,7 +124,8 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
           {saving ? t("quickTasting.saving") : t("quickTasting.saveBtn")}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -155,7 +162,7 @@ const textareaStyle = {
   fontSize: 14, fontFamily: "inherit", resize: "none", outline: "none", boxSizing: "border-box",
 };
 const counterStyle = {
-  textAlign: "right", fontSize: 11, color: "#9a7d62", margin: "4px 0 14px",
+  textAlign: "right", fontSize: 12, color: "#9a7d62", margin: "4px 0 14px",
 };
 const errorStyle = {
   color: "#c07a3f", fontSize: 12, margin: "0 0 10px",

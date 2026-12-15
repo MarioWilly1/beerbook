@@ -4,16 +4,20 @@ import { PlusIcon } from "@primer/octicons-react";
 
 let floatIdSeq = 0;
 
-// Botón "🍺 Veces probada: N [+]" — un toque registra una cata en blanco
-// (sin foto/nota, eso queda opcional para después desde la galería) y suma
-// +3 XP fijo. El conteo se actualiza optimista en el toque; el padre es
-// quien confirma/revierte según la respuesta real del server.
+// Botón "🍺 Veces probada: N [+]" — un toque abre QuickTastingModal (foto
+// obligatoria, comentario/volumen opcionales) para registrar una re-cata.
+// El bump + "+3 XP" flotando son solo feedback visual del toque; el save
+// real (y el XP, siempre +3 porque la foto es obligatoria) ocurre recién
+// al confirmar el modal — ver onQuickTasting en MiCuaderno.js.
 //
 // `compact` — variante chica sin el texto de la etiqueta (solo "🍺 N" +
 // el botón "+"), pensada para superponerse como badge sobre la foto en la
-// tarjeta colapsada de Mi Cuaderno, donde el recuadro completo ocupaba una
-// fila entera. La vista expandida (detalle) sigue usando la variante
-// completa, ahí sí hay espacio de sobra.
+// tarjeta colapsada de Mi Cuaderno. La vista expandida (detalle) sigue
+// usando la variante completa, ahí sí hay espacio de sobra.
+//
+// El botón "+" mide 44x44 en las dos variantes (antes 20/15px) — objetivo
+// táctil mínimo a pedido explícito; el badge compacto crece junto con él
+// (su alto lo termina marcando este hijo, no hace falta forzarlo aparte).
 const QuickTastingWidget = ({ count, onTap, pending, compact }) => {
   const { t } = useTranslation();
   const [bump, setBump]   = useState(false);
@@ -30,6 +34,8 @@ const QuickTastingWidget = ({ count, onTap, pending, compact }) => {
     onTap();
   }, [pending, onTap]);
 
+  const label = t("notebook.quickTastingBtn");
+
   return (
     <div style={compact ? wrapCompactStyle : wrapStyle} onClick={(e) => e.stopPropagation()}>
       <span style={{ fontSize: compact ? 11 : 12, color: compact ? "#f0e4cc" : "#9a7d62" }}>
@@ -39,13 +45,17 @@ const QuickTastingWidget = ({ count, onTap, pending, compact }) => {
       <button
         onClick={handleClick}
         disabled={pending}
-        title={t("notebook.quickTastingBtn")}
+        title={label}
+        aria-label={label}
         style={{
-          ...(compact ? plusBtnCompactStyle : plusBtnStyle),
+          display: "flex", alignItems: "center", justifyContent: "center",
+          width: 44, height: 44, padding: 0, background: "none", border: "none", flexShrink: 0,
           opacity: pending ? 0.5 : 1, cursor: pending ? "not-allowed" : "pointer",
         }}
       >
-        <PlusIcon size={compact ? 10 : 12} />
+        <span style={compact ? plusBtnCompactStyle : plusBtnStyle}>
+          <PlusIcon size={compact ? 10 : 12} />
+        </span>
       </button>
       {floats.map((id) => (
         <span key={id} className="quick-tasting-float">+3 XP</span>

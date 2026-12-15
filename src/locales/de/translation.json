@@ -433,7 +433,6 @@
   "beerform": {
     "verified":           "Verifiziert",
     "reinforcedVerified": "Verstärkte Verifizierung",
-    "timesLabel":         "Probiert",
     "ratingLabel":        "Bewertung",
     "noRating":           "— Keine Bewertung —",
     "commentLabel":       "Kommentar",
@@ -467,7 +466,7 @@
     "commentPlaceholder": "Wie war es diesmal?",
     "saving":             "Speichern...",
     "saveBtn":            "Verkostung speichern · +3 XP",
-    "error":              "Verkostung konnte nicht gespeichert werden. Bitte versuch es erneut."
+    "error":              "Verkostung konnte nicht eingetragen werden. Bitte versuch es erneut."
   },
   "hideEntry": {
     "pickBeerTitle":     "Welches Bier möchtest du verbergen?",
@@ -535,7 +534,10 @@
     "loading":      "Verlauf wird geladen...",
     "empty":        "Noch keine Verkostungen erfasst.",
     "latest":       "Neueste",
-    "entryNumber":  "Verkostung #{{n}}"
+    "entryNumber":  "Verkostung #{{n}}",
+    "deleteBtn":    "Diese Verkostung löschen",
+    "confirmDelete":"Diese Verkostung löschen? Ihr XP wird abgezogen.",
+    "deleteError":  "Die Verkostung konnte nicht gelöscht werden. Bitte versuch es erneut."
   },
   "location": {
     "addBtn":       "Standort hinzufügen",

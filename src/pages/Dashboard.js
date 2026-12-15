@@ -18,6 +18,7 @@ import { GlobeIcon, ChevronUpIcon, ChevronDownIcon, DeviceCameraIcon } from "@pr
 import { STYLE_KEYWORDS, normalizeStr } from "../utils/styleCategories";
 import { toastInfo } from "../utils/toast";
 import { logDebug } from "../utils/debugLog";
+import { onBeerRegistered } from "../utils/beerEvents";
 
 // ── Modal: código de barras no encontrado ───────────────────────────────────
 const BarcodeNotFoundModal = ({ onClose, onSuggest, t }) => {
@@ -97,6 +98,13 @@ const Dashboard = ({ tabsSlot }) => {
       setRefresh(false);
     }
   }, [refresh, refetch, refetchStats]);
+
+  // Mismo problema que Bitácora (MiCuaderno.js): esta pantalla queda
+  // montada en segundo plano (NativeSwipeTabs la precarga como vecina),
+  // así que un registro hecho desde OTRA pestaña (ej. QuickRegisterModal
+  // en Taberna/Cuaderno) nunca marcaba la cerveza como "en tu cuaderno"
+  // acá sin reiniciar la app. Reutiliza el mismo pipeline de refresh.
+  useEffect(() => onBeerRegistered(() => setRefresh(true)), []);
 
   const handleBarcodeDetected = useCallback((code) => {
     logDebug("Buscando en catálogo... (código=" + code + ", " + beers.length + " cervezas cargadas)");

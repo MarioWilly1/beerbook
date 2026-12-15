@@ -9,6 +9,7 @@ import { celebrateLevel, celebrateAchievement } from "./celebrate";
 import { soundClink, soundLevelUp, soundAchievement } from "./sounds";
 import { insertTasting } from "./tastings";
 import { RAREZA_COLECCIONABLE } from "./rareza";
+import { emitBeerRegistered } from "./beerEvents";
 
 // Primera vez que una cerveza entra al cuaderno de un usuario: crea la fila
 // resumen en user_beers (arranca en XP=0) y registra la primera cata, que es
@@ -19,7 +20,7 @@ import { RAREZA_COLECCIONABLE } from "./rareza";
 // no dupliquen esta lógica.
 export async function registerFirstTasting(supabase, beer, {
   photoUrl = "", photoHash, selfiePhotoUrl = "", selfiePhotoHash,
-  comment = "", rating = "", location = null, times = 0, cantidadMl = null,
+  comment = "", rating = "", location = null, times = 1, cantidadMl = null,
 } = {}) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return { error: "no-session" };
@@ -69,6 +70,10 @@ export async function registerFirstTasting(supabase, beer, {
 
   const { error: tastingError } = await insertTasting(supabase, session.user.id, beer.id, tastingFields);
   if (tastingError) return { error: tastingError };
+
+  // Avisa a cualquier pantalla con su propia lista de "mis cervezas" ya
+  // montada (La Barra, Bitácora) para que se refresque — ver beerEvents.js.
+  emitBeerRegistered(beer.id);
 
   await logActivity(session.user.id, beer.id, { rating, comment, photo: photoUrl });
 

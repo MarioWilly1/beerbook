@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
-import { fetchTastingHistory } from "../utils/tastings";
+import { fetchTastingHistory, deleteTasting } from "../utils/tastings";
+import { toastError } from "../utils/toast";
 import { formatMl } from "./VolumeSelector";
 import Lightbox from "./Lightbox";
-import { XIcon } from "@primer/octicons-react";
+import { XIcon, TrashIcon } from "@primer/octicons-react";
 
-const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
+const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose, onTastingDeleted }) => {
   const { t, i18n } = useTranslation();
   const [tastings, setTastings] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [lightboxSrc, setLightboxSrc] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,6 +24,24 @@ const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
     });
     return () => { cancelled = true; };
   }, [userId, beerId]);
+
+  // Botón de borrar en cada cata excepto la primera (la más antigua, al
+  // final de la lista — está ordenada por id descendente): esa fue la
+  // que creó la entrada y lleva el XP/bonus inicial, no se borra desde acá.
+  const handleDeleteTasting = async (tasting) => {
+    if (!window.confirm(t("tastingGallery.confirmDelete"))) return;
+    setDeletingId(tasting.id);
+    const { data, error } = await deleteTasting(supabase, tasting.id);
+    setDeletingId(null);
+    // Sin filas devueltas (con o sin error) la policy de RLS bloqueó el
+    // borrado — no asumir éxito en silencio.
+    if (error || !data?.length) {
+      toastError(t("tastingGallery.deleteError"));
+      return;
+    }
+    setTastings((prev) => prev.filter((x) => x.id !== tasting.id));
+    onTastingDeleted?.();
+  };
 
   return (
     <div onClick={onClose} style={overlayStyle}>
@@ -77,6 +97,22 @@ const TastingGalleryModal = ({ userId, beerId, beerNombre, onClose }) => {
                   )}
                   <p style={{ margin: "2px 0 0", fontSize: 10, color: "#9a7d62" }}>+{tasting.xp_earned} XP</p>
                 </div>
+                {i !== tastings.length - 1 && (
+                  <button
+                    onClick={() => handleDeleteTasting(tasting)}
+                    disabled={deletingId === tasting.id}
+                    title={t("tastingGallery.deleteBtn")}
+                    aria-label={t("tastingGallery.deleteBtn")}
+                    style={{
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      width: 32, height: 32, flexShrink: 0, alignSelf: "flex-start",
+                      background: "none", border: "none", color: "#c07a3f", cursor: "pointer",
+                      opacity: deletingId === tasting.id ? 0.5 : 1, padding: 0,
+                    }}
+                  >
+                    <TrashIcon size={14} />
+                  </button>
+                )}
               </div>
             ))}
           </div>

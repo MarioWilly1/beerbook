@@ -23,9 +23,10 @@ import { XIcon, DeviceCameraIcon, SearchIcon } from "@primer/octicons-react";
 // (reutilizando @zxing/browser tal como BarcodeScanner.jsx, pero sobre una
 // imagen ya capturada en vez de un stream en vivo), y si no puede cae a un
 // buscador por nombre con la foto ya adjunta. Al confirmar, guarda la
-// primera cata vía registerFirstTasting — mismo patrón/tablas que
-// QuickTastingModal usa para las re-catas, así que ambas aparecen juntas en
-// la galería de historial de Mi Cuaderno sin ningún cambio ahí.
+// primera cata vía registerFirstTasting — mismo patrón/tablas que las
+// re-catas (ver handleQuickTasting en MiCuaderno.js), así que ambas
+// aparecen juntas en la galería de historial de Mi Cuaderno sin ningún
+// cambio ahí.
 const QuickRegisterModal = ({ onClose }) => {
   const { t } = useTranslation();
   const { beers } = useBeers();
@@ -130,8 +131,8 @@ const QuickRegisterModal = ({ onClose }) => {
 
     if (alreadyOwned) {
       // Ya está en el cuaderno — esto es una re-cata liviana (mismo patrón
-      // que MiCuaderno.js usa para QuickTastingModal), no toca el rating ni
-      // la foto que ya tenía guardados salvo lo que esta cata trae (foto y/o
+      // que handleQuickTasting en MiCuaderno.js), no toca el rating ni la
+      // foto que ya tenía guardados salvo lo que esta cata trae (foto y/o
       // comentario nuevos, que quedan como los más recientes en la ficha).
       const { error: tastingError } = await insertTasting(supabase, session.user.id, selectedBeer.id, {
         comment: trimmedComment || null,

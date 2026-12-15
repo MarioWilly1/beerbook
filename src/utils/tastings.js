@@ -21,6 +21,18 @@ export async function updateLatestTasting(supabase, userId, beerId, fields) {
   return supabase.from("beer_tastings").update(fields).eq("id", latest.id);
 }
 
+// Borra una cata repetida. El trigger AFTER DELETE en beer_tastings
+// (ver 20261216000000_delete_tasting_restores_xp.sql) resta su XP y
+// repone la representativa en user_beers — nada que hacer acá aparte
+// del DELETE. El .select("id") es necesario para poder distinguir
+// "borró de verdad" de "la policy de RLS bloqueó el borrado en
+// silencio" (pasa con la primera cata de cada cerveza, que esa policy
+// protege a propósito) — sin él, un DELETE sin permiso para ninguna
+// fila vuelve con error: null igual que uno exitoso.
+export async function deleteTasting(supabase, tastingId) {
+  return supabase.from("beer_tastings").delete().eq("id", tastingId).select("id");
+}
+
 // Historial completo de catas de una cerveza (para la galería de Mi Cuaderno).
 export async function fetchTastingHistory(supabase, userId, beerId) {
   return supabase

@@ -26,7 +26,11 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
   const { t, i18n } = useTranslation();
   const [expanded,  setExpanded]  = useState(false);
   const cardRef = useRef(null);
-  const [times,     setTimes]     = useState(myBeerData?.times || 0);
+  // Ya no se pide cantidad al registrar (decisión de Mario): el primer
+  // registro siempre implica 1 cata real; al editar una entrada ya
+  // existente, times se manda tal cual estaba (nadie lo toca desde la UI,
+  // ver get_beer_tried_by() en MapaMundial/OriginMapPanel, que sí lo lee).
+  const times = myBeerData?.times ?? 1;
   const [comment,   setComment]   = useState(myBeerData?.comment || "");
   const [rating,    setRating]    = useState(myBeerData?.Rating ?? "");
   const [photoUrl,  setPhotoUrl]  = useState(myBeerData?.user_photo_url || "");
@@ -323,17 +327,6 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             <button onClick={() => setExpanded(false)} style={modalCloseBtnStyle}>
               <XIcon size={18} />
             </button>
-          </div>
-
-          <div style={fieldStyle}>
-            <label style={labelStyle}>{t("beerform.timesLabel")}</label>
-            <input
-              type="number"
-              value={times}
-              min="0"
-              onChange={(e) => setTimes(Math.max(0, parseInt(e.target.value) || 0))}
-              style={inputStyle}
-            />
           </div>
 
           <div style={fieldStyle}>

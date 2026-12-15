@@ -433,7 +433,6 @@
   "beerform": {
     "verified":           "Verified",
     "reinforcedVerified": "Reinforced Verification",
-    "timesLabel":         "Times tried",
     "ratingLabel":        "Rating",
     "noRating":           "— No rating —",
     "commentLabel":       "Comment",
@@ -467,7 +466,7 @@
     "commentPlaceholder": "How was it this time?",
     "saving":             "Saving...",
     "saveBtn":            "Save tasting · +3 XP",
-    "error":              "Couldn't save the tasting. Please try again."
+    "error":              "Couldn't log the tasting. Please try again."
   },
   "hideEntry": {
     "pickBeerTitle":     "Which beer do you want to hide?",
@@ -535,7 +534,10 @@
     "loading":      "Loading history...",
     "empty":        "No tastings logged yet.",
     "latest":       "Most recent",
-    "entryNumber":  "Tasting #{{n}}"
+    "entryNumber":  "Tasting #{{n}}",
+    "deleteBtn":    "Delete this tasting",
+    "confirmDelete":"Delete this tasting? Its XP will be subtracted.",
+    "deleteError":  "Couldn't delete the tasting. Please try again."
   },
   "location": {
     "addBtn":       "Add location",

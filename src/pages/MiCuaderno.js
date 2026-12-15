@@ -11,6 +11,7 @@ import ConfirmModal from "../components/ConfirmModal";
 import CollectionCard from "../components/CollectionCard";
 import BeerFilters from "../components/BeerFilters";
 import { useMyBeers } from "../hooks/useMyBeers";
+import { onBeerRegistered } from "../utils/beerEvents";
 import { useBackClose } from "../hooks/useBackClose";
 import { useCollectibleBeers } from "../hooks/useCollectibleBeers";
 import { useUserStats } from "../hooks/useUserStats";
@@ -369,7 +370,7 @@ const ColeccionTab = () => {
 };
 
 // ── NotebookCard — accordion card for Mi Cuaderno ─────────────────────────────
-const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, tastingPending, onDelete, onShowImage, onInfoModal, userId }) => {
+const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, tastingPending, onDelete, onShowImage, onInfoModal, onTastingDeleted, userId }) => {
   const { t, i18n } = useTranslation();
   const [expanded,  setExpanded]  = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -686,6 +687,7 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               beerId={beer.id}
               beerNombre={beer.nombre}
               onClose={() => setShowGallery(false)}
+              onTastingDeleted={onTastingDeleted}
             />
           )}
 
@@ -725,7 +727,7 @@ const MiCuaderno = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const isMobile = useIsMobile();
-  const { beers, loading } = useMyBeers();
+  const { beers, loading, refetch: refetchMyBeers } = useMyBeers();
   const { refetch: refetchStats } = useUserStats();
   const [editableBeers, setEditableBeers] = useState([]);
   const [showImage, setShowImage]         = useState(null);
@@ -770,6 +772,27 @@ const MiCuaderno = () => {
       loadTastingCounts(session.user.id);
     });
   }, [loadTastingCounts]);
+
+  // FALLO: esta pantalla queda montada en segundo plano (NativeSwipeTabs
+  // precarga la pestaña vecina en NativeShell.js), así que useMyBeers()
+  // solo hacía fetch una vez al montar — una cerveza recién registrada
+  // en La Barra nunca aparecía acá sin reiniciar la app. Dos disparadores:
+  // (a) volver a esta pestaña (location.key cambia en cada navigate() de
+  // nivel superior, mismo evento que ya resetea activeTab más arriba) y
+  // (b) un registro en cualquier otra pantalla (BeerCard.js,
+  // QuickRegisterModal.jsx — ambos pasan por registerFirstTasting, que
+  // emite el aviso global, ver utils/beerEvents.js).
+  useEffect(() => {
+    if (!currentUserId) return;
+    refetchMyBeers();
+    loadTastingCounts(currentUserId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  useEffect(() => onBeerRegistered(() => {
+    refetchMyBeers();
+    if (currentUserId) loadTastingCounts(currentUserId);
+  }), [refetchMyBeers, loadTastingCounts, currentUserId]);
 
   useEffect(() => {
     setEditableBeers(
@@ -870,9 +893,9 @@ const MiCuaderno = () => {
     if (newBadges.length)       { toastBadges(newBadges); }
   };
 
-  // Registrar que volviste a probar esta cerveza: en vez de insertar una
-  // fila en blanco, abre QuickTastingModal a pedir foto + comentario (la
-  // Puntuación no se pide acá, es un campo a nivel de la cerveza — ver
+  // Registrar que volviste a probar esta cerveza: abre QuickTastingModal a
+  // pedir foto (obligatoria) + comentario/volumen (opcionales). La
+  // Puntuación no se pide acá, es un campo a nivel de la cerveza (ver
   // migración 20260810000000, que blindó el trigger de sync para que la
   // cata rápida no la pise). El insert real y el resto del pipeline
   // (XP +3, streak, logros, retos) corren en handleQuickTastingSaved, una
@@ -937,6 +960,16 @@ const MiCuaderno = () => {
     if (!session) return;
     await supabase.from("user_beers").delete().eq("user_id", session.user.id).eq("beer_id", beerId);
     setEditableBeers((prev) => prev.filter((b) => b.id !== beerId));
+    refetchStats();
+  };
+
+  // Tras borrar una cata repetida desde TastingGalleryModal: el trigger
+  // AFTER DELETE ya recalculó XP y la representativa en user_beers (ver
+  // 20261216000000_delete_tasting_restores_xp.sql), solo hace falta
+  // refrescar lo que el cliente tiene cacheado.
+  const handleTastingDeleted = () => {
+    refetchMyBeers();
+    if (currentUserId) loadTastingCounts(currentUserId);
     refetchStats();
   };
 
@@ -1062,6 +1095,7 @@ const MiCuaderno = () => {
                 onDelete={handleDelete}
                 onShowImage={setShowImage}
                 onInfoModal={setInfoModal}
+                onTastingDeleted={handleTastingDeleted}
                 userId={currentUserId}
               />
             ))}

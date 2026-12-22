@@ -10,10 +10,13 @@ export const useFriends = () => {
   // vaciarlos — distingue "sin amigos" (vacío real) de "no se pudo consultar".
   const [error, setError]                       = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // `silent` — usado por el pull-to-refresh nativo (ver NativePullToRefresh):
+  // refresca sin pasar por el estado de loading, que reemplaza toda la
+  // pantalla por el placeholder y cortaría la animación a la mitad.
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setLoading(false); return; }
+    if (!session) { if (!silent) setLoading(false); return; }
     const uid = session.user.id;
 
     const [fsRes, sentRes, rcvRes] = await Promise.all([
@@ -25,7 +28,7 @@ export const useFriends = () => {
     const firstError = fsRes.error || sentRes.error || rcvRes.error;
     if (firstError) {
       setError(firstError);
-      setLoading(false);
+      if (!silent) setLoading(false);
       return;
     }
 
@@ -54,7 +57,7 @@ export const useFriends = () => {
     setReceivedRequests(
       senderData.map((r) => ({ ...resolve(r.sender_id), created_at: r.created_at }))
     );
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);

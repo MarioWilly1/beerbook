@@ -32,7 +32,15 @@ function findScrollParent(el) {
   return document.scrollingElement || document.documentElement;
 }
 
-const NativePullToRefresh = ({ onRefresh, children }) => {
+// `indicatorOffset` — cuánto flota la jarra por encima de su propio
+// contenedor (ver indicatorStyle más abajo). El valor por defecto (42)
+// asume que hay algo de contenido propio ANTES de este componente dentro
+// del mismo scroll (un título, unas pestañas) que le da sitio — si no lo
+// hay (ej. PerfilHub.js, que envuelve desde el borde mismo de la
+// pantalla), ese "-42" cae fuera del área que <main> renderiza y queda
+// recortado, invisible. Para esos casos, pasar un offset más chico que
+// quepa en el padding-top real de <main> (16px, ver NativeShell.js).
+const NativePullToRefresh = ({ onRefresh, children, indicatorOffset = 42 }) => {
   const isNative = Capacitor.isNativePlatform();
   const contentRef   = useRef(null);
   const indicatorRef = useRef(null);
@@ -105,7 +113,7 @@ const NativePullToRefresh = ({ onRefresh, children }) => {
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={indicatorRef} style={indicatorStyle}>
+      <div ref={indicatorRef} style={{ ...indicatorStyle, top: -indicatorOffset, height: indicatorOffset }}>
         <svg width="26" height="26" viewBox="0 0 24 24">
           <defs>
             <clipPath id="ptr-mug-clip">
@@ -134,10 +142,8 @@ const NativePullToRefresh = ({ onRefresh, children }) => {
 
 const indicatorStyle = {
   position: "absolute",
-  top: -42,
   left: 0,
   right: 0,
-  height: 42,
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

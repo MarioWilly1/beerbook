@@ -8,6 +8,7 @@ import ChallengesModal from "../components/ChallengesModal";
 import ConfirmModal from "../components/ConfirmModal";
 import { useUserStats } from "../hooks/useUserStats";
 import InlineError from "../components/InlineError";
+import NativePullToRefresh from "../components/NativePullToRefresh";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import {
   TrophyIcon, ShieldIcon, TagIcon, MegaphoneIcon, InfoIcon,
@@ -33,6 +34,19 @@ const PerfilHub = ({ session, profile }) => {
   };
 
   return (
+    <>
+    {/* Acá no hay título/cabecera propia antes del contenido (a diferencia
+        de Bitácora/Colección/Amigos/Chat) — sin eso, la jarra flotando por
+        encima no tiene sitio: el padding-top real de <main> (16px,
+        NativeShell.js) por sí solo no alcanza ni para un offset chico (una
+        jarra de 26px apretada en una caja de 14px quedaba recortada, se
+        veía solo una rendija). Este spacer, FUERA del envoltorio de
+        tirar-para-actualizar (si estuviera dentro se movería con el
+        contenido al tirar, perdiendo el hueco justo cuando hace falta),
+        da el resto de hueco que falta — no se ve nunca, es puro
+        maquetado. */}
+    <div style={{ height: 26 }} />
+    <NativePullToRefresh onRefresh={refetchStats} indicatorOffset={40}>
     <div style={pageStyle}>
       {statsError && <InlineError onRetry={refetchStats} stale />}
       {!statsError && statsFromCache && (
@@ -86,6 +100,8 @@ const PerfilHub = ({ session, profile }) => {
         />
       )}
     </div>
+    </NativePullToRefresh>
+    </>
   );
 };
 

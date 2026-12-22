@@ -12,6 +12,7 @@ import CollectionCard from "../components/CollectionCard";
 import BeerFilters from "../components/BeerFilters";
 import { useMyBeers } from "../hooks/useMyBeers";
 import { onBeerRegistered } from "../utils/beerEvents";
+import NativePullToRefresh from "../components/NativePullToRefresh";
 import { useBackClose } from "../hooks/useBackClose";
 import { useCollectibleBeers } from "../hooks/useCollectibleBeers";
 import { useUserStats } from "../hooks/useUserStats";
@@ -173,7 +174,7 @@ const LockedInfoModal = ({ beer, onClose }) => {
 // ── BeerColeccionTab (Pokédex de cervezas) ──────────────────────────────────────
 const BeerColeccionTab = () => {
   const { t } = useTranslation();
-  const { items, loading } = useCollectibleBeers();
+  const { items, loading, refetch } = useCollectibleBeers();
   const [nameSearch,    setNameSearch]    = useState("");
   const [rarezaFilter,  setRarezaFilter]  = useState("all");
   const [familiaFilter, setFamiliaFilter] = useState("all");
@@ -207,6 +208,7 @@ const BeerColeccionTab = () => {
   const pct = totalCount > 0 ? Math.round((ownedCount / totalCount) * 100) : 0;
 
   return (
+    <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
     <div>
       {/* Un único contador (antes se repetía: título "Colección" acá +
           "7/23" acá Y en el párrafo de abajo). El título ya lo dice la
@@ -337,6 +339,7 @@ const BeerColeccionTab = () => {
 
       {lockedModal && <LockedInfoModal beer={lockedModal} onClose={() => setLockedModal(null)} />}
     </div>
+    </NativePullToRefresh>
   );
 };
 
@@ -973,6 +976,14 @@ const MiCuaderno = () => {
     refetchStats();
   };
 
+  // Tirar para actualizar (ver NativePullToRefresh, reutilizado acá igual
+  // que en Dashboard.js/Feed.js) — mismo refresco que ya corre solo al
+  // volver a esta pestaña, pero a pedido explícito del usuario.
+  const handleCuadernoRefresh = () => {
+    refetchMyBeers();
+    if (currentUserId) loadTastingCounts(currentUserId);
+  };
+
   // Mismo patrón que Dashboard.js — derivados de TUS cervezas, no de todo el
   // catálogo, para que los chips de estilo/país solo muestren lo relevante.
   const countries = useMemo(() => {
@@ -1038,7 +1049,8 @@ const MiCuaderno = () => {
 
       {/* ── CUADERNO TAB ── */}
       {activeTab === "cuaderno" && (
-        editableBeers.length === 0 ? (
+        <NativePullToRefresh onRefresh={handleCuadernoRefresh}>
+        {editableBeers.length === 0 ? (
           <p style={{ color: "#9a7d62" }}>{t("notebook.empty")}</p>
         ) : (
         <>
@@ -1101,7 +1113,8 @@ const MiCuaderno = () => {
             ))}
           </div>
         </>
-        )
+        )}
+        </NativePullToRefresh>
       )}
 
       {/* ── COLECCIÓN TAB (Pokédex de cervezas o copas, según el desplegable) ── */}

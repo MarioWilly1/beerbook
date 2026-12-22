@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
 import { useFriends } from "../hooks/useFriends";
+import NativePullToRefresh from "../components/NativePullToRefresh";
 import { checkSocialAchievements } from "../utils/achievements";
 import { useUserStats } from "../hooks/useUserStats";
 import Avatar from "../components/Avatar";
@@ -80,11 +81,18 @@ const Amigos = () => {
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      {error && <InlineError onRetry={refetch} stale={friends.length > 0} />}
+      {/* Título fuera del envoltorio de tirar-para-actualizar — le da sitio
+          por arriba a la jarra (ver NativePullToRefresh.jsx: el icono flota
+          -42px encima de su propio contenedor; sin nada por encima dentro
+          del scroll, <main> lo recorta y no se ve). Mismo patrón que ya
+          usan Bitácora/Colección. */}
       <h2 style={{ margin: "0 0 4px" }}>👥 {t("friends.title")}</h2>
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>
         {t("friends.count", { count: friends.length })}
       </p>
+    <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
+    <div>
+      {error && <InlineError onRetry={refetch} stale={friends.length > 0} />}
 
       {actionMsg && <div style={flashStyle}>{actionMsg}</div>}
 
@@ -183,6 +191,8 @@ const Amigos = () => {
           onCancel={() => setRemoveTarget(null)}
         />
       )}
+    </div>
+    </NativePullToRefresh>
     </div>
   );
 };

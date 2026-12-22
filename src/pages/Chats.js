@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useConversations } from "../hooks/useConversations";
+import NativePullToRefresh from "../components/NativePullToRefresh";
 import Avatar from "../components/Avatar";
 
 function formatTime(ts) {
@@ -18,19 +19,25 @@ function formatTime(ts) {
 const Chats = () => {
   const { t }                   = useTranslation();
   const navigate                = useNavigate();
-  const { conversations, loading } = useConversations();
+  const { conversations, loading, reload } = useConversations();
 
   if (loading) return <p style={{ color: "#9a7d62", padding: 8 }}>{t("chat.loading")}</p>;
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
+      {/* Título fuera del envoltorio de tirar-para-actualizar — le da sitio
+          por arriba a la jarra (ver NativePullToRefresh.jsx: el icono flota
+          -42px encima de su propio contenedor; sin nada por encima dentro
+          del scroll, <main> lo recorta y no se ve). Mismo patrón que ya
+          usan Bitácora/Colección. */}
       <h2 style={{ margin: "0 0 4px", fontFamily: "'Playfair Display', serif", color: "#f0e4cc" }}>
         💬 {t("chat.title")}
       </h2>
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>
         {t("chat.subtitle")}
       </p>
-
+    <NativePullToRefresh onRefresh={reload}>
+    <div>
       {conversations.length === 0 ? (
         <div style={emptyStyle}>
           <p style={{ fontSize: 40, margin: "0 0 12px" }}>💬</p>
@@ -44,6 +51,8 @@ const Chats = () => {
           ))}
         </div>
       )}
+    </div>
+    </NativePullToRefresh>
     </div>
   );
 };

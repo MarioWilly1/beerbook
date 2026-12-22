@@ -4,6 +4,7 @@ import { supabase } from "../services/supabase";
 import { compressImage, uploadUserGlassPhoto } from "../utils/photoUpload";
 import { hashToString } from "../utils/perceptualHash";
 import { useCollectibleGlasses } from "../hooks/useCollectibleGlasses";
+import NativePullToRefresh from "../components/NativePullToRefresh";
 import GlassCollectionCard from "../components/GlassCollectionCard";
 import InlineError from "../components/InlineError";
 import RarityChip from "../components/ui/RarityChip";
@@ -205,6 +206,7 @@ const GlassesTab = () => {
   const pct = totalCount > 0 ? Math.round((ownedCount / totalCount) * 100) : 0;
 
   return (
+    <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
     <div>
       {/* "Sugerir copa" ya no vive suelto acá arriba — mismo patrón que
           "Sugerir cerveza": entrada permanente en Configuración > Ayuda. */}
@@ -310,6 +312,7 @@ const GlassesTab = () => {
         />
       )}
     </div>
+    </NativePullToRefresh>
   );
 };
 

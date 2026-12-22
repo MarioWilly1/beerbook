@@ -13,10 +13,13 @@ export const useCollectibleGlasses = () => {
   // Conserva el catálogo ya mostrado si falla el fetch, en vez de vaciarlo.
   const [error, setError]     = useState(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  // `silent` — usado por el pull-to-refresh nativo (ver NativePullToRefresh):
+  // refresca sin pasar por el estado de loading, que reemplaza toda la
+  // pantalla por el placeholder y cortaría la animación a la mitad.
+  const fetchData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setLoading(false); return; }
+    if (!session) { if (!silent) setLoading(false); return; }
 
     const [catalogRes, userGlassesRes] = await Promise.all([
       supabase
@@ -30,7 +33,7 @@ export const useCollectibleGlasses = () => {
 
     if (catalogRes.error || userGlassesRes.error) {
       setError(catalogRes.error || userGlassesRes.error);
-      setLoading(false);
+      if (!silent) setLoading(false);
       return;
     }
 
@@ -43,7 +46,7 @@ export const useCollectibleGlasses = () => {
 
     setError(null);
     setItems(merged);
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);

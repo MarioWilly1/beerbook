@@ -5,10 +5,14 @@ export const useCollectibleBeers = () => {
   const [items, setItems]     = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  // `silent` — usado por el pull-to-refresh nativo (ver NativePullToRefresh):
+  // refresca los datos sin pasar por el estado de loading (que reemplaza
+  // toda la pantalla por el placeholder "Cargando Pokédex…", cortando la
+  // animación de tirar para actualizar a la mitad).
+  const fetchData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { setLoading(false); return; }
+    if (!session) { if (!silent) setLoading(false); return; }
 
     // Owned = cualquier cerveza que el usuario tenga registrada en su cuaderno
     const [{ data: catalog, error: catalogErr }, { data: userBeers, error: userBeersErr }] = await Promise.all([
@@ -26,8 +30,8 @@ export const useCollectibleBeers = () => {
       // Si alguna de las dos falla, mejor mostrar la Pokédex vacía que un
       // conteo mentiroso (ej. "owned" mal calculado sobre datos parciales).
       console.error("useCollectibleBeers:", catalogErr || userBeersErr);
-      setItems([]);
-      setLoading(false);
+      if (!silent) setItems([]);
+      if (!silent) setLoading(false);
       return;
     }
 
@@ -39,7 +43,7 @@ export const useCollectibleBeers = () => {
     }));
 
     setItems(merged);
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);

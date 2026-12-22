@@ -347,6 +347,12 @@ const bubbleStyle = (isMe) => ({
 });
 const inputAreaStyle = {
   display: "flex", gap: 6, padding: "10px 12px",
+  // Con la barra inferior ahora oculta durante la conversación (ver
+  // NativeShell.js), esta fila pasa a tocar el borde real de la
+  // pantalla — necesita su propia zona segura para no quedar bajo la
+  // barra de gestos de Android (antes se la daba gratis la BottomNav de
+  // encima, que reservaba ese espacio aunque tapara mal el resto).
+  paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
   background: "#1c1409", borderTop: "1px solid #2e2215",
   flexShrink: 0, alignItems: "center",
 };

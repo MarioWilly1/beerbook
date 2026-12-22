@@ -68,7 +68,15 @@ const NativeShell = ({ children, session, profile }) => {
   // buscador de La Barra ("/") abre el teclado — se oculta solo ahí y solo
   // mientras el teclado esté realmente abierto, para liberar ese espacio.
   const keyboardOpen = useKeyboardOpen();
-  const hideTabBar = keyboardOpen && location.pathname === "/";
+  // FALLO: dentro de una conversación (/chats/:id — DM o el chat grupal
+  // de Taberna, misma ruta/pantalla para ambos vía ChatPage.js) la barra
+  // inferior seguía montada DESPUÉS de <main> en este mismo árbol y se
+  // pintaba encima del final de ChatPage (que llega a bottom:0 con
+  // position:fixed), tapando la fila de escribir — con el teclado abierto
+  // ya no quedaba sitio ni para verla. Se oculta todo el tiempo que la
+  // conversación esté abierta, no solo con el teclado activo.
+  const inConversation = location.pathname.startsWith("/chats/");
+  const hideTabBar = (keyboardOpen && location.pathname === "/") || inConversation;
 
   const isMainTab = TAB_PATHS.includes(location.pathname);
 

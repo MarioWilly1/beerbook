@@ -55,6 +55,49 @@ import { logDebug } from "../utils/debugLog";
 // pagarlo a cambio de que el swipe se sienta instantáneo.
 const PRELOAD_DELAY_MS = 500;
 
+// FALLO: todas las pestañas comparten el único scroll de <main>
+// (NativeShell.js) — lo que bajas en el Catálogo baja lo mismo al pasar a
+// Bitácora. El arreglo "obvio" (darle overflow-y:auto a cada slide, scroll
+// propio por pestaña) rompe el drag horizontal de Embla en el dispositivo
+// real: apenas una slide tiene su propio scroll vertical, el WebView le da
+// el gesto al scroll nativo (fast path del compositor, por debajo de los
+// listeners no-pasivos de Embla) incluso para un arrastre puramente
+// horizontal — confirmado comparando directo contra el código sin tocar
+// (mismo swipe exacto por adb: con una sola slide "scrolleable" ya nunca
+// llega pointerDown a Embla, el carril queda a mitad de camino, pantalla
+// en negro permanente). Ni touchAction:"pan-y" (ni en la slide ni en la
+// raíz del carril) lo arregla.
+//
+// Por eso la solución es otra: seguir con el único <main> de siempre (cero
+// cambios en cómo Embla ve el DOM — mismo árbol exacto que la versión que
+// sí funciona) y simular el scroll independiente a mano, guardando y
+// restaurando main.scrollTop cada vez que tabKey cambia (por drag o por
+// toque en la barra, da igual — los dos pasan por el mismo efecto de
+// abajo). Un Map por instancia de NativeSwipeTabs alcanza: cuando esta
+// instancia es la externa (las 4 pestañas principales) guarda/restaura por
+// ruta; cuando es una anidada (Feed/Amigos/Chat dentro de Taberna) guarda/
+// restaura por su propio tab interno. Las dos comparten el mismo <main>
+// físico pero nunca pisan la entrada de la otra porque cada una solo actúa
+// en SUS propias transiciones — y como la pantalla anidada nunca se
+// desmonta entre medio (mismo "mounted" de siempre), el valor que la
+// externa guarda al salir ya refleja el sub-tab interno que estaba activo.
+function findScrollAncestor(el) {
+  let node = el?.parentElement;
+  while (node && node !== document.body) {
+    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
+    node = node.parentElement;
+  }
+  return document.scrollingElement || document.documentElement;
+}
+
+// Quita cualquier translateY de compensación que hubiera quedado puesto.
+function clearPreviewTransform(slideContentRefs, transformedKeyRef) {
+  if (transformedKeyRef.current == null) return;
+  const el = slideContentRefs.current.get(transformedKeyRef.current);
+  if (el) el.style.transform = "";
+  transformedKeyRef.current = null;
+}
+
 // unpaddedKeys — claves cuyo contenido NO debe recibir el padding
 // horizontal de esta slide (ver el comentario grande más abajo, junto al
 // div de cada slide): úsalo cuando esa pantalla anida su propio
@@ -69,6 +112,24 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
     watchDrag: (_api, evt) => !shouldIgnoreSwipeTarget(evt.target),
   });
   const [extraKey, setExtraKey] = useState(null);
+  // Scroll independiente por pestaña (ver el comentario grande más arriba)
+  // — Map en vez de estado porque no necesita re-render, solo persistir
+  // entre cambios de pestaña.
+  const scrollPositionsRef = useRef(new Map());
+  const prevTabKeyRef = useRef(tabKey);
+  // FALLO (reportado tras implementar el scroll simulado de arriba): la
+  // vecina que se previsualiza a mitad de arrastre (`extraKey`) comparte
+  // el mismo scrollTop físico que la pestaña actual — así que se ve a SU
+  // profundidad de scroll, no a la suya propia, y "salta" de golpe al
+  // soltar. Arreglo: mientras es solo una previsualización, un
+  // translateY puramente cosmético en el CONTENIDO de esa slide (nunca en
+  // el div que Embla mide) compensa la diferencia entre el scrollTop
+  // compartido y el que esa pestaña tenía guardado — se ve en su propia
+  // posición desde el primer fotograma del arrastre. Al asentar, el mismo
+  // efecto que hace el swap real de scrollTop (más abajo) quita este
+  // transform en el mismo tick, así que no hay salto visible.
+  const slideContentRefs = useRef(new Map());
+  const transformedKeyRef = useRef(null);
   // Pestañas ya montadas. Una vez montada, una pestaña NO se desmonta
   // mientras dura la sesión (como TikTok/Instagram): así no hay pantalla
   // en negro ni refetch al volver, y se conserva el scroll.
@@ -163,6 +224,23 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
   // que el contenido nuevo ya esté garantizado por otro lado).
   useLayoutEffect(() => {
     if (!emblaApi) return;
+    // Scroll independiente por pestaña — guarda dónde quedó la pestaña
+    // anterior y restaura (o arranca en 0, primera visita) la nueva, todo
+    // sobre el mismo <main> de siempre, antes de que se pinte el frame
+    // siguiente (useLayoutEffect, no useEffect) para que no se vea un
+    // parpadeo con el scroll viejo todavía puesto.
+    if (prevTabKeyRef.current !== tabKey) {
+      const scrollEl = findScrollAncestor(emblaApi.rootNode());
+      if (scrollEl) {
+        scrollPositionsRef.current.set(prevTabKeyRef.current, scrollEl.scrollTop);
+        scrollEl.scrollTop = scrollPositionsRef.current.get(tabKey) ?? 0;
+      }
+      prevTabKeyRef.current = tabKey;
+    }
+    // El swap de scrollTop de arriba ya deja esta slide en su posición real
+    // — el translateY de compensación (ver más abajo) ya no hace falta,
+    // en el MISMO tick para que no se note el relevo.
+    clearPreviewTransform(slideContentRefs, transformedKeyRef);
     const index = tabOrder.indexOf(tabKey);
     if (index !== -1 && emblaApi.selectedScrollSnap() !== index) {
       emblaApi.scrollTo(index, true);
@@ -232,6 +310,27 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
       logDebug(`[swipe] slidesInView -> vecino "${newExtraKey}" visible a los ${msDesdePointerDown}ms desde pointerDown`);
       if (newExtraKey) setMounted((prev) => (prev.has(newExtraKey) ? prev : new Set(prev).add(newExtraKey)));
       setExtraKey(newExtraKey);
+
+      // Compensación cosmética (ver comentario grande junto a
+      // slideContentRefs): la vecina que se previsualiza comparte el
+      // mismo scrollTop físico que la pestaña actual, así que sin esto se
+      // ve a la profundidad de scroll de la pestaña actual en vez de la
+      // suya propia. Si cambió de vecina a mitad de arrastre (poco común,
+      // pero posible en un arrastre largo e indeciso), limpia la anterior
+      // antes de aplicar la nueva.
+      if (transformedKeyRef.current && transformedKeyRef.current !== newExtraKey) {
+        clearPreviewTransform(slideContentRefs, transformedKeyRef);
+      }
+      if (newExtraKey) {
+        const scrollEl = findScrollAncestor(emblaApi.rootNode());
+        const contentEl = slideContentRefs.current.get(newExtraKey);
+        if (scrollEl && contentEl) {
+          const savedScroll = scrollPositionsRef.current.get(newExtraKey) ?? 0;
+          const offset = scrollEl.scrollTop - savedScroll;
+          contentEl.style.transform = offset !== 0 ? `translateY(${offset}px)` : "";
+          transformedKeyRef.current = newExtraKey;
+        }
+      }
     };
     emblaApi.on("pointerDown", onPointerDown);
     emblaApi.on("pointerUp", onPointerUp);
@@ -286,7 +385,18 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
                 : { flex: "0 0 100%", minWidth: 0, position: "relative", padding: "0 16px", boxSizing: "border-box" }
             }
           >
-            {(key === tabKey || key === extraKey || mounted.has(key)) && renderTab(key)}
+            {/* Wrapper interno solo para el translateY de compensación del
+                vecino en previsualización (ver slideContentRefs más
+                arriba) — nunca el div de arriba, que es el que Embla mide
+                directo. */}
+            <div
+              ref={(el) => {
+                if (el) slideContentRefs.current.set(key, el);
+                else slideContentRefs.current.delete(key);
+              }}
+            >
+              {(key === tabKey || key === extraKey || mounted.has(key)) && renderTab(key)}
+            </div>
           </div>
         ))}
       </div>

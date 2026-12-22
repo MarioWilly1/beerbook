@@ -123,7 +123,11 @@ const _cache = {};
 export function getCountryName(spanishName, locale) {
   if (!spanishName) return spanishName;
 
-  const code = ES_NAME_TO_CODE[spanishName.toLowerCase().trim()];
+  // "España." / "España. Origen percibido: Alemania" / etc. — el texto
+  // libre de beers_new.pais trae de todo detrás del país real (ver
+  // extractCountryCandidate). Si no se puede extraer ninguno, se devuelve
+  // el texto tal cual llegó (mismo comportamiento de siempre).
+  const code = extractCountryCandidate(spanishName);
   if (!code) return spanishName;
 
   const safeLocale = resolveSupportedLocale(locale);
@@ -138,21 +142,68 @@ export function getCountryName(spanishName, locale) {
   }
 }
 
+// Busca `candidate` (y, si trae comas, cada parte por separado, de atrás
+// para adelante — en "Galicia, España" el país suele ser lo último) en el
+// mapa. Devuelve el código ISO o null si no matchea nada.
+function lookupCode(candidate) {
+  if (!candidate) return null;
+  const direct = ES_NAME_TO_CODE[candidate.toLowerCase().trim()];
+  if (direct) return direct;
+  if (candidate.includes(",")) {
+    const parts = candidate.split(",").map((p) => p.toLowerCase().trim());
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (ES_NAME_TO_CODE[parts[i]]) return ES_NAME_TO_CODE[parts[i]];
+    }
+  }
+  return null;
+}
+
+/**
+ * `beers_new.pais` es texto libre y trae de todo: países sueltos
+ * ("Alemania"), con punto final ("Alemania."), con región entre
+ * paréntesis en cualquier orden ("Alemania (Baviera)" / "Milwaukee,
+ * Wisconsin (Estados Unidos)"), con guion largo y ciudad/región detrás
+ * ("Bélgica – Opwijk, Brabante Flamenco (Flandes)"), o con una frase
+ * entera detrás de un punto ("España. Origen percibido: Alemania.",
+ * "España (Málaga, Andalucía). Origen histórico de la marca: ..."). Acá
+ * se extrae SIEMPRE el país real (o null si el texto no nombra ninguno
+ * reconocible — ej. "Guadalajara (Yunkera de Henares)" o "Madrid" a
+ * secas, donde falta el país y no hay nada que adivinar).
+ *
+ * Confirmado contra los 124 valores distintos que hay hoy en
+ * beers_new.pais (ver conversación) — ninguno rompe este orden:
+ *   1) solo la primera oración (corta antes del primer ".")
+ *   2) si tiene " – ", el país es lo que va ANTES del guion
+ *   3) si no, y tiene paréntesis, prueba primero lo de AFUERA y si no
+ *      matchea prueba lo de ADENTRO (con sus comas, ver lookupCode)
+ *   4) si no, el texto entero
+ */
+export function extractCountryCandidate(paisRaw) {
+  if (!paisRaw) return null;
+  const firstClause = paisRaw.split(".")[0].trim();
+  if (!firstClause) return null;
+
+  const dashIdx = firstClause.indexOf(" – ");
+  if (dashIdx !== -1) {
+    return lookupCode(firstClause.slice(0, dashIdx).trim());
+  }
+
+  const match = firstClause.match(/^(.*?)\s*\((.*)\)\s*$/);
+  if (match) {
+    return lookupCode(match[1].trim()) || lookupCode(match[2].trim());
+  }
+
+  return lookupCode(firstClause);
+}
+
 /**
  * Versión abreviada (código ISO alpha-2, ej. "ES", "DE") para espacios
- * reducidos como la meta de una tarjeta de catálogo. Si el país no está
- * en ES_NAME_TO_CODE, devuelve el nombre completo tal cual (mejor eso
- * que un recorte arbitrario de caracteres).
+ * reducidos como la meta de una tarjeta de catálogo. Si no se puede
+ * reconocer ningún país en el texto, devuelve "" — mejor omitirlo del
+ * todo (la meta se arma filtrando vacíos, ver BeerCard.js/MiCuaderno.js/
+ * CollectionCard.js) que mostrar la frase entera sin abreviar, que es lo
+ * que rompía el ancho de la tarjeta.
  */
-export function getCountryAbbrev(spanishName) {
-  if (!spanishName) return spanishName;
-  // Algunas cervezas guardan región entre paréntesis, pero en los dos
-  // órdenes posibles: "España (País Vasco)" (país primero) o "Milwaukee,
-  // Wisconsin (Estados Unidos)" (ciudad primero, país dentro del
-  // paréntesis) — se prueba la parte de afuera y, si no matchea nada, la
-  // de adentro, antes de rendirse y devolver el nombre completo sin abreviar.
-  const match = spanishName.match(/^(.*?)\s*\((.*)\)\s*$/);
-  const outer = (match ? match[1] : spanishName).toLowerCase().trim();
-  const inner = match ? match[2].toLowerCase().trim() : null;
-  return ES_NAME_TO_CODE[outer] || (inner && ES_NAME_TO_CODE[inner]) || spanishName;
+export function getCountryAbbrev(paisRaw) {
+  return extractCountryCandidate(paisRaw) || "";
 }

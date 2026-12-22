@@ -1,7 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
+import { getCountryAbbrev } from "../utils/countryDisplay";
 import RarityChip from "./ui/RarityChip";
+import CardMeta from "./ui/CardMeta";
 
 // ── Keyframe CSS injected once ────────────────────────────────────────────────
 const STYLES = `
@@ -188,10 +190,11 @@ const CollectionCard = ({ beer }) => {
           overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word" }}>
           {beer.nombre}
         </p>
-        <p style={{ margin: 0, fontSize: 12, color: "#9a7d62",
-          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {[beer.estilo, beer.pais].filter(Boolean).join(" · ")}
-        </p>
+        <CardMeta
+          estilo={beer.estilo}
+          country={getCountryAbbrev(beer.pais)}
+          style={{ fontSize: 12, color: "#9a7d62" }}
+        />
       </div>
     </div>
   );

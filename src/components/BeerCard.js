@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import { useTranslation } from "react-i18next";
 import { getCountryName, getCountryAbbrev } from "../utils/countryDisplay";
+import CardMeta from "./ui/CardMeta";
 import { supabase } from "../services/supabase";
 import { computeEntryXP, XP_VALUES } from "../utils/xp";
 import { toastSave } from "../utils/toast";
@@ -267,28 +268,28 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           solo se quitó el indicador visual ▼/▲, el toque ya funcionaba en
           toda esta zona. */}
       <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
-        {/* min-height reserva siempre 2 líneas (15px × 1.3 × 2), aunque el
-            nombre sea corto y entre en una — así la rareza queda a la misma
-            altura entre tarjetas vecinas, sin depender de cuánto texto
-            tenga cada nombre. */}
+        {/* Ya no reserva 2 líneas fijas — un nombre corto (una sola línea)
+            dejaba un hueco muerto antes de la meta. Los nombres largos
+            siguen recortando a 2 líneas (WebkitLineClamp), solo que ahora
+            la altura la pone el contenido real, no un mínimo fijo. */}
         <p style={{
           margin: "0 0 3px", fontSize: 15, fontWeight: 700, color: "#f0e4cc",
-          lineHeight: 1.3, minHeight: "calc(1.3em * 2)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+          lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
           overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
         }}>
           {beer.nombre}
         </p>
 
-        {/* Solo el estilo se recorta con elipsis si no entra — país
-            abreviado y grado quedan siempre visibles, nunca se cortan. */}
-        <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
-          <span style={{ flex: "0 1 auto", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {beer.estilo?.split(" / ")[0]}
-          </span>
-          <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-            &nbsp;· {getCountryAbbrev(beer.pais)} · {beer.alcohol}%
-          </span>
-        </div>
+        {/* Meta en una sola línea: el país (y el grado) nunca se recortan,
+            solo el estilo pierde texto con elipsis si no entra (pedido
+            explícito — antes un join único con ellipsis podía recortar el
+            país igual que el estilo). Ver CardMeta.jsx. */}
+        <CardMeta
+          estilo={beer.estilo?.split(" / ")[0]}
+          country={getCountryAbbrev(beer.pais)}
+          alcohol={beer.alcohol && `${beer.alcohol}%`}
+          style={{ marginBottom: 5, fontSize: 13, color: "#9a7d62" }}
+        />
 
         <div style={{ marginTop: "auto" }}>
           {beer.rareza && <RarityChip rareza={beer.rareza} />}
@@ -320,9 +321,12 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
               <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#f0e4cc", lineHeight: 1.3 }}>
                 {beer.nombre}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: 12, color: "#9a7d62" }}>
-                {beer.estilo} · {getCountryName(beer.pais, i18n.language)} · {beer.alcohol}%
-              </p>
+              <CardMeta
+                estilo={beer.estilo}
+                country={getCountryName(beer.pais, i18n.language)}
+                alcohol={beer.alcohol && `${beer.alcohol}%`}
+                style={{ marginTop: 3, fontSize: 12, color: "#9a7d62" }}
+              />
             </div>
             <button onClick={() => setExpanded(false)} style={modalCloseBtnStyle}>
               <XIcon size={18} />

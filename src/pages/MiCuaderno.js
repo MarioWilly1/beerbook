@@ -41,6 +41,7 @@ import RarityChip from "../components/ui/RarityChip";
 import SegmentedTabs from "../components/ui/SegmentedTabs";
 import FilterButton from "../components/ui/FilterButton";
 import { getCountryAbbrev } from "../utils/countryDisplay";
+import CardMeta from "../components/ui/CardMeta";
 import {
   BookIcon, DiamondIcon, BeakerIcon, ContainerIcon, LockIcon, DeviceCameraIcon, TrashIcon,
   CheckIcon, SearchIcon, XIcon, ShieldCheckIcon, InfoIcon,
@@ -486,12 +487,13 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
 
       {/* Nombre + meta + rareza — tocar expande el formulario de edición,
           igual que antes; se quitó el indicador visual ▼/▲ (el toque ya
-          funcionaba en toda esta zona). El nombre ya no reserva 2 líneas
-          fijas (eso dejaba un hueco muerto debajo cuando entraba en una
-          sola) — meta+rareza van agrupadas y anclan abajo juntas
-          (marginTop:auto en el grupo, no en cada una por separado), así
-          el hueco se reparte arriba del grupo en vez de quedar fijo justo
-          debajo del nombre. */}
+          funcionaba en toda esta zona). FALLO: el marginTop:"auto" que
+          agrupaba meta+rareza y las anclaba abajo del todo dejaba un
+          hueco muerto ARRIBA de ese grupo cuando el nombre entraba en una
+          sola línea (18/70, Arriaca Rubia) — ahora la meta va pegada al
+          nombre, sin anclar nada abajo; las tarjetas de una fila pueden
+          quedar de alturas distintas (grid, no todas van a la misma fila
+          de todas formas), pero ya no con un hueco vacío de por medio. */}
       <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
         <p style={{
           margin: 0, fontSize: 15, fontWeight: 700, color: "#f0e4cc",
@@ -501,20 +503,15 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
           {beer.nombre}
         </p>
 
-        <div style={{ marginTop: "auto", paddingTop: 3 }}>
-          {/* Solo estilo · país — sin el grado, a pedido explícito. País
-              con ancho mínimo (el que necesite su texto) y estilo se
-              queda con el resto (flex-basis 0, no "auto" — así reclama
-              todo el espacio sobrante de forma fiable en vez de quedarse
-              recortado aunque sobre sitio). */}
-          <div style={{ margin: "0 0 5px", display: "flex", minWidth: 0, fontSize: 13, color: "#9a7d62" }}>
-            <span style={{ flex: "1 1 0%", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {beer.estilo?.split(" / ")[0]}
-            </span>
-            <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-              &nbsp;· {getCountryAbbrev(beer.pais)}
-            </span>
-          </div>
+        <div style={{ marginTop: 3 }}>
+          {/* Meta en una sola línea (sin el grado, a pedido explícito): el
+              país nunca se recorta, solo el estilo pierde texto con
+              elipsis si no entra. Ver CardMeta.jsx. */}
+          <CardMeta
+            estilo={beer.estilo?.split(" / ")[0]}
+            country={getCountryAbbrev(beer.pais)}
+            style={{ marginBottom: 5, fontSize: 13, color: "#9a7d62" }}
+          />
           {beer.rareza && <RarityChip rareza={beer.rareza} />}
         </div>
       </div>
@@ -535,9 +532,12 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#f0e4cc", lineHeight: 1.3 }}>
                 {beer.nombre}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: 12, color: "#9a7d62" }}>
-                {beer.estilo} · {getCountryName(beer.pais, i18n.language)} · {beer.alcohol}%
-              </p>
+              <CardMeta
+                estilo={beer.estilo}
+                country={getCountryName(beer.pais, i18n.language)}
+                alcohol={beer.alcohol && `${beer.alcohol}%`}
+                style={{ marginTop: 3, fontSize: 12, color: "#9a7d62" }}
+              />
             </div>
             <button onClick={() => setExpanded(false)} style={nbModalCloseBtnStyle}>
               <XIcon size={18} />

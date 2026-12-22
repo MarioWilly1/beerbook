@@ -1,10 +1,13 @@
-// Cabecera provisional — chapa pequeña (CSS, sin three.js: aquí no hace
-// falta la versión 3D) + el nombre de marca. Fija arriba de toda la
-// portada, por encima de las 7 secciones.
+import logoMark from "./logo-mark.png";
+
+// Cabecera fija arriba de toda la portada, por encima de las 7 secciones.
+// El logo (logo-transparente.png reducido a 96px, ver logo-mark.png) va a
+// 24px de alto, mismo tamaño visual que el círculo CSS provisional que
+// reemplaza.
 const LandingHeader = () => (
   <header className="landing-header">
     <a href="#top" className="landing-header__brand">
-      <span className="landing-header__mark" aria-hidden="true" />
+      <img src={logoMark} alt="" className="landing-header__mark" aria-hidden="true" />
       <span>Chapa y Espuma</span>
     </a>
   </header>

@@ -16,6 +16,7 @@ import LaBarra from "../pages/LaBarra";
 import MiCuaderno from "../pages/MiCuaderno";
 import Social from "../pages/Social";
 import PerfilHub from "../pages/PerfilHub";
+import logo192 from "../assets/logo-192.png";
 
 const FAB_CSS = `
   .native-fab { transition: transform 0.15s ease; }
@@ -123,7 +124,10 @@ const NativeShell = ({ children, session, profile }) => {
       <style>{FAB_CSS}</style>
 
       <header style={headerStyle}>
-        <span style={brandStyle}>🍺 RiBeer's</span>
+        <span style={brandWrapStyle}>
+          <img src={logo192} alt="" style={logoStyle} />
+          RiBeer's
+        </span>
       </header>
 
       <main className="native-main-scroll" style={mainStyle}>
@@ -242,11 +246,20 @@ const headerStyle = {
   // segura de arriba.
   paddingTop: "env(safe-area-inset-top, 0px)",
 };
-const brandStyle = {
+const brandWrapStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
   fontFamily: "'Playfair Display', serif",
   fontSize: 17,
   fontWeight: 700,
   color: "#d4af37",
+};
+const logoStyle = {
+  width: 28,
+  height: 28,
+  objectFit: "contain",
+  flexShrink: 0,
 };
 const mainStyle = {
   flex: 1,

@@ -12,12 +12,14 @@ import HiddenStoriesManager from "../components/HiddenStoriesManager";
 import HiddenEntriesManager from "../components/HiddenEntriesManager";
 import HideEntryPicker from "../components/HideEntryPicker";
 import HideEntryModal from "../components/HideEntryModal";
+import ConfirmModal from "../components/ConfirmModal";
 import Onboarding from "../components/Onboarding";
 import SuggestBeerModal from "../components/SuggestBeerModal";
 import SuggestGlassModal from "../components/SuggestGlassModal";
 import Button from "../components/ui/Button";
 import PickerSheet from "../components/ui/PickerSheet";
 import { getWorldCountries, findCountryByName } from "../utils/worldCountries";
+import { fetchVisibleProfileExtra } from "../utils/profileExtra";
 import { useIsMobile } from "../hooks/useIsMobile";
 import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon, GearIcon, PencilIcon } from "@primer/octicons-react";
 
@@ -34,17 +36,18 @@ const LANGUAGES = [
   { code: "de", label: "Deutsch",  flag: "🇩🇪" },
 ];
 
-const Toggle = ({ value, onChange, label, description }) => (
-  <div style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "18px 0", borderBottom: "1px solid #2e2215" }}>
+const Toggle = ({ value, onChange, label, description, disabled }) => (
+  <div style={{ display: "flex", alignItems: "flex-start", gap: 16, padding: "18px 0", borderBottom: "1px solid #2e2215", opacity: disabled ? 0.6 : 1 }}>
     <div style={{ flex: 1 }}>
       <div style={{ fontWeight: 600, color: "#f0e4cc", marginBottom: 4 }}>{label}</div>
       <div style={{ fontSize: 13, color: "#9a7d62", lineHeight: 1.5 }}>{description}</div>
     </div>
     <button
-      onClick={() => onChange(!value)}
+      onClick={() => !disabled && onChange(!value)}
+      disabled={disabled}
       style={{
         width: 48, height: 26, borderRadius: 13, border: "none",
-        cursor: "pointer", background: value ? "#2a6b3a" : "#2a1e0f",
+        cursor: disabled ? "not-allowed" : "pointer", background: value ? "#2a6b3a" : "#2a1e0f",
         position: "relative", flexShrink: 0, transition: "background 0.2s",
       }}
     >
@@ -86,6 +89,9 @@ const Configuracion = ({ onProfileChange }) => {
   const [featuredBadges, setFeaturedBadges] = useState([]);
   const [perfilPublico, setPerfilPublico]   = useState(true);
   const [aparecer, setAparecer]             = useState(true);
+  // I2: confirmación antes de pasar a privado (sale del ranking global) —
+  // el interruptor de "Aparecer en el ranking" NO se toca hasta confirmar.
+  const [showPrivateConfirm, setShowPrivateConfirm] = useState(false);
   const [soundsOn, setSoundsOn]             = useState(
     localStorage.getItem("sounds_enabled") === "true"
   );
@@ -122,20 +128,25 @@ const Configuracion = ({ onProfileChange }) => {
       // 20260826000000_restrict_profiles_nombre_column.sql). Se pide
       // aparte, en paralelo, y se mergea en el mismo objeto de siempre
       // para no tocar el resto de este componente.
-      const [{ data }, { data: nombreReal }] = await Promise.all([
+      // I1: bio/pais_origen ya no van en este .select directo — esas
+      // columnas van a perder su GRANT SELECT, hasta el propio dueño pasa
+      // por fetchVisibleProfileExtra (misma función que ve el resto de la
+      // app para perfiles ajenos).
+      const [{ data }, { data: nombreReal }, extra] = await Promise.all([
         supabase
           .from("profiles")
-          .select("username, avatar_url, bio, pais_origen, featured_badges, perfil_publico, aparecer_en_ranking")
+          .select("username, avatar_url, featured_badges, perfil_publico, aparecer_en_ranking")
           .eq("id", s.user.id)
           .single(),
         supabase.rpc("get_my_nombre"),
+        fetchVisibleProfileExtra(supabase, s.user.id),
       ]);
       if (data) {
-        setLocalProfile({ ...data, nombre: nombreReal });
+        setLocalProfile({ ...data, ...extra, nombre: nombreReal });
         setNombre(nombreReal || "");
         setUsername(data.username || "");
-        setBio(data.bio || "");
-        setPais(data.pais_origen || "");
+        setBio(extra.bio || "");
+        setPais(extra.pais_origen || "");
         setFeaturedBadges(data.featured_badges || []);
         setPerfilPublico(data.perfil_publico ?? true);
         setAparecer(data.aparecer_en_ranking ?? true);
@@ -201,8 +212,38 @@ const Configuracion = ({ onProfileChange }) => {
   const handlePrivacyToggle = async (field, value) => {
     if (!session) return;
     await supabase.from("profiles").update({ [field]: value }).eq("id", session.user.id);
-    if (field === "perfil_publico") setPerfilPublico(value);
     if (field === "aparecer_en_ranking") setAparecer(value);
+  };
+
+  // I2: pasar a PÚBLICO se aplica directo; pasar a PRIVADO primero pide
+  // confirmación (saleBrick del ranking global) — ver handleConfirmPrivate.
+  const handleTogglePublic = (makePublic) => {
+    if (!makePublic) {
+      setShowPrivateConfirm(true);
+      return;
+    }
+    applyPublicChange(true);
+  };
+
+  // Regla de Mario: solo aparece en el ranking quien tiene el perfil
+  // público — al pasar a privado, perfil_publico y aparecer_en_ranking se
+  // escriben JUNTOS en una sola actualización (nunca aparecer_en_ranking=true
+  // con perfil_publico=false). Al volver a público, el interruptor de
+  // ranking se reactiva pero queda apagado hasta que la persona lo prenda
+  // ella misma (no se reenciende solo).
+  const applyPublicChange = async (makePublic) => {
+    if (!session) return;
+    const payload = makePublic
+      ? { perfil_publico: true }
+      : { perfil_publico: false, aparecer_en_ranking: false };
+    await supabase.from("profiles").update(payload).eq("id", session.user.id);
+    setPerfilPublico(makePublic);
+    if (!makePublic) setAparecer(false);
+  };
+
+  const handleConfirmPrivate = () => {
+    setShowPrivateConfirm(false);
+    applyPublicChange(false);
   };
 
   const toggleFeaturedBadge = (slug) => {
@@ -428,16 +469,31 @@ const Configuracion = ({ onProfileChange }) => {
           </p>
           <Toggle
             value={perfilPublico}
-            onChange={(v) => handlePrivacyToggle("perfil_publico", v)}
+            onChange={handleTogglePublic}
             label={t("settings.privacy.publicProfileLabel")}
             description={t(perfilPublico ? "settings.privacy.publicProfileOn" : "settings.privacy.publicProfileOff")}
           />
           <Toggle
-            value={aparecer}
+            // Si llegara una fila vieja/inconsistente (aparecer_en_ranking=true
+            // con perfil_publico=false, de antes de esta regla) el interruptor
+            // se ve apagado igual — nunca "encendido pero deshabilitado".
+            value={perfilPublico && aparecer}
             onChange={(v) => handlePrivacyToggle("aparecer_en_ranking", v)}
+            disabled={!perfilPublico}
             label={t("settings.privacy.rankingLabel")}
-            description={t(aparecer ? "settings.privacy.rankingOn" : "settings.privacy.rankingOff")}
+            description={t(perfilPublico ? (aparecer ? "settings.privacy.rankingOn" : "settings.privacy.rankingOff") : "settings.privacy.rankingNeedsPublic")}
           />
+          {showPrivateConfirm && (
+            <ConfirmModal
+              title={t("settings.privacy.goPrivateConfirmTitle")}
+              message={t("settings.privacy.goPrivateConfirmBody")}
+              confirmLabel={t("settings.privacy.goPrivateConfirmBtn")}
+              cancelLabel={t("perfilHub.cancel")}
+              danger
+              onConfirm={handleConfirmPrivate}
+              onCancel={() => setShowPrivateConfirm(false)}
+            />
+          )}
           <p style={{ fontSize: 12, color: "#9a7d62", marginTop: 20, lineHeight: 1.5 }}>
             {t("settings.privacy.note")}
           </p>

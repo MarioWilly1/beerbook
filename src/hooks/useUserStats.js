@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "../services/supabase";
 import { getLevelInfo } from "../utils/xp";
 import { isStreakActive } from "../utils/streak";
+import { fetchVisibleProfileExtra } from "../utils/profileExtra";
 
 const EMPTY_STATS = {
   xp: 0, lifetimeXP: 0, level: 1, beers: 0, verifiedBeers: 0,
@@ -54,15 +55,18 @@ export const useUserStats = () => {
       setFromCache(true);
     }
 
-    const [beersRes, achRes, badgesRes, challengesRes, profileRes] = await Promise.all([
+    const [beersRes, achRes, badgesRes, challengesRes, profileRes, extra] = await Promise.all([
       supabase.from("user_beers").select('"XP", user_photo_url').eq("user_id", uid),
       supabase.from("user_achievements").select("xp_awarded").eq("user_id", uid),
       supabase.from("user_badges").select("xp_awarded").eq("user_id", uid),
       supabase.from("user_challenge_completions").select("xp_awarded").eq("user_id", uid),
+      // I1: current_streak/longest_streak ya NO van en este .select directo
+      // — esas columnas van a perder su GRANT SELECT (ver fetchVisibleProfileExtra).
       supabase.from("profiles")
-        .select("current_streak, longest_streak, last_activity_date, prestige, prestige_xp_baseline")
+        .select("last_activity_date, prestige, prestige_xp_baseline")
         .eq("id", uid)
         .single(),
+      fetchVisibleProfileExtra(supabase, uid),
     ]);
 
     const firstError = beersRes.error || achRes.error || badgesRes.error
@@ -101,8 +105,8 @@ export const useUserStats = () => {
       beers: beerData.length,
       verifiedBeers,
       level,
-      currentStreak: streakActive ? (profileRes.data?.current_streak || 0) : 0,
-      longestStreak: profileRes.data?.longest_streak || 0,
+      currentStreak: streakActive ? (extra.current_streak || 0) : 0,
+      longestStreak: extra.longest_streak || 0,
       prestige: profileRes.data?.prestige || 0,
       prestigeThreshold,
       canPrestige: prestigeThreshold != null && level >= prestigeThreshold,

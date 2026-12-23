@@ -290,13 +290,20 @@ const Ranking = () => {
       if (!session) return;
       const { data } = await supabase
         .from("profiles")
-        .select("ranking_consent_shown")
+        .select("ranking_consent_shown, perfil_publico")
         .eq("id", session.user.id)
         .single();
-      if (data && !data.ranking_consent_shown) {
-        setConsentSession(session);
-        setShowConsent(true);
+      if (!data || data.ranking_consent_shown) return;
+      // I2: con el perfil privado no hay nada que consentir — no puede
+      // aparecer en el ranking igual (regla server-side). Se marca
+      // ranking_consent_shown sin ofrecer el botón "aparecer", así no se
+      // le pregunta algo que de todas formas no puede elegir "sí".
+      if (!(data.perfil_publico ?? true)) {
+        await supabase.from("profiles").update({ ranking_consent_shown: true }).eq("id", session.user.id);
+        return;
       }
+      setConsentSession(session);
+      setShowConsent(true);
     };
     checkConsent();
   }, []);

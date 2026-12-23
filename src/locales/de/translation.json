@@ -122,13 +122,17 @@
       "savedBtn":             "✓ Gespeichert"
     },
     "privacy": {
-      "intro":              "Diese beiden Einstellungen sind unabhängig voneinander.",
+      "intro":              "Nur wer ein öffentliches Profil hat, kann im globalen Ranking erscheinen.",
       "publicProfileLabel": "Öffentliches Profil",
       "publicProfileOn":    "Jeder Benutzer kann deine Statistiken, Serien und Abzeichen sehen.",
       "publicProfileOff":   "Nur deine Freunde sehen deine Statistiken. Andere sehen nur deinen Namen und Avatar.",
       "rankingLabel":       "In globalen Rankings erscheinen",
       "rankingOn":          "Deine Position erscheint im globalen und wöchentlichen Ranking.",
       "rankingOff":         "Dein XP sammelt sich weiterhin an, aber du erscheinst nicht in öffentlichen Rankings. Im Freundes-Ranking bist du weiterhin sichtbar.",
+      "rankingNeedsPublic": "Dein Profil muss öffentlich sein, um im Ranking zu erscheinen.",
+      "goPrivateConfirmTitle": "Profil auf privat stellen?",
+      "goPrivateConfirmBody":  "Wenn du es privat machst, fällst du aus dem globalen Ranking heraus.",
+      "goPrivateConfirmBtn":   "Ja, privat machen",
       "note":               "Datenschutzänderungen werden sofort wirksam.",
       "hiddenStories": {
         "title":       "Story verbergen für...",

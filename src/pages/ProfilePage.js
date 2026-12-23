@@ -16,6 +16,7 @@ import TopTierSection from "../components/TopTierSection";
 import PrestigeMissionStatus from "../components/PrestigeMissionStatus";
 import BeerLevelBar from "../components/BeerLevelBar";
 import { isStreakActive } from "../utils/streak";
+import { fetchVisibleProfileExtra, fetchVisibleProfileStats } from "../utils/profileExtra";
 import {
   FlagIcon, GearIcon, LocationIcon, StarFillIcon, BeakerIcon, FlameIcon, TrophyIcon, LockIcon, ArrowLeftIcon, XIcon,
 } from "@primer/octicons-react";
@@ -67,7 +68,11 @@ const ProfilePage = () => {
         // puede leer el nombre real de OTRO usuario (ver
         // 20260826000000_restrict_profiles_nombre_column.sql). Esta
         // pantalla ya solo usa username, que sí es público.
-        .select("id, username, avatar_url, bio, pais_origen, featured_badges, perfil_publico, current_streak, longest_streak, last_activity_date, prestige, prestige_xp_baseline, equipped_tag_slug, equipped_frame_slug")
+        // I1: tampoco bio/pais_origen/current_streak/longest_streak acá —
+        // esas 4 van a perder su GRANT SELECT, se piden aparte vía
+        // get_visible_profile_extra (abajo, solo si canSeeStats), que ya
+        // aplica la regla dueño/público/amigo server-side.
+        .select("id, username, avatar_url, featured_badges, perfil_publico, last_activity_date, prestige, prestige_xp_baseline, equipped_tag_slug, equipped_frame_slug")
         .eq("id", userId)
         .single();
 
@@ -111,14 +116,34 @@ const ProfilePage = () => {
       }
 
       if (canSeeStats) {
-        const [beersRes, achRes, badgesRes, challengesRes, entriesRes, litersRes] = await Promise.all([
+        // I1: bio/pais_origen/current_streak/longest_streak ya no vienen en
+        // el .select directo de arriba — se piden acá, siempre que
+        // canSeeStats (la propia RPC vuelve a aplicar la regla server-side,
+        // esto es solo para no pedirla cuando ni hace falta mostrarla).
+        const extraPromise = fetchVisibleProfileExtra(supabase, userId);
+
+        // I1b: user_achievements/user_badges/user_challenge_completions solo
+        // tienen policy de SELECT para user_id=auth.uid() — pedirlas directo
+        // para OTRO usuario (isSelf=false) siempre volvía 0 filas en
+        // silencio (logros/insignias de un amigo se veían vacíos aunque
+        // tuviera). Para el propio perfil se sigue pidiendo el detalle
+        // completo (recientes, insignias destacadas); para perfiles ajenos
+        // se usa get_visible_profile_stats, que solo da los totales/XP pero
+        // SÍ funciona server-side con la regla dueño/público/amigo.
+        const achBadgesPromise = isSelf
+          ? Promise.all([
+              supabase.from("user_achievements")
+                .select("slug, nombre, unlocked_at, xp_awarded")
+                .eq("user_id", userId)
+                .order("unlocked_at", { ascending: false }),
+              supabase.from("user_badges").select("badge_slug, tier, xp_awarded").eq("user_id", userId),
+              supabase.from("user_challenge_completions").select("xp_awarded").eq("user_id", userId),
+            ])
+          : fetchVisibleProfileStats(supabase, userId);
+
+        const [beersRes, achBadgesRes, entriesRes, litersRes, extra] = await Promise.all([
           supabase.from("user_beers").select('"XP", user_photo_url').eq("user_id", userId),
-          supabase.from("user_achievements")
-            .select("slug, nombre, unlocked_at, xp_awarded")
-            .eq("user_id", userId)
-            .order("unlocked_at", { ascending: false }),
-          supabase.from("user_badges").select("badge_slug, tier, xp_awarded").eq("user_id", userId),
-          supabase.from("user_challenge_completions").select("xp_awarded").eq("user_id", userId),
+          achBadgesPromise,
           // user_beers solo tiene policies de SELECT para user_id=auth.uid()
           // — ver el cuaderno de OTRO usuario necesita esta RPC SECURITY
           // DEFINER, que replica server-side la misma regla de canSeeStats
@@ -128,7 +153,10 @@ const ProfilePage = () => {
           // misma restricción de RLS (select_own_tastings). Ver
           // 20260816000000_tasting_volume_and_ranking_litros.sql.
           supabase.rpc("get_visible_tastings_liters", { p_user_id: userId }),
+          extraPromise,
         ]);
+
+        setProfileData((p) => ({ ...p, ...extra }));
 
         setVerifiedEntries(
           (entriesRes.data || []).map((row) => ({
@@ -138,12 +166,26 @@ const ProfilePage = () => {
           }))
         );
 
-        const beerData     = beersRes.data || [];
-        const achData      = achRes.data || [];
-        const beerXP       = beerData.reduce((s, b) => s + (b.XP || 0), 0);
-        const achXP        = achData.reduce((s, a) => s + (a.xp_awarded || 0), 0);
-        const badgeXP      = (badgesRes.data || []).reduce((s, b) => s + (b.xp_awarded || 0), 0);
-        const challengeXP  = (challengesRes.data || []).reduce((s, c) => s + (c.xp_awarded || 0), 0);
+        const beerData = beersRes.data || [];
+        const beerXP   = beerData.reduce((s, b) => s + (b.XP || 0), 0);
+
+        let achData = [], badgesData = [];
+        let achXP, badgeXP, challengeXP, achievementsTotal;
+        if (isSelf) {
+          const [achRes, badgesRes, challengesRes] = achBadgesRes;
+          achData    = achRes.data || [];
+          badgesData = badgesRes.data || [];
+          achXP       = achData.reduce((s, a) => s + (a.xp_awarded || 0), 0);
+          badgeXP     = badgesData.reduce((s, b) => s + (b.xp_awarded || 0), 0);
+          challengeXP = (challengesRes.data || []).reduce((s, c) => s + (c.xp_awarded || 0), 0);
+          achievementsTotal = achData.length;
+        } else {
+          achXP             = achBadgesRes.achievement_xp || 0;
+          badgeXP           = achBadgesRes.badge_xp || 0;
+          challengeXP       = achBadgesRes.challenge_xp || 0;
+          achievementsTotal = achBadgesRes.achievements_total || 0;
+        }
+
         const lifetimeXP  = beerXP + achXP + badgeXP + challengeXP;
         const cycleXP      = Math.max(0, lifetimeXP - (prof.prestige_xp_baseline || 0));
         const totalBeers   = beerData.length;
@@ -153,7 +195,11 @@ const ProfilePage = () => {
         setStats({ totalXP: lifetimeXP, totalBeers, verifiedBeers, totalLiters, ...getLevelInfo(cycleXP) });
 
         setAchievements({
-          total: achData.length,
+          total: achievementsTotal,
+          // El detalle por logro (fecha, nombre) solo existe para el propio
+          // perfil — get_visible_profile_stats da totales, no fila por
+          // fila (ver nota arriba). Para un perfil ajeno, "recientes" queda
+          // vacío aunque el total ya sea el real.
           recent: achData.slice(0, RECENT_ACHIEVEMENTS_MAX).map((row) => {
             const def = ACH_BY_SLUG.get(row.slug);
             return {
@@ -166,10 +212,13 @@ const ProfilePage = () => {
         });
         setUnlockedMap(Object.fromEntries(achData.map((row) => [row.slug, row.unlocked_at])));
 
-        const slugs = prof.featured_badges || [];
+        // Insignias destacadas — mismo límite: el tier exacto de cada
+        // insignia solo se puede resolver con el detalle fila a fila
+        // (user_badges), que solo está disponible para el propio perfil.
+        const slugs = isSelf ? (prof.featured_badges || []) : [];
         if (slugs.length > 0) {
           const tierMap = {};
-          for (const row of badgesRes.data || []) {
+          for (const row of badgesData) {
             if (!tierMap[row.badge_slug]) tierMap[row.badge_slug] = new Set();
             tierMap[row.badge_slug].add(row.tier);
           }

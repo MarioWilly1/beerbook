@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../services/supabase";
+import { fetchVisibleProfileExtra } from "../utils/profileExtra";
 
 // Sin "nombre" — desde que existe el apodo público (username), nombre
 // (el nombre real) ya no se lee en ningún flujo que use este hook, y la
@@ -7,7 +8,10 @@ import { supabase } from "../services/supabase";
 // puede leerla, vía la función get_my_nombre(), no con un SELECT
 // directo — ver 20260826000000_restrict_profiles_nombre_column.sql).
 // Pedirla acá directo haría fallar la query entera con 403.
-const PROFILE_SELECT = "id, username, avatar_url, bio, pais_origen, featured_badges, perfil_publico, aparecer_en_ranking, ranking_consent_shown, current_streak, longest_streak, preferred_language, prestige, prestige_xp_baseline, onboarding_visto, equipped_tag_slug, equipped_frame_slug";
+// I1: igual de restringidas ahora bio/pais_origen/current_streak/
+// longest_streak — ni siquiera el propio dueño las pide directo, ver
+// fetchVisibleProfileExtra (utils/profileExtra.js).
+const PROFILE_SELECT = "id, username, avatar_url, featured_badges, perfil_publico, aparecer_en_ranking, ranking_consent_shown, preferred_language, prestige, prestige_xp_baseline, onboarding_visto, equipped_tag_slug, equipped_frame_slug";
 
 export const useProfile = (session) => {
   const [profile, setProfile] = useState(null);
@@ -26,13 +30,14 @@ export const useProfile = (session) => {
     let cancelled = false;
 
     const fetchProfile = async (retry = true) => {
-      const [profileRes, adminRes] = await Promise.all([
+      const [profileRes, adminRes, extra] = await Promise.all([
         supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).single(),
         // is_admin ya no es una columna legible directo de profiles (ver
         // migración 20260721020000): se consulta vía la función
         // is_admin(), que solo puede resolver el estado del propio
         // auth.uid() actual.
         supabase.rpc("is_admin"),
+        fetchVisibleProfileExtra(supabase, userId),
       ]);
 
       // PGRST116 = "0 rows" vía .single(): el usuario genuinamente todavía
@@ -58,7 +63,7 @@ export const useProfile = (session) => {
       if (cancelled) return;
       const data = profileRes.data;
       setError(false);
-      setProfile(data ? { ...data, is_admin: adminRes.data || false } : null);
+      setProfile(data ? { ...data, ...extra, is_admin: adminRes.data || false } : null);
       setLoading(false);
     };
 

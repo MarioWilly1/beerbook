@@ -122,13 +122,17 @@
       "savedBtn":             "✓ Saved"
     },
     "privacy": {
-      "intro":              "These two settings are independent of each other.",
+      "intro":              "Only people with a public profile can appear in the global ranking.",
       "publicProfileLabel": "Public profile",
       "publicProfileOn":    "Any user can see your stats, streaks and badges.",
       "publicProfileOff":   "Only your friends see your stats. Others only see your name and avatar.",
       "rankingLabel":       "Appear in global rankings",
       "rankingOn":          "Your position appears in the global and weekly ranking.",
       "rankingOff":         "Your XP keeps accumulating normally, but you won't appear in public rankings. You'll still be visible in the friends ranking.",
+      "rankingNeedsPublic": "Your profile must be public to appear in the ranking.",
+      "goPrivateConfirmTitle": "Make your profile private?",
+      "goPrivateConfirmBody":  "If you make it private, you'll drop out of the global ranking.",
+      "goPrivateConfirmBtn":   "Yes, make it private",
       "note":               "Privacy changes take effect immediately.",
       "hiddenStories": {
         "title":       "Hide story from...",

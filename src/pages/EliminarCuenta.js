@@ -7,11 +7,10 @@ import logoMark from "../web/landing/logo-mark.png";
 // y LugarPage.js) para pedir el borrado de cuenta y datos. noindex ya
 // cubierto a nivel global (robots.txt + meta en index.html).
 //
-// El contenido describe SOLO lo que la app hace de verdad hoy: no existe
-// ningún botón de autoborrado en Configuración (se revisó el código antes
-// de escribir esto), así que el proceso es a mano, por correo. Si se
-// añade un borrado self-service más adelante (ver propuesta de diseño
-// pendiente de aplicar), esta página hay que actualizarla para reflejarlo.
+// K1 (Tanda K): ya existe un borrado self-service dentro de la app
+// (Configuración > Cuenta > Borrar mi cuenta, ver DeleteAccountModal.jsx) —
+// este texto se actualizó para reflejarlo, conservando el correo como vía
+// alternativa para quien no pueda entrar a la app.
 const CONTACT_EMAIL = "ribeers.app@gmail.com";
 
 const EliminarCuenta = () => (
@@ -51,12 +50,13 @@ const EliminarCuenta = () => (
 
       <h2 style={h2Style}>Cuánto se tarda</h2>
       <p style={pStyle}>
-        Ahora mismo este borrado se gestiona a mano, revisando cada solicitud — no hay un botón de autoborrado
-        dentro de la app todavía. Nuestro objetivo es completarlo en un <strong>plazo máximo de 30 días</strong> desde
-        que confirmamos tu solicitud.
+        Puedes borrar tu cuenta tú mismo, al instante, desde la app: entra a{" "}
+        <strong>Configuración → Cuenta → Borrar mi cuenta</strong>. Si prefieres pedirlo por correo (por ejemplo,
+        si ya no puedes entrar a tu cuenta), nuestro objetivo es completarlo en un <strong>plazo máximo de 30 días</strong>{" "}
+        desde que confirmamos tu solicitud.
       </p>
 
-      <h2 style={h2Style}>Cómo pedirlo</h2>
+      <h2 style={h2Style}>Cómo pedirlo por correo</h2>
       <p style={pStyle}>
         Escríbenos desde el correo asociado a tu cuenta (para poder verificar que eres tú) pidiendo el borrado de
         tu cuenta y tus datos, a:

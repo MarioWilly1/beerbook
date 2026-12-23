@@ -1,14 +1,29 @@
 import React, { useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
 import { EyeIcon, EyeClosedIcon } from "@primer/octicons-react";
 
 const LoginPage = ({ onSwitchToRegister }) => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // K1 — DeleteAccountModal deja esta marca justo antes de signOut(); se
+  // lee una sola vez (sessionStorage, no localStorage: no debe sobrevivir
+  // más que esta pestaña/sesión del WebView) y se limpia al mostrarla, para
+  // que no reaparezca en un login posterior normal.
+  const [accountDeleted] = useState(() => {
+    try {
+      const flagged = sessionStorage.getItem("ribeers:accountDeleted");
+      if (flagged) sessionStorage.removeItem("ribeers:accountDeleted");
+      return !!flagged;
+    } catch {
+      return false;
+    }
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,6 +75,10 @@ const LoginPage = ({ onSwitchToRegister }) => {
             Tu catálogo personal de cervezas
           </p>
         </div>
+
+        {accountDeleted && (
+          <div style={successBannerStyle}>{t("deleteAccount.successBanner")}</div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <Field label="Email">
@@ -242,6 +261,18 @@ const googleBtnStyle = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
+};
+
+const successBannerStyle = {
+  background: "#f0fdf4",
+  border: "1px solid #bbf7d0",
+  borderRadius: "10px",
+  padding: "11px 14px",
+  marginBottom: "14px",
+  fontSize: "14px",
+  fontWeight: "600",
+  color: "#2a6b3a",
+  lineHeight: "1.5",
 };
 
 const errorBoxStyle = {

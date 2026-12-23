@@ -1,30 +1,45 @@
 import React, { useState, useRef } from "react";
 import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
-import { DeviceCameraIcon, XIcon } from "@primer/octicons-react";
+import { DeviceCameraIcon, XIcon, CalendarIcon } from "@primer/octicons-react";
 import { supabase } from "../services/supabase";
 import { compressImage, uploadUserBeerPhoto } from "../utils/photoUpload";
 import { hashToString } from "../utils/perceptualHash";
 import VolumeSelector from "./VolumeSelector";
+import RatingStars from "./ui/RatingStars";
+import LocationPicker from "./LocationPicker";
 
-const COMMENT_MAX = 140;
+const COMMENT_MAX = 200;
 
-// Formulario compacto para registrar una re-cata (botón "+" de
-// QuickTastingWidget). Pide foto OBLIGATORIA (decisión explícita: sin foto
-// no se guarda, mantiene el incentivo de subir foto); comentario y volumen
-// son opcionales. La Puntuación NO se pide acá, sigue siendo un campo a
-// nivel de la cerveza, editable desde el formulario completo (ver
-// migración 20260810000000, que blindó esto para que la cata rápida ya no
-// la pise). Reutiliza el mismo <input type="file"> y el mismo pipeline de
-// compresión/hash que el resto de la app — la detección de fotos
-// duplicadas y el XP de re-cata (+3, siempre con foto) ya cubren
-// cualquier insert en beer_tastings, sin necesitar nada especial acá.
+function toInputDate(d) {
+  return d.toISOString().slice(0, 10);
+}
+function isToday(d) {
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+// H2 — Formulario "Otra vez" para registrar una re-cata (bottom sheet,
+// abierto desde la tarjeta del Cuaderno o desde el Historial de una
+// cerveza). Pide foto OBLIGATORIA (decisión explícita: sin foto no se
+// guarda, mantiene el incentivo de subir foto); puntuación, nota,
+// ubicación, volumen y fecha son opcionales/compactos. La Puntuación acá
+// SÍ es por-cata (columna `rating` de beer_tastings, igual que el resto
+// de campos) — distinto del campo "representativo" de user_beers, que
+// sigue editándose aparte (ver NotebookCard). El XP de re-cata es
+// siempre +3 (con foto), sin importar qué otros campos se rellenen —
+// mismo criterio ya vigente, migración 20260810000000 protege que esto
+// no pise el rating representativo cuando no se manda.
 const QuickTastingModal = ({ beer, onClose, onSaved }) => {
   const { t } = useTranslation();
   const [photoFile, setPhotoFile]       = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
+  const [rating, setRating]             = useState("");
   const [comment, setComment]           = useState("");
   const [cantidadMl, setCantidadMl]     = useState(null);
+  const [location, setLocation]         = useState(null);
+  const [date, setDate]                 = useState(() => new Date());
+  const [editingDate, setEditingDate]   = useState(false);
   const [saving, setSaving]             = useState(false);
   const [error, setError]               = useState("");
   const fileInputRef = useRef(null);
@@ -53,14 +68,27 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
         userId: session.user.id,
         user_photo_url: photoUrl,
         photo_hash: hashToString(hash),
+        rating: rating !== "" ? Number(rating) : null,
         comment: comment.trim(),
         cantidad_ml: cantidadMl || null,
+        location_lat: location?.lat ?? null,
+        location_lng: location?.lng ?? null,
+        location_name: location?.name ?? null,
+        location_public: location?.isPublic ?? true,
+        price_paid: location?.price ?? null,
+        // Solo se manda si el usuario tocó la fecha — si no, Postgres usa
+        // su propio DEFAULT now() (misma hora exacta del guardado real).
+        created_at: isToday(date) ? undefined : date.toISOString(),
       });
     } catch {
       setError(t("quickTasting.error"));
       setSaving(false);
     }
   };
+
+  const dateLabel = isToday(date)
+    ? t("quickTasting.dateToday")
+    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
   // Portal a document.body — igual que Lightbox.jsx/BeerInfoModal.jsx. Sin
   // esto, invocado desde dentro de una pestaña nativa (MiCuaderno.js vive
@@ -69,6 +97,7 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
   return ReactDOM.createPortal(
     <div onClick={saving ? undefined : onClose} style={overlayStyle}>
       <div onClick={(e) => e.stopPropagation()} style={cardStyle}>
+        <div style={scrollStyle}>
         <div style={headerRowStyle}>
           <div>
             <p style={titleStyle}>{t("quickTasting.title")}</p>
@@ -104,6 +133,10 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
         </button>
 
         <div style={{ marginBottom: 12 }}>
+          <RatingStars value={rating} onChange={setRating} size={22} />
+        </div>
+
+        <div style={{ marginBottom: 12 }}>
           <VolumeSelector value={cantidadMl} onChange={setCantidadMl} />
         </div>
 
@@ -118,11 +151,42 @@ const QuickTastingModal = ({ beer, onClose, onSaved }) => {
         />
         <div style={counterStyle}>{comment.length}/{COMMENT_MAX}</div>
 
-        {error && <p style={errorStyle}>{error}</p>}
+        <div style={{ marginBottom: 12 }}>
+          <LocationPicker value={location} onChange={setLocation} />
+        </div>
 
-        <button onClick={handleSave} disabled={!canSave} style={{ ...saveBtnStyle, opacity: canSave ? 1 : 0.5 }}>
-          {saving ? t("quickTasting.saving") : t("quickTasting.saveBtn")}
-        </button>
+        {/* Fecha — toque abre el <input type="date"> nativo del sistema
+            (date picker real de Android), sin reinventar un calendario
+            propio. Nunca una fecha futura (max=hoy). */}
+        <div style={dateRowStyle}>
+          <button type="button" onClick={() => setEditingDate(true)} style={dateBtnStyle} disabled={saving}>
+            <CalendarIcon size={14} /> {dateLabel}
+          </button>
+          {editingDate && (
+            <input
+              type="date"
+              autoFocus
+              defaultValue={toInputDate(date)}
+              max={toInputDate(new Date())}
+              onChange={(e) => {
+                if (e.target.value) setDate(new Date(`${e.target.value}T12:00:00`));
+                setEditingDate(false);
+              }}
+              onBlur={() => setEditingDate(false)}
+              style={dateInputStyle}
+            />
+          )}
+          <span style={xpChipStyle}>{t("quickTasting.xpChip")}</span>
+        </div>
+
+        {error && <p style={errorStyle}>{error}</p>}
+        </div>
+
+        <div style={stickyFooterStyle}>
+          <button onClick={handleSave} disabled={!canSave} style={{ ...saveBtnStyle, opacity: canSave ? 1 : 0.5 }}>
+            {saving ? t("quickTasting.saving") : t("quickTasting.saveBtn")}
+          </button>
+        </div>
       </div>
     </div>,
     document.body
@@ -135,10 +199,11 @@ const overlayStyle = {
   zIndex: 3000,
 };
 const cardStyle = {
-  width: "100%", maxWidth: 420,
+  width: "100%", maxWidth: 420, maxHeight: "90dvh",
   background: "#150f08", border: "1px solid #2e2215", borderRadius: "18px 18px 0 0",
-  padding: 20, boxSizing: "border-box",
+  display: "flex", flexDirection: "column", overflow: "hidden",
 };
+const scrollStyle = { padding: "20px 20px 4px", overflowY: "auto", flex: 1, boxSizing: "border-box" };
 const headerRowStyle = {
   display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14,
 };
@@ -164,8 +229,30 @@ const textareaStyle = {
 const counterStyle = {
   textAlign: "right", fontSize: 12, color: "#9a7d62", margin: "4px 0 14px",
 };
+const dateRowStyle = {
+  display: "flex", alignItems: "center", gap: 10, marginBottom: 6, position: "relative",
+};
+const dateBtnStyle = {
+  display: "flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 12px",
+  background: "#1c1409", border: "1px solid #2e2215", borderRadius: 10,
+  color: "#9a7d62", fontSize: 13, cursor: "pointer",
+};
+const dateInputStyle = {
+  position: "absolute", left: 0, top: 0, width: 160, minHeight: 44,
+  background: "#1c1409", border: "1px solid #d4af37", borderRadius: 10,
+  color: "#f0e4cc", fontSize: 13, padding: "0 10px", zIndex: 1,
+};
+const xpChipStyle = {
+  marginLeft: "auto", fontSize: 12, fontWeight: 700, color: "#d4af37",
+  background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.3)",
+  borderRadius: 999, padding: "6px 10px",
+};
 const errorStyle = {
   color: "#c07a3f", fontSize: 12, margin: "0 0 10px",
+};
+const stickyFooterStyle = {
+  padding: "10px 20px calc(14px + env(safe-area-inset-bottom, 0px))",
+  borderTop: "1px solid #2e2215", flexShrink: 0,
 };
 const saveBtnStyle = {
   width: "100%", padding: "12px 16px", borderRadius: 10, border: "none",

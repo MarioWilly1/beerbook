@@ -2,9 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import ReactDOM from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Capacitor } from "@capacitor/core";
 import { useIsMobile } from "../hooks/useIsMobile";
-import NativeSectionTitle from "../components/NativeSectionTitle";
 import { getCountryName } from "../utils/countryDisplay";
 import BeerInfoModal from "../components/BeerInfoModal";
 import ConfirmModal from "../components/ConfirmModal";
@@ -13,6 +11,7 @@ import BeerFilters from "../components/BeerFilters";
 import { useMyBeers } from "../hooks/useMyBeers";
 import { onBeerRegistered } from "../utils/beerEvents";
 import NativePullToRefresh from "../components/NativePullToRefresh";
+import { onActiveTabTapped } from "../utils/tabTapReset";
 import { useBackClose } from "../hooks/useBackClose";
 import { useCollectibleBeers } from "../hooks/useCollectibleBeers";
 import { useUserStats } from "../hooks/useUserStats";
@@ -32,6 +31,7 @@ import { hashToString } from "../utils/perceptualHash";
 import { compressImage, uploadUserBeerPhoto } from "../utils/photoUpload";
 import { insertTasting, updateLatestTasting } from "../utils/tastings";
 import TastingGalleryModal from "../components/TastingGalleryModal";
+import TastingHistorial from "../components/TastingHistorial";
 import QuickTastingWidget from "../components/QuickTastingWidget";
 import QuickTastingModal from "../components/QuickTastingModal";
 import GlassesTab from "./GlassesTab";
@@ -40,6 +40,8 @@ import { RAREZA_BADGE } from "../utils/rareza";
 import RarityChip from "../components/ui/RarityChip";
 import SegmentedTabs from "../components/ui/SegmentedTabs";
 import FilterButton from "../components/ui/FilterButton";
+import PickerSheet from "../components/ui/PickerSheet";
+import RatingStars from "../components/ui/RatingStars";
 import { getCountryAbbrev } from "../utils/countryDisplay";
 import CardMeta from "../components/ui/CardMeta";
 import {
@@ -60,7 +62,18 @@ function normalizeStr(str) {
   return out.toLowerCase();
 }
 
-const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+// H2: "Última: hace 3 días" — mismo criterio de granularidad que
+// Feed.js/timeAgo (minutos/horas/días), pero con las etiquetas propias de
+// esta tarjeta ("Última: ..." en vez de solo el tiempo relativo) y sin
+// los tramos de minutos/horas (acá no importa tanto la precisión fina,
+// la cata más reciente casi siempre fue "hoy" o hace unos días).
+function formatLastTasting(iso, t) {
+  if (!iso) return null;
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (days <= 0) return t("notebook.lastTastingToday");
+  if (days === 1) return t("notebook.lastTastingYesterday");
+  return t("notebook.lastTastingDaysAgo", { count: days });
+}
 
 const RAREZA_ORDER  = ["mitica", "legendaria", "epica", "rara", "poco_comun", "comun"];
 const RAREZA_STYLE = {
@@ -173,7 +186,12 @@ const LockedInfoModal = ({ beer, onClose }) => {
 };
 
 // ── BeerColeccionTab (Pokédex de cervezas) ──────────────────────────────────────
-const BeerColeccionTab = () => {
+// G2: `header` — lo que viva ARRIBA de este contenido (pestañas
+// Cuaderno/Colección y/o Cervezas/Copas) tiene que entrar DENTRO del
+// mismo NativePullToRefresh para que viaje con el resto al tirar hacia
+// abajo, igual que en Dashboard.js (La Barra) — antes quedaba fuera y se
+// veía fijo mientras el resto del contenido sí se desplazaba.
+const BeerColeccionTab = ({ header }) => {
   const { t } = useTranslation();
   const { items, loading, refetch } = useCollectibleBeers();
   const [nameSearch,    setNameSearch]    = useState("");
@@ -184,8 +202,11 @@ const BeerColeccionTab = () => {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
-        <p style={{ fontSize: 14 }}>{t("coleccion.loadingBeers")}</p>
+      <div>
+        {header}
+        <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
+          <p style={{ fontSize: 14 }}>{t("coleccion.loadingBeers")}</p>
+        </div>
       </div>
     );
   }
@@ -211,6 +232,7 @@ const BeerColeccionTab = () => {
   return (
     <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
     <div>
+      {header}
       {/* Un único contador (antes se repetía: título "Colección" acá +
           "7/23" acá Y en el párrafo de abajo). El título ya lo dice la
           pestaña (SegmentedTabs de arriba), así que no hace falta
@@ -294,23 +316,36 @@ const BeerColeccionTab = () => {
             extraído a components/ui/FilterButton.jsx — reemplaza a los
             tres desplegables sueltos que había acá. */}
         <FilterButton active={rarezaFilter !== "all" || familiaFilter !== "all" || showFilter !== "all"}>
-          <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
-            <option value="all">{t("coleccion.filterAllRareza")}</option>
-            {RAREZA_ORDER.filter((r) => items.some((b) => b.rareza === r)).map((r) => (
-              <option key={r} value={r}>{t(`rareza.${r}`)}</option>
-            ))}
-          </select>
+          <PickerSheet
+            label={t("coleccion.filterAllRareza")}
+            value={rarezaFilter}
+            onChange={setRarezaFilter}
+            options={[
+              { value: "all", label: t("coleccion.filterAllRareza") },
+              ...RAREZA_ORDER.filter((r) => items.some((b) => b.rareza === r)).map((r) => ({ value: r, label: t(`rareza.${r}`) })),
+            ]}
+          />
           {families.length > 0 && (
-            <select value={familiaFilter} onChange={(e) => setFamiliaFilter(e.target.value)} style={ctrlS}>
-              <option value="all">{t("coleccion.filterAllFamilia")}</option>
-              {families.map((f) => <option key={f} value={f}>{f}</option>)}
-            </select>
+            <PickerSheet
+              label={t("coleccion.filterAllFamilia")}
+              value={familiaFilter}
+              onChange={setFamiliaFilter}
+              options={[
+                { value: "all", label: t("coleccion.filterAllFamilia") },
+                ...families.map((f) => ({ value: f, label: f })),
+              ]}
+            />
           )}
-          <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
-            <option value="all">{t("coleccion.filterAllShow")}</option>
-            <option value="owned">{t("coleccion.filterOwned")}</option>
-            <option value="locked">{t("coleccion.filterLocked")}</option>
-          </select>
+          <PickerSheet
+            label={t("coleccion.filterAllShow")}
+            value={showFilter}
+            onChange={setShowFilter}
+            options={[
+              { value: "all", label: t("coleccion.filterAllShow") },
+              { value: "owned", label: t("coleccion.filterOwned") },
+              { value: "locked", label: t("coleccion.filterLocked") },
+            ]}
+          />
         </FilterButton>
       </div>
 
@@ -344,20 +379,20 @@ const BeerColeccionTab = () => {
   );
 };
 
-const ctrlS = {
-  width: "100%", boxSizing: "border-box",
-  padding: "9px 10px", borderRadius: 8, border: "1px solid #2e2215",
-  background: "#1c1409", color: "#f0e4cc", fontSize: 12, cursor: "pointer",
-};
 
 // ── ColeccionTab (wrapper) — desplegable Cervezas/Copas en vez de tabs
 // separadas, ambas Pokédex viven bajo la misma tab "Colección". ──────────────
-const ColeccionTab = () => {
+// G2: recibe el `header` de MiCuaderno (pestañas Cuaderno/Colección) y le
+// suma su propio selector Cervezas/Copas — el conjunto baja entero a
+// BeerColeccionTab/GlassesTab para que los dos viajen juntos dentro del
+// mismo NativePullToRefresh, nunca sueltos fuera de él.
+const ColeccionTab = ({ header }) => {
   const { t } = useTranslation();
   const [collectionType, setCollectionType] = useState("cervezas");
 
-  return (
-    <div>
+  const combinedHeader = (
+    <>
+      {header}
       <SegmentedTabs
         variant="compact"
         style={{ marginBottom: 16 }}
@@ -368,15 +403,19 @@ const ColeccionTab = () => {
           { id: "copas",    label: t("coleccion.optionGlasses"), Icon: ContainerIcon },
         ]}
       />
-      {collectionType === "cervezas" ? <BeerColeccionTab /> : <GlassesTab />}
-    </div>
+    </>
   );
+
+  return collectionType === "cervezas"
+    ? <BeerColeccionTab header={combinedHeader} />
+    : <GlassesTab header={combinedHeader} />;
 };
 
 // ── NotebookCard — accordion card for Mi Cuaderno ─────────────────────────────
-const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, tastingPending, onDelete, onShowImage, onInfoModal, onTastingDeleted, userId }) => {
+const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, tastingPending, lastTastingAt, onDelete, onShowImage, onInfoModal, onTastingDeleted, userId }) => {
   const { t, i18n } = useTranslation();
   const [expanded,  setExpanded]  = useState(false);
+  const [showHistorial, setShowHistorial] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState("");
   const [showGallery, setShowGallery] = useState(false);
@@ -479,22 +518,18 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
             {hasSelfie ? <><ShieldCheckIcon size={11} /> {t("beerform.reinforcedVerified")}</> : <><DeviceCameraIcon size={11} /> {t("beerform.verified")}</>}
           </span>
         )}
-
-        <div style={{ position: "absolute", bottom: 0, right: 0 }}>
-          <QuickTastingWidget compact count={tastingCount} pending={tastingPending} onTap={() => onQuickTasting(beer)} />
-        </div>
       </div>
 
-      {/* Nombre + meta + rareza — tocar expande el formulario de edición,
-          igual que antes; se quitó el indicador visual ▼/▲ (el toque ya
-          funcionaba en toda esta zona). FALLO: el marginTop:"auto" que
-          agrupaba meta+rareza y las anclaba abajo del todo dejaba un
-          hueco muerto ARRIBA de ese grupo cuando el nombre entraba en una
-          sola línea (18/70, Arriaca Rubia) — ahora la meta va pegada al
-          nombre, sin anclar nada abajo; las tarjetas de una fila pueden
-          quedar de alturas distintas (grid, no todas van a la misma fila
-          de todas formas), pero ya no con un hueco vacío de por medio. */}
-      <div onClick={() => setExpanded((v) => !v)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
+      {/* H2: nombre + meta + rareza + la fila de "Tomada N veces" tocan
+          todas juntas al HISTORIAL de esta cerveza (el destino principal
+          de la tarjeta ahora, en vez del formulario de edición de la
+          reseña representativa — ese sigue existiendo, pero se llega a
+          él con el lápiz de dentro del Historial, ver onEditReview más
+          abajo). Se quitó el indicador visual ▼/▲, el toque ya funciona
+          en toda la zona. FALLO histórico (marginTop:"auto" dejaba un
+          hueco muerto arriba del grupo meta+rareza con nombres de una
+          sola línea) — ya resuelto, no se toca de nuevo acá. */}
+      <div onClick={() => setShowHistorial(true)} style={{ cursor: "pointer", padding: "6px 0 2px", display: "flex", flexDirection: "column", flex: 1 }}>
         <p style={{
           margin: 0, fontSize: 15, fontWeight: 700, color: "#f0e4cc",
           lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
@@ -513,6 +548,32 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
             style={{ marginBottom: 5, fontSize: 13, color: "#9a7d62" }}
           />
           {beer.rareza && <RarityChip rareza={beer.rareza} />}
+        </div>
+
+        {/* H2: reemplaza el recuadro "+" de antes — "Tomada N veces" en su
+            propia línea (ancho completo, no compite por espacio) y debajo
+            "Última: hace X" (muted) junto al botón "Otra vez" (icono
+            solo — en la grilla de 2 columnas no entra con texto sin
+            recortar "Tomada N veces"; el nombre completo sigue en
+            title/aria-label). El botón corta la propagación: solo él
+            abre el flujo de nueva cata, el resto de esta fila sigue
+            abriendo el Historial igual que el nombre/meta. */}
+        <div style={nbCounterRowStyle}>
+          <p style={nbTimesTriedStyle}>{t("notebook.timesTriedCount", { count: tastingCount })}</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            {formatLastTasting(lastTastingAt, t) && (
+              <p style={nbLastTastingStyle}>{formatLastTasting(lastTastingAt, t)}</p>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); onQuickTasting(beer); }}
+              disabled={tastingPending}
+              title={t("notebook.otraVezBtn")}
+              aria-label={t("notebook.otraVezBtn")}
+              style={{ ...nbOtraVezHitAreaStyle, opacity: tastingPending ? 0.5 : 1 }}
+            >
+              <span style={nbOtraVezPillStyle}><DeviceCameraIcon size={16} /></span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -549,28 +610,20 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
           </div>
 
           <div style={nbFieldStyle}>
-            <label style={nbLabelStyle}>{t("beerform.ratingLabel")} ⭐ <XpBadge xp={XP_VALUES.RATING} /></label>
-            <select
-              value={beer.Rating ?? ""}
-              onChange={(e) => onChange(beer.id, "Rating", e.target.value)}
-              style={nbInputStyle}
-            >
-              {RATING_OPTIONS.map((v) => (
-                <option key={v} value={v}>{v === "" ? t("beerform.noRating") : `${v} / 5`}</option>
-              ))}
-            </select>
+            <label style={nbLabelStyle}>{t("beerform.ratingLabel")} <XpBadge xp={XP_VALUES.RATING} /></label>
+            <RatingStars value={beer.Rating ?? ""} onChange={(v) => onChange(beer.id, "Rating", v)} />
           </div>
 
           <div style={nbFieldStyle}>
-            <label style={nbLabelStyle}>{t("notebook.commercializedLabel")}</label>
-            <select
+            <PickerSheet
+              label={t("notebook.commercializedLabel")}
               value={beer.commercialized ? "yes" : "no"}
-              onChange={(e) => onChange(beer.id, "commercialized", e.target.value === "yes")}
-              style={nbInputStyle}
-            >
-              <option value="yes">{t("notebook.yes")}</option>
-              <option value="no">{t("notebook.no")}</option>
-            </select>
+              onChange={(v) => onChange(beer.id, "commercialized", v === "yes")}
+              options={[
+                { value: "yes", label: t("notebook.yes") },
+                { value: "no", label: t("notebook.no") },
+              ]}
+            />
           </div>
 
           <div style={nbFieldStyle}>
@@ -721,6 +774,17 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
         caption={hasUserPhoto ? null : t("beerInfo.imageRights")}
         onClose={() => setLightboxSrc(null)}
       />
+
+      {showHistorial && (
+        <TastingHistorial
+          beer={beer}
+          userId={userId}
+          onClose={() => setShowHistorial(false)}
+          onQuickTasting={onQuickTasting}
+          onTastingDeleted={onTastingDeleted}
+          onEditReview={() => { setShowHistorial(false); setExpanded(true); }}
+        />
+      )}
     </div>
   );
 };
@@ -751,6 +815,12 @@ const MiCuaderno = () => {
     setActiveTab("cuaderno");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
+
+  // A6: tocar la pestaña "Bitácora" ya activa (mismo path, no dispara el
+  // efecto de arriba) también vuelve a Cuaderno.
+  useEffect(() => onActiveTabTapped((path) => {
+    if (path === "/cuaderno") setActiveTab("cuaderno");
+  }), []);
   const [search, setSearch]               = useState("");
   const [styleFilter, setStyleFilter]     = useState(null);
   const [countryFilter, setCountryFilter] = useState(null);
@@ -758,14 +828,25 @@ const MiCuaderno = () => {
   const [alcoholFilter, setAlcoholFilter] = useState([0, 15]);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [tastingCounts, setTastingCounts] = useState({}); // { beer_id: cantidad real de catas registradas }
+  const [tastingLastAt, setTastingLastAt] = useState({}); // { beer_id: created_at ISO de la cata más reciente }
   const [tastingPending, setTastingPending] = useState({}); // { beer_id: true mientras hay un guardado en curso }
   const [quickTastingTarget, setQuickTastingTarget] = useState(null); // cerveza para la que está abierto QuickTastingModal
 
+  // H2: además del recuento, guarda la fecha de la cata MÁS RECIENTE por
+  // cerveza (para "Última: hace X" en la tarjeta) — mismo query de
+  // siempre, solo con una columna más, reducido en el cliente igual que
+  // `counts` (el volumen por usuario es chico, no justifica una vista o
+  // función SQL aparte).
   const loadTastingCounts = useCallback(async (uid) => {
-    const { data } = await supabase.from("beer_tastings").select("beer_id").eq("user_id", uid);
+    const { data } = await supabase.from("beer_tastings").select("beer_id, created_at").eq("user_id", uid);
     const counts = {};
-    (data || []).forEach((r) => { counts[r.beer_id] = (counts[r.beer_id] || 0) + 1; });
+    const lastAt  = {};
+    (data || []).forEach((r) => {
+      counts[r.beer_id] = (counts[r.beer_id] || 0) + 1;
+      if (!lastAt[r.beer_id] || r.created_at > lastAt[r.beer_id]) lastAt[r.beer_id] = r.created_at;
+    });
     setTastingCounts(counts);
+    setTastingLastAt(lastAt);
   }, []);
 
   useEffect(() => {
@@ -907,7 +988,10 @@ const MiCuaderno = () => {
     setQuickTastingTarget(beer);
   };
 
-  const handleQuickTastingSaved = async ({ user_photo_url, photo_hash, comment, cantidad_ml }) => {
+  const handleQuickTastingSaved = async ({
+    user_photo_url, photo_hash, rating, comment, cantidad_ml,
+    location_lat, location_lng, location_name, location_public, price_paid, created_at,
+  }) => {
     const beer = quickTastingTarget;
     if (!beer) return;
     const { data: { session } } = await supabase.auth.getSession();
@@ -916,7 +1000,9 @@ const MiCuaderno = () => {
     setTastingPending((prev) => ({ ...prev, [beer.id]: true }));
 
     const { error } = await insertTasting(supabase, session.user.id, beer.id, {
-      user_photo_url, photo_hash, comment, cantidad_ml,
+      user_photo_url, photo_hash, rating, comment, cantidad_ml,
+      location_lat, location_lng, location_name, location_public, price_paid,
+      ...(created_at ? { created_at } : {}),
     });
 
     setTastingPending((prev) => ({ ...prev, [beer.id]: false }));
@@ -925,6 +1011,10 @@ const MiCuaderno = () => {
 
     setQuickTastingTarget(null);
     setTastingCounts((prev) => ({ ...prev, [beer.id]: (prev[beer.id] || 0) + 1 }));
+    // H2: la tarjeta actualiza "Última: hoy" en el momento, sin esperar a
+    // un refetch completo — created_at explícito (fecha pasada elegida a
+    // mano) respeta esa fecha en vez de asumir "ahora".
+    setTastingLastAt((prev) => ({ ...prev, [beer.id]: created_at || new Date().toISOString() }));
 
     const { data: xpRows } = await supabase
       .from("user_beers").select('"XP"').eq("user_id", session.user.id);
@@ -1021,39 +1111,40 @@ const MiCuaderno = () => {
       return alc >= minAlc && alc <= maxAlc;
     });
 
+  // G2: esta fila viaja DENTRO del NativePullToRefresh de cada sub-pestaña
+  // (antes vivía fuera de los dos, fija mientras el resto sí se
+  // desplazaba al tirar hacia abajo) — ver mismo patrón en
+  // BeerColeccionTab/GlassesTab/ColeccionTab más arriba.
+  const cuadernoColeccionTabs = (
+    <SegmentedTabs
+      style={{ marginBottom: 20 }}
+      value={activeTab}
+      onChange={setActiveTab}
+      items={[
+        { id: "cuaderno",  label: t("notebook.tabCuaderno"), Icon: BookIcon },
+        { id: "coleccion", label: t("coleccion.titleBeers"), Icon: DiamondIcon },
+      ]}
+    />
+  );
+
   return (
     <div>
-      {/* Título de contenido — ahora alineado con "Bitácora" (nombre de la
-          pestaña en NativeShell.js), ver notebook.nativeTitle. Antes decía
-          "Cuaderno" (mismo texto que la sub-pestaña de abajo, confuso con
-          dos nombres distintos para la misma sección). Solo nativo, mismo
-          criterio que LaBarra.js/Social.js. Tocarlo vuelve a la
-          sub-pestaña Cuaderno. */}
-      {Capacitor.isNativePlatform() && (
-        <NativeSectionTitle onClick={() => setActiveTab("cuaderno")}>
-          {t("notebook.nativeTitle")}
-        </NativeSectionTitle>
-      )}
-
-      {/* Tab bar — primer nivel de navegación de esta pantalla, SegmentedTabs
-          a todo el ancho (mismo componente/criterio que La Barra). */}
-      <SegmentedTabs
-        style={{ marginBottom: 20 }}
-        value={activeTab}
-        onChange={setActiveTab}
-        items={[
-          { id: "cuaderno",  label: t("notebook.tabCuaderno"), Icon: BookIcon },
-          { id: "coleccion", label: t("coleccion.titleBeers"), Icon: DiamondIcon },
-        ]}
-      />
+      {/* D6: el título de contenido ahora vive en la cabecera fija
+          (SectionHeader, NativeShell.js) — tocarla hace el mismo reset
+          (ver onActiveTabTapped más abajo), ya no hace falta este botón
+          duplicado adentro del scroll. */}
 
       {/* ── CUADERNO TAB ── */}
       {activeTab === "cuaderno" && (
         <NativePullToRefresh onRefresh={handleCuadernoRefresh}>
         {editableBeers.length === 0 ? (
-          <p style={{ color: "#9a7d62" }}>{t("notebook.empty")}</p>
+          <>
+            {cuadernoColeccionTabs}
+            <p style={{ color: "#9a7d62" }}>{t("notebook.empty")}</p>
+          </>
         ) : (
         <>
+          {cuadernoColeccionTabs}
           {/* Mismo buscador+filtros que el Catálogo — sin Trending, no
               aplica a "mis" cervezas (es un ranking global de actividad).
               BeerFilters trae su propio marginBottom:20 pensado para La
@@ -1104,6 +1195,7 @@ const MiCuaderno = () => {
                 onQuickTasting={handleQuickTasting}
                 tastingCount={tastingCounts[beer.id] ?? 1}
                 tastingPending={!!tastingPending[beer.id]}
+                lastTastingAt={tastingLastAt[beer.id]}
                 onDelete={handleDelete}
                 onShowImage={setShowImage}
                 onInfoModal={setInfoModal}
@@ -1118,7 +1210,7 @@ const MiCuaderno = () => {
       )}
 
       {/* ── COLECCIÓN TAB (Pokédex de cervezas o copas, según el desplegable) ── */}
-      {activeTab === "coleccion" && <ColeccionTab />}
+      {activeTab === "coleccion" && <ColeccionTab header={cuadernoColeccionTabs} />}
 
       <Lightbox src={showImage} onClose={() => setShowImage(null)} />
       {infoModal && <BeerInfoModal beer={infoModal} onClose={() => setInfoModal(null)} />}
@@ -1149,6 +1241,28 @@ const XpBadge = ({ xp }) => (
 );
 
 const nbCardStyle       = { border: "1px solid #2e2215", borderRadius: "10px", padding: "6px", background: "#1c1409", display: "flex", flexDirection: "column", minWidth: 0 };
+// H2 — fila inferior de la tarjeta (reemplaza el recuadro "+" de antes).
+// Dos líneas, no una fila sola: con 2 tarjetas por fila (grid móvil) no
+// entraba "Tomada N veces" + la pastilla "Otra vez" con texto sin
+// recortar ninguno de los dos — confirmado en el dispositivo, quedaba
+// "Tomad…"/"Última: h…". Ahora "Tomada N veces" tiene su línea entera
+// para sí misma.
+const nbCounterRowStyle = { marginTop: "auto", paddingTop: 6, display: "flex", flexDirection: "column", gap: 2 };
+const nbTimesTriedStyle = { margin: 0, fontSize: 12, fontWeight: 600, color: "#f0e4cc", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+const nbLastTastingStyle = { margin: 0, fontSize: 10, color: "#9a7d62", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 };
+// Objetivo táctil real de 44x44 (botón) con el círculo visual más chico
+// (36px) centrado adentro — mismo patrón que el icono "i" de la foto, más
+// arriba en esta misma tarjeta.
+const nbOtraVezHitAreaStyle = {
+  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+  width: 44, height: 44, margin: "-4px -4px -4px 0", background: "none", border: "none", cursor: "pointer", padding: 0,
+};
+const nbOtraVezPillStyle = {
+  display: "flex", alignItems: "center", justifyContent: "center",
+  width: 36, height: 36, borderRadius: "50%",
+  border: "1.5px solid #d4af37", background: "rgba(212,175,55,0.1)",
+  color: "#d4af37",
+};
 const nbFieldStyle      = { marginBottom: "8px" };
 const nbLabelStyle      = { display: "block", fontSize: "12px", fontWeight: "600", color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: "3px" };
 const nbInputStyle      = { width: "100%", padding: "6px 8px", border: "1px solid #2e2215", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box", background: "#2a1e0f", color: "#f0e4cc" };

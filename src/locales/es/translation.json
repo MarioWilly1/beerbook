@@ -152,6 +152,10 @@
         "unhide":      "Dejar de ocultar"
       }
     },
+    "account": {
+      "sectionTitle": "Cuenta",
+      "deleteBtn":    "Borrar mi cuenta"
+    },
     "prefs": {
       "audioTitle":    "Efectos de sonido",
       "audioOn":       "Clink al guardar una cerveza · acorde al subir de nivel · tono al desbloquear logros.",
@@ -162,6 +166,25 @@
       "onboardingTitle": "Introducción a RiBeers",
       "onboardingBtn":   "🎬 Volver a ver la introducción"
     }
+  },
+  "deleteAccount": {
+    "title":              "Borrar mi cuenta",
+    "intro":              "Esto es lo que se va a borrar:",
+    "bullet1":             "Tu perfil: nombre de usuario, avatar, biografía y preferencias.",
+    "bullet2":             "Tu cuaderno: todas las cervezas registradas, catas, notas y valoraciones.",
+    "bullet3":             "Las fotos que hayas subido (de cervezas, copas y tu avatar).",
+    "bullet4":             "Tus mensajes de chat y conversaciones privadas.",
+    "bullet5":             "Tu actividad social: amigos, solicitudes, reacciones e historias.",
+    "bullet6":             "Tus logros, insignias, retos completados y objetos cosméticos (marcos, etiquetas).",
+    "cannotUndo":          "Esta acción no se puede deshacer.",
+    "confirmWord":         "BORRAR",
+    "confirmInstruction":  "Escribe {{word}} para confirmar",
+    "inputPlaceholder":    "BORRAR",
+    "finalBtn":            "Borrar definitivamente",
+    "finalBtnLoading":     "Borrando...",
+    "cancelBtn":           "Cancelar",
+    "errorToast":          "No se pudo borrar la cuenta. Inténtalo de nuevo o escríbenos a ribeers.app@gmail.com",
+    "successBanner":       "Tu cuenta se ha borrado"
   },
   "logros": {
     "loading":              "Cargando logros...",
@@ -259,6 +282,7 @@
     "sendMessage":          "Mensaje"
   },
   "profile": {
+    "pageTitle":            "Perfil",
     "loading":              "Cargando perfil...",
     "notFound":             "Perfil no encontrado.",
     "statBeers":            "Cervezas",
@@ -270,7 +294,8 @@
     "statAchievements":     "Logros",
     "statAchievementsSub":  "desbloqueados",
     "xpToNextLevel":        "{{current}}/{{needed}} XP → Nv. {{next}}",
-    "verifiedEntriesLabel":    "Entradas verificadas",
+    "galleryLabelSelf":        "Mi galería",
+    "galleryLabelOther":       "Galería",
     "seeMoreEntries":          "Ver más (+{{count}})",
     "recentAchievementsLabel": "Logros recientes",
     "seeAllAchievements":      "Ver todos ({{unlocked}}/{{total}})",

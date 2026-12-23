@@ -1,19 +1,37 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeftIcon } from "@primer/octicons-react";
 import logoMark from "../web/landing/logo-mark.png";
+import { resolveBack } from "../utils/navigateBack";
 
 // Página pública (fuera de <Layout>, sin requerir sesión — mismo patrón que
 // LugarPage.js) que publica el texto completo de Política de Privacidad y
 // Términos de Servicio. Contenido estático provisto por el responsable de la
 // app; no se traduce a otros idiomas porque es un documento legal único.
-
-const TopBar = () => (
-  <div style={topBarStyle}>
-    <Link to="/" style={brandLinkStyle}>
-      <img src={logoMark} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} aria-hidden="true" /> RiBeers
-    </Link>
-  </div>
-);
+//
+// L3: esta pantalla se sirve FUERA de NativeShell incluso con sesión
+// iniciada (ver el branch de rutas públicas en NativeApp.jsx, antes de
+// resolver auth) — sin barra inferior ni cabecera nativa, así que necesita
+// su propia flecha de atrás ≥44px (antes solo un enlace de texto "← Volver"
+// bajo el logo, por debajo del tamaño táctil mínimo).
+const TopBar = () => {
+  const navigate = useNavigate();
+  return (
+    <div style={topBarStyle}>
+      <button
+        type="button"
+        onClick={() => resolveBack(navigate, "/")}
+        aria-label="Atrás"
+        style={backBtnStyle}
+      >
+        <ArrowLeftIcon size={20} />
+      </button>
+      <Link to="/" style={brandLinkStyle}>
+        <img src={logoMark} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} aria-hidden="true" /> RiBeers
+      </Link>
+    </div>
+  );
+};
 
 const Section = ({ children }) => <h2 style={sectionStyle}>{children}</h2>;
 const SubSection = ({ children }) => <h3 style={subSectionStyle}>{children}</h3>;
@@ -26,8 +44,6 @@ const Legal = () => (
     <TopBar />
 
     <div style={contentStyle}>
-      <Link to="/" style={backLinkStyle}>← Volver</Link>
-
       <h1 style={titleStyle}>RiBeers — Política de Privacidad y Términos de Servicio</h1>
       <p style={metaStyle}><strong>Última actualización:</strong> 5 de agosto de 2026 — Versión 0.1 (borrador de trabajo)</p>
 
@@ -282,9 +298,15 @@ const pageStyle = {
   background: "#0d0a06",
 };
 const topBarStyle = {
+  display: "flex", alignItems: "center", gap: 10,
   background: "#1c1409",
   borderBottom: "1px solid #2e2215",
-  padding: "14px 24px",
+  padding: "calc(14px + env(safe-area-inset-top, 0px)) 16px 14px",
+};
+const backBtnStyle = {
+  width: 44, height: 44, flexShrink: 0, marginLeft: -10,
+  display: "flex", alignItems: "center", justifyContent: "center",
+  background: "none", border: "none", color: "#d4af37", cursor: "pointer", padding: 0,
 };
 const brandLinkStyle = {
   display: "inline-flex",
@@ -300,13 +322,6 @@ const contentStyle = {
   maxWidth: 720,
   margin: "0 auto",
   padding: "32px 20px 64px",
-};
-const backLinkStyle = {
-  display: "inline-block",
-  marginBottom: 20,
-  color: "#8b6b2e",
-  fontSize: 13,
-  textDecoration: "none",
 };
 const titleStyle = {
   margin: "0 0 8px",

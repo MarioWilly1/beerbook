@@ -152,6 +152,10 @@
         "unhide":      "Nicht mehr verbergen"
       }
     },
+    "account": {
+      "sectionTitle": "Konto",
+      "deleteBtn":    "Mein Konto löschen"
+    },
     "prefs": {
       "audioTitle":    "Soundeffekte",
       "audioOn":       "Klirrton beim Speichern · Akkord beim Aufstieg · Ton beim Freischalten.",
@@ -162,6 +166,25 @@
       "onboardingTitle": "RiBeers-Einführung",
       "onboardingBtn":   "🎬 Einführung erneut ansehen"
     }
+  },
+  "deleteAccount": {
+    "title":              "Mein Konto löschen",
+    "intro":              "Das wird gelöscht:",
+    "bullet1":             "Dein Profil: Benutzername, Avatar, Biografie und Einstellungen.",
+    "bullet2":             "Dein Notizbuch: alle erfassten Biere, Verkostungen, Notizen und Bewertungen.",
+    "bullet3":             "Die von dir hochgeladenen Fotos (von Bieren, Gläsern und deinem Avatar).",
+    "bullet4":             "Deine Chatnachrichten und privaten Unterhaltungen.",
+    "bullet5":             "Deine soziale Aktivität: Freunde, Anfragen, Reaktionen und Stories.",
+    "bullet6":             "Deine Erfolge, Abzeichen, abgeschlossenen Herausforderungen und kosmetischen Objekte (Rahmen, Tags).",
+    "cannotUndo":          "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "confirmWord":         "LÖSCHEN",
+    "confirmInstruction":  "Tippe {{word}} ein, um zu bestätigen",
+    "inputPlaceholder":    "LÖSCHEN",
+    "finalBtn":            "Endgültig löschen",
+    "finalBtnLoading":     "Wird gelöscht...",
+    "cancelBtn":           "Abbrechen",
+    "errorToast":          "Konto konnte nicht gelöscht werden. Versuch es erneut oder schreib uns an ribeers.app@gmail.com",
+    "successBanner":       "Dein Konto wurde gelöscht"
   },
   "logros": {
     "loading":             "Erfolge werden geladen...",
@@ -259,6 +282,7 @@
     "sendMessage":         "Nachricht"
   },
   "profile": {
+    "pageTitle":           "Profil",
     "loading":             "Profil wird geladen...",
     "notFound":            "Profil nicht gefunden.",
     "statBeers":           "Biere",
@@ -270,7 +294,8 @@
     "statAchievements":    "Erfolge",
     "statAchievementsSub": "freigeschaltet",
     "xpToNextLevel":       "{{current}}/{{needed}} XP → Stufe {{next}}",
-    "verifiedEntriesLabel":    "Verifizierte Einträge",
+    "galleryLabelSelf":        "Meine Galerie",
+    "galleryLabelOther":       "Galerie",
     "seeMoreEntries":          "Mehr anzeigen (+{{count}})",
     "recentAchievementsLabel": "Neueste Erfolge",
     "seeAllAchievements":      "Alle anzeigen ({{unlocked}}/{{total}})",

@@ -152,6 +152,10 @@
         "unhide":      "Stop hiding"
       }
     },
+    "account": {
+      "sectionTitle": "Account",
+      "deleteBtn":    "Delete my account"
+    },
     "prefs": {
       "audioTitle":    "Sound effects",
       "audioOn":       "Glass clink when saving · chord on level up · tone on achievement unlock.",
@@ -162,6 +166,25 @@
       "onboardingTitle": "RiBeers introduction",
       "onboardingBtn":   "🎬 Watch the intro again"
     }
+  },
+  "deleteAccount": {
+    "title":              "Delete my account",
+    "intro":              "Here's what's going to be deleted:",
+    "bullet1":             "Your profile: username, avatar, bio and preferences.",
+    "bullet2":             "Your notebook: every beer logged, tastings, notes and ratings.",
+    "bullet3":             "The photos you've uploaded (of beers, glasses and your avatar).",
+    "bullet4":             "Your chat messages and private conversations.",
+    "bullet5":             "Your social activity: friends, requests, reactions and stories.",
+    "bullet6":             "Your achievements, badges, completed challenges and cosmetic items (frames, tags).",
+    "cannotUndo":          "This action cannot be undone.",
+    "confirmWord":         "DELETE",
+    "confirmInstruction":  "Type {{word}} to confirm",
+    "inputPlaceholder":    "DELETE",
+    "finalBtn":            "Delete permanently",
+    "finalBtnLoading":     "Deleting...",
+    "cancelBtn":           "Cancel",
+    "errorToast":          "Couldn't delete your account. Please try again or email us at ribeers.app@gmail.com",
+    "successBanner":       "Your account has been deleted"
   },
   "logros": {
     "loading":             "Loading achievements...",
@@ -259,6 +282,7 @@
     "sendMessage":         "Message"
   },
   "profile": {
+    "pageTitle":           "Profile",
     "loading":             "Loading profile...",
     "notFound":            "Profile not found.",
     "statBeers":           "Beers",
@@ -270,7 +294,8 @@
     "statAchievements":    "Achievements",
     "statAchievementsSub": "unlocked",
     "xpToNextLevel":       "{{current}}/{{needed}} XP → Lv. {{next}}",
-    "verifiedEntriesLabel":    "Verified entries",
+    "galleryLabelSelf":        "My gallery",
+    "galleryLabelOther":       "Gallery",
     "seeMoreEntries":          "See more (+{{count}})",
     "recentAchievementsLabel": "Recent achievements",
     "seeAllAchievements":      "See all ({{unlocked}}/{{total}})",

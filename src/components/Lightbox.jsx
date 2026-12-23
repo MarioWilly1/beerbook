@@ -35,7 +35,14 @@ const Lightbox = ({ src, alt = "", onClose, caption }) => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        zIndex: 9999,
+        // L1 — antes 9999: se pintaba DEBAJO de las hojas a pantalla completa
+        // que ya usan 100000+ (BeerFilters, DualPhotoVerification,
+        // QuickRegisterModal, PickerSheet, el sheet de galería completa de
+        // ProfilePage.js...), así que tocar una foto ahí no hacía nada
+        // visible — el Lightbox SÍ se montaba, solo quedaba tapado. Por
+        // encima de todo eso pero por debajo de ConfirmModal (200000, que
+        // debe poder interrumpir cualquier cosa, Lightbox incluido).
+        zIndex: 150000,
         padding: 20,
       }}
     >

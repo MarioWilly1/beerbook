@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Capacitor } from "@capacitor/core";
 import { supabase } from "../services/supabase";
 import { RAREZA_BADGE } from "../utils/rareza";
 import { ACHIEVEMENTS } from "../utils/achievements";
@@ -71,9 +72,14 @@ const TiendaPage = () => {
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ margin: 0, color: "#f0e4cc", display: "flex", alignItems: "center", gap: 8 }}>
-          <TagIcon size={22} /> {t("shop.title")}
-        </h1>
+        {/* L3: en nativo el título ya vive en la cabecera fija con flecha
+            de atrás (ver NativeShell.js) — mismo criterio que
+            Configuracion.js, solo se queda para web. */}
+        {!Capacitor.isNativePlatform() && (
+          <h1 style={{ margin: 0, color: "#f0e4cc", display: "flex", alignItems: "center", gap: 8 }}>
+            <TagIcon size={22} /> {t("shop.title")}
+          </h1>
+        )}
         <div style={{
           display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
           borderRadius: 999, background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.3)",

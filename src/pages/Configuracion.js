@@ -13,6 +13,7 @@ import HiddenEntriesManager from "../components/HiddenEntriesManager";
 import HideEntryPicker from "../components/HideEntryPicker";
 import HideEntryModal from "../components/HideEntryModal";
 import ConfirmModal from "../components/ConfirmModal";
+import DeleteAccountModal from "../components/DeleteAccountModal";
 import Onboarding from "../components/Onboarding";
 import SuggestBeerModal from "../components/SuggestBeerModal";
 import SuggestGlassModal from "../components/SuggestGlassModal";
@@ -92,6 +93,7 @@ const Configuracion = ({ onProfileChange }) => {
   // I2: confirmación antes de pasar a privado (sale del ranking global) —
   // el interruptor de "Aparecer en el ranking" NO se toca hasta confirmar.
   const [showPrivateConfirm, setShowPrivateConfirm] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [soundsOn, setSoundsOn]             = useState(
     localStorage.getItem("sounds_enabled") === "true"
   );
@@ -619,6 +621,21 @@ const Configuracion = ({ onProfileChange }) => {
       {/* Tab: Ayuda y Soporte */}
       {tab === "ayuda" && session && <SupportTab session={session} t={t} />}
 
+      {/* K1 — Zona de peligro: fija al final, siempre visible sin importar
+          la pestaña activa (mismo criterio que el link legal de abajo). */}
+      {session && (
+        <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid #2e2215" }}>
+          <p style={dangerSectionLabelStyle}>{t("settings.account.sectionTitle")}</p>
+          <button onClick={() => setShowDeleteAccount(true)} style={deleteAccountBtnStyle}>
+            {t("settings.account.deleteBtn")}
+          </button>
+        </div>
+      )}
+
+      {showDeleteAccount && (
+        <DeleteAccountModal userId={session.user.id} onClose={() => setShowDeleteAccount(false)} />
+      )}
+
       {/* Ítem fijo, siempre visible sin importar la pestaña activa */}
       <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid #2e2215", textAlign: "center" }}>
         <Link to="/legal" style={{ fontSize: 12, color: "#9a7d62", textDecoration: "underline" }}>
@@ -655,6 +672,17 @@ const Configuracion = ({ onProfileChange }) => {
 const labelStyle = {
   display: "block", fontSize: 12, fontWeight: 700, color: "#9a7d62",
   textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: 6,
+};
+// K1 — "Borrar mi cuenta": rojo suave, no llamativo (a pedido explícito),
+// nunca el tono de alarma fuerte que sí usa el botón final del modal.
+const dangerSectionLabelStyle = {
+  fontSize: 12, fontWeight: 700, color: "#9a7d62",
+  textTransform: "uppercase", letterSpacing: "0.4px", margin: "0 0 10px",
+};
+const deleteAccountBtnStyle = {
+  minHeight: 44, padding: "0 18px", borderRadius: 10,
+  border: "1px solid rgba(192,57,43,0.3)", background: "rgba(192,57,43,0.08)",
+  color: "#c08177", fontWeight: 600, fontSize: 14, cursor: "pointer",
 };
 const hintInlineStyle = {
   fontWeight: 400, textTransform: "none", letterSpacing: 0,

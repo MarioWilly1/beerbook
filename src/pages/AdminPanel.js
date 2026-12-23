@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
 import { slugify } from "../utils/slugify";
@@ -1591,9 +1592,14 @@ const AdminPanel = ({ profile }) => {
 
   return (
     <div style={{ maxWidth: 700, margin: "0 auto" }}>
-      <h2 style={{ margin: "0 0 4px", fontFamily: "'Playfair Display', serif", color: "#f0e4cc" }}>
-        🔧 {t("admin.title")}
-      </h2>
+      {/* L3: en nativo el título ya vive en la cabecera fija con flecha de
+          atrás (ver NativeShell.js) — mismo criterio que Configuracion.js,
+          solo se queda para web. */}
+      {!Capacitor.isNativePlatform() && (
+        <h2 style={{ margin: "0 0 4px", fontFamily: "'Playfair Display', serif", color: "#f0e4cc" }}>
+          🔧 {t("admin.title")}
+        </h2>
+      )}
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>{t("admin.subtitle")}</p>
 
       {/* Tabs */}

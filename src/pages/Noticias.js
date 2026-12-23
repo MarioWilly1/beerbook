@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Capacitor } from "@capacitor/core";
 import { LinkExternalIcon } from "@primer/octicons-react";
 import { supabase } from "../services/supabase";
 import InlineError from "../components/InlineError";
@@ -73,7 +74,13 @@ const Noticias = () => {
 
   return (
     <div>
-      <h2 style={{ margin: "0 0 4px" }}>📣 {t("noticias.title")}</h2>
+      {/* L3: en nativo el título ya vive en la cabecera fija (SectionHeader
+          con flecha de atrás, ver NativeShell.js) — este h2 solo se queda
+          para web, que llega acá como sub-pestaña de Taberna sin esa
+          cabecera (ver Social.js, mismo criterio que Configuracion.js). */}
+      {!Capacitor.isNativePlatform() && (
+        <h2 style={{ margin: "0 0 4px" }}>📣 {t("noticias.title")}</h2>
+      )}
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>
         {t("noticias.subtitle")}
       </p>

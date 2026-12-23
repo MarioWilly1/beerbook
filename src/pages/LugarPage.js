@@ -1,9 +1,10 @@
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLugar } from "../hooks/useLugar";
 import Avatar from "../components/Avatar";
-import { LinkExternalIcon } from "@primer/octicons-react";
+import { LinkExternalIcon, ArrowLeftIcon } from "@primer/octicons-react";
+import { resolveBack } from "../utils/navigateBack";
 
 // Indicador de rango de precio estilo Google Maps — umbrales en € para
 // una caña/pinta de cerveza en un bar (España).
@@ -121,11 +122,26 @@ const LugarPage = () => {
   );
 };
 
-const TopBar = () => (
-  <div style={topBarStyle}>
-    <Link to="/" style={brandLinkStyle}>🍺 RiBeers</Link>
-  </div>
-);
+// L3: página pública (fuera de NativeShell, igual con sesión iniciada — ver
+// el branch de rutas públicas en NativeApp.jsx) sin barra inferior ni
+// cabecera nativa — antes solo tenía el link a "/" de marca, sin una
+// flecha de atrás real ≥44px.
+const TopBar = () => {
+  const navigate = useNavigate();
+  return (
+    <div style={topBarStyle}>
+      <button
+        type="button"
+        onClick={() => resolveBack(navigate, "/")}
+        aria-label="Atrás"
+        style={backBtnStyle}
+      >
+        <ArrowLeftIcon size={20} />
+      </button>
+      <Link to="/" style={brandLinkStyle}>🍺 RiBeers</Link>
+    </div>
+  );
+};
 
 const BeerRow = ({ beer }) => (
   <div style={beerRowStyle}>
@@ -161,9 +177,15 @@ const pageStyle = {
 };
 
 const topBarStyle = {
+  display: "flex", alignItems: "center", gap: 10,
   background:   "#1c1409",
   borderBottom: "1px solid #2e2215",
-  padding:      "14px 24px",
+  padding:      "calc(14px + env(safe-area-inset-top, 0px)) 16px 14px",
+};
+const backBtnStyle = {
+  width: 44, height: 44, flexShrink: 0, marginLeft: -10,
+  display: "flex", alignItems: "center", justifyContent: "center",
+  background: "none", border: "none", color: "#d4af37", cursor: "pointer", padding: 0,
 };
 
 const brandLinkStyle = {

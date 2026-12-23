@@ -414,7 +414,7 @@ const ProfilePage = () => {
           {verifiedEntries.length > 0 && (
             <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
               <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
-                {t("profile.verifiedEntriesLabel")} ({verifiedEntries.length})
+                {t(isSelf ? "profile.galleryLabelSelf" : "profile.galleryLabelOther")} ({verifiedEntries.length})
               </p>
               {/* D5a: solo las 3 últimas en una fila, + un 4.º hueco "Ver
                   más (N)" que abre la cuadrícula completa a pantalla
@@ -589,14 +589,14 @@ const EntryThumb = ({ entry, onZoom, onReport, reportLabel }) => (
   </div>
 );
 
-// ── D5a: vista completa (sheet a pantalla completa) de todas las entradas verificadas ──
+// ── D5a: vista completa (sheet a pantalla completa) de toda la galería ──
 const EntriesGallerySheet = ({ entries, isSelf, currentUserId, username, userId, t, onZoom, onReport, onClose }) => {
   useBackClose(onClose);
   return (
   <div style={fullSheetOverlayStyle} onClick={onClose}>
     <div style={fullSheetPanelStyle} onClick={(e) => e.stopPropagation()}>
       <div style={fullSheetHeaderStyle}>
-        <span style={fullSheetTitleStyle}>{t("profile.verifiedEntriesLabel")} ({entries.length})</span>
+        <span style={fullSheetTitleStyle}>{t(isSelf ? "profile.galleryLabelSelf" : "profile.galleryLabelOther")} ({entries.length})</span>
         <button onClick={onClose} style={fullSheetCloseBtnStyle} aria-label={t("common.close")}>
           <XIcon size={20} />
         </button>

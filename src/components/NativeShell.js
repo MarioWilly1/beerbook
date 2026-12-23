@@ -10,6 +10,7 @@ import { useTotalUnread } from "../hooks/useTotalUnread";
 import { useBackClose } from "../hooks/useBackClose";
 import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import { consumeBack } from "../utils/backHandlerStack";
+import { resolveBack } from "../utils/navigateBack";
 import { emitActiveTabTapped } from "../utils/tabTapReset";
 import NativeSwipeTabs from "./NativeSwipeTabs";
 import QuickRegisterModal from "./QuickRegisterModal";
@@ -56,15 +57,33 @@ const HEADER_META = {
   "/feed":       { titleKey: "nativeNav.tavern",  subtitleKey: "nativeHeader.tavernSubtitle" },
   "/perfil-app": { titleKey: "nativeNav.profile", subtitleKey: "nativeHeader.profileSubtitle", hasSettings: true },
 };
-// E4b: mismo SectionHeader, variante con flecha de atrás (onBack) en vez del
-// logo, para pantallas secundarias con un título suelto parecido. Por ahora
-// solo Ranking y Configuración (pedido explícito) — el resto (Logros,
-// Tienda, Noticias, Historia, perfil ajeno, chat 1-a-1, admin) se queda con
-// la marca genérica hasta que se confirme que encaja igual de bien.
+// E4b/L3: mismo SectionHeader, variante con flecha de atrás (onBack) en vez
+// del logo, para TODAS las pantallas secundarias (antes solo Ranking y
+// Configuración; el resto —Logros, Tienda, Noticias, Historia, Amigos,
+// Chat, perfil ajeno, admin— se quedaba con la marca genérica sin forma de
+// volver más que el gesto/botón físico de Android). `rootFallback` es la
+// pestaña raíz a la que ir si esta pantalla se abrió directo (deep link,
+// sin historial propio en este WebView) — ver resolveBack() más abajo.
 const SECONDARY_HEADER_META = {
-  "/ranking":       { titleKey: "ranking.title" },
-  "/configuracion": { titleKey: "settings.pageTitle" },
+  "/ranking":        { titleKey: "ranking.title",      rootFallback: "/perfil-app" },
+  "/configuracion":  { titleKey: "settings.pageTitle",  rootFallback: "/perfil-app" },
+  "/logros":         { titleKey: "nav.achievements",    rootFallback: "/perfil-app" },
+  "/tienda":         { titleKey: "nav.shop",            rootFallback: "/perfil-app" },
+  "/noticias":       { titleKey: "nav.tabNoticias",     rootFallback: "/perfil-app" },
+  "/sobre-nosotros": { titleKey: "nav.about",           rootFallback: "/perfil-app" },
+  "/admin":          { titleKey: "nav.admin",           rootFallback: "/perfil-app" },
+  "/amigos":         { titleKey: "nav.friends",         rootFallback: "/feed" },
+  "/chats":          { titleKey: "nav.tabChat",         rootFallback: "/feed" },
 };
+// Perfil ajeno (/perfil/:userId) — título dinámico (el nombre ya se ve
+// grande en la propia tarjeta de abajo, acá basta un título genérico), así
+// que no entra en el objeto de arriba (clave exacta por pathname, esto es
+// un prefijo con parámetro).
+function getSecondaryHeaderMeta(pathname) {
+  if (SECONDARY_HEADER_META[pathname]) return SECONDARY_HEADER_META[pathname];
+  if (pathname.startsWith("/perfil/")) return { titleKey: "profile.pageTitle", rootFallback: "/feed" };
+  return null;
+}
 // C1: Taberna (Social.js) ya NO anida su propio NativeSwipeTabs
 // (Feed/Amigos/Chat ahora cambian solo por toque, no por deslizamiento)
 // — ya no hace falta dejarla sin el padding horizontal de esta slide.
@@ -137,6 +156,7 @@ const NativeShell = ({ children, session, profile }) => {
   const hideTabBar = (keyboardOpen && location.pathname === "/") || inConversation;
 
   const isMainTab = TAB_PATHS.includes(location.pathname);
+  const secondaryMeta = !isMainTab ? getSecondaryHeaderMeta(location.pathname) : null;
 
   // Botón Atrás físico de Android — comportamiento estándar de la
   // plataforma, no el que regalaba el WebView por defecto (pop() de
@@ -203,15 +223,15 @@ const NativeShell = ({ children, session, profile }) => {
             onClick: () => navigate("/configuracion"),
           } : undefined}
         />
-      ) : SECONDARY_HEADER_META[location.pathname] ? (
+      ) : secondaryMeta ? (
         <SectionHeader
-          title={t(SECONDARY_HEADER_META[location.pathname].titleKey)}
-          onBack={() => navigate(-1)}
+          title={t(secondaryMeta.titleKey)}
+          onBack={() => resolveBack(navigate, secondaryMeta.rootFallback)}
         />
       ) : (
-        // El resto de pantallas secundarias (Logros, Tienda, Noticias,
-        // Historia, perfil ajeno, chat 1-a-1, admin): se quedan con la
-        // marca genérica de siempre — no tocamos su propio título interno.
+        // Chat 1-a-1 (/chats/:id): tiene su propia cabecera completa (avatar
+        // + nombre + flecha, ver ChatPage.js) montada DEBAJO de esta — se
+        // deja la marca genérica acá, no un segundo título duplicado.
         <header style={headerStyle}>
           <span style={brandWrapStyle}>
             <img src={logo192Fallback} alt="" style={logoStyle} />

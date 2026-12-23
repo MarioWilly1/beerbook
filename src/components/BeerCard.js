@@ -16,12 +16,11 @@ import Lightbox from "./Lightbox";
 import BeerInfoModal from "./BeerInfoModal";
 import LocationPicker from "./LocationPicker";
 import VolumeSelector from "./VolumeSelector";
-import { RAREZA_COLECCIONABLE } from "../utils/rareza";
+import { RAREZA_COLECCIONABLE, RAREZA_BADGE } from "../utils/rareza";
 import DualPhotoVerification from "./DualPhotoVerification";
-import { CheckIcon, XIcon, ShieldCheckIcon, DeviceCameraIcon, InfoIcon } from "@primer/octicons-react";
+import { CheckIcon, XIcon, ShieldCheckIcon, DeviceCameraIcon, InfoIcon, ChevronDownIcon, ChevronUpIcon, TrashIcon, BeakerIcon } from "@primer/octicons-react";
 import RarityChip from "./ui/RarityChip";
-
-const RATING_OPTIONS = ["", 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+import RatingStars from "./ui/RatingStars";
 
 const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrending, autoOpen, onAutoOpened }) => {
   const { t, i18n } = useTranslation();
@@ -53,6 +52,7 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
       ? { lat: myBeerData.location_lat, lng: myBeerData.location_lng, name: myBeerData.location_name, isPublic: myBeerData.location_public ?? true, price: myBeerData.price_paid ?? null }
       : null
   );
+  const [showMore,   setShowMore]  = useState(false);
   const [saving,     setSaving]    = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
   // Derechos de imagen: solo aplica cuando el lightbox muestra la foto del
@@ -109,6 +109,8 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
     setShowDualVerify(false);
   };
 
+  const hasPhoto = !!(beer.foto_thumb_url || beer.foto_url);
+  const rarezaStyle = RAREZA_BADGE[beer.rareza] || RAREZA_BADGE.comun;
   const isColeccionable = beer.es_edicion_especial || RAREZA_COLECCIONABLE.has(beer.rareza);
   const collectionBonus = (!isInMyBeers && isColeccionable) ? 20 : 0;
   const xpPreview  = isInMyBeers ? 0 : computeEntryXP({ rating, comment, photo: photoUrl }) + collectionBonus;
@@ -192,18 +194,32 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           hacia la ficha (BeerInfoModal, que también tiene el botón de
           mapa de origen). */}
       <div
-        onClick={(e) => { e.stopPropagation(); setLightboxCaption(t("beerInfo.imageRights")); setLightboxSrc(beer.foto_url || beer.foto_thumb_url); }}
+        onClick={hasPhoto ? (e) => { e.stopPropagation(); setLightboxCaption(t("beerInfo.imageRights")); setLightboxSrc(beer.foto_url || beer.foto_thumb_url); } : undefined}
         style={{
           position: "relative", aspectRatio: "4/5", borderRadius: "8px",
-          background: "#0a080e", overflow: "hidden", cursor: "zoom-in",
+          background: "#0a080e", overflow: "hidden", cursor: hasPhoto ? "zoom-in" : "default",
         }}
       >
-        <img
-          src={beer.foto_thumb_url || beer.foto_url}
-          alt={beer.nombre}
-          loading="lazy"
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
+        {hasPhoto ? (
+          <img
+            src={beer.foto_thumb_url || beer.foto_url}
+            alt={beer.nombre}
+            loading="lazy"
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        ) : (
+          // F2b: 36 cervezas nuevas entraron sin foto (Mario las sube
+          // después) — antes esto era un <img src=""> roto (icono de
+          // imagen rota del navegador + el alt superpuesto). Placeholder
+          // de línea con el color de la rareza, nada clicable (no hay
+          // nada que ampliar).
+          <div style={{
+            width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
+            background: rarezaStyle.bg, color: rarezaStyle.color,
+          }}>
+            <BeakerIcon size={36} />
+          </div>
+        )}
         {isTrending && (
           <span style={{
             position: "absolute", top: 6, right: 6,
@@ -304,17 +320,23 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
 
       <Lightbox src={lightboxSrc} alt={beer.nombre} caption={lightboxCaption} onClose={() => setLightboxSrc(null)} />
 
-      {/* ── Detalle: overlay flotante, no empuja el grid (Spotify/Untappd) ── */}
+      {/* ── Detalle: overlay flotante, no empuja el grid (Spotify/Untappd) ──
+          D3: formulario corto — cabecera compacta, puntuación en una fila
+          táctil (RatingStars), cantidad en un único PickerSheet (ver
+          VolumeSelector), foto en una línea, ubicación en una línea
+          (LocationPicker), y comentario plegado bajo "Más detalles". Botón
+          principal fijo al fondo del panel (fuera del área con scroll). */}
       {expanded && ReactDOM.createPortal(
         <div style={overlayStyle} onClick={() => setExpanded(false)}>
         <div style={modalPanelStyle} onClick={(e) => e.stopPropagation()}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
+          <div style={modalScrollStyle}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 14 }}>
             {beer.foto_url && (
               <img
                 src={beer.foto_url}
                 alt={beer.nombre}
                 loading="lazy"
-                style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
+                style={{ width: 48, height: 48, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
               />
             )}
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -334,45 +356,20 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
           </div>
 
           <div style={fieldStyle}>
+            <label style={labelStyle}>
+              {t("beerform.ratingLabel")} <XpBadge xp={XP_VALUES.RATING} />
+            </label>
+            <RatingStars value={rating} onChange={(v) => setRating(v)} />
+          </div>
+
+          <div style={fieldStyle}>
             <VolumeSelector value={cantidadMl} onChange={setCantidadMl} />
           </div>
 
           <div style={fieldStyle}>
             <label style={labelStyle}>
-              {t("beerform.ratingLabel")} ⭐ <XpBadge xp={XP_VALUES.RATING} />
-            </label>
-            <select value={rating} onChange={(e) => setRating(e.target.value)} style={inputStyle}>
-              {RATING_OPTIONS.map((v) => (
-                <option key={v} value={v}>
-                  {v === "" ? t("beerform.noRating") : `${v} / 5`}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div style={fieldStyle}>
-            <label style={labelStyle}>
-              {t("beerform.commentLabel")} <XpBadge xp={XP_VALUES.COMMENT} />
-            </label>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value.slice(0, 400))}
-              rows={2}
-              maxLength={400}
-              placeholder={t("beerform.commentPlaceholder")}
-              style={{ ...inputStyle, resize: "none" }}
-              spellCheck="true"
-              autoCorrect="on"
-              autoCapitalize="sentences"
-            />
-            <div style={{ fontSize: 10, color: comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
-              {comment.length}/400
-            </div>
-          </div>
-
-          <div style={fieldStyle}>
-            <label style={labelStyle}>
               {t("beerform.photoLabel")} <XpBadge xp={XP_VALUES.PHOTO} />
+              {!photoUrl && <span style={requiredHintStyle}>{t("beerform.photoRequiredHint")}</span>}
             </label>
             <input
               ref={fileInputRef}
@@ -384,38 +381,33 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             {uploadErr && (
               <p style={{ margin: "0 0 6px", fontSize: 11, color: "#c07a3f" }}>{uploadErr}</p>
             )}
-            {photoUrl ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              {photoUrl ? (
                 <img
                   src={photoUrl} alt="Tu foto"
                   loading="lazy"
                   style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", cursor: "pointer", flexShrink: 0 }}
                   onClick={() => { setLightboxCaption(null); setLightboxSrc(photoUrl); }}
                 />
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    style={{ ...photoBtnStyle, opacity: uploading ? 0.6 : 1 }}
-                  >
-                    {uploading ? t("beerform.uploading") : t("beerform.changePhotoBtn")}
-                  </button>
-                  <button type="button" onClick={handleRemovePhoto} style={clearPhotoBtnStyle}>
-                    {t("beerform.removePhotoBtn")}
-                  </button>
+              ) : (
+                <div style={photoPlaceholderStyle}>
+                  <DeviceCameraIcon size={20} />
                 </div>
-              </div>
-            ) : (
+              )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                style={{ ...photoBtnStyle, width: "100%", opacity: uploading ? 0.6 : 1 }}
+                style={{ ...photoRowBtnStyle, opacity: uploading ? 0.6 : 1 }}
               >
-                {uploading ? t("beerform.uploading") : t("beerform.uploadPhotoBtn")}
+                {uploading ? t("beerform.uploading") : (photoUrl ? t("beerform.changePhotoBtn") : t("beerform.uploadPhotoBtn"))}
               </button>
-            )}
+              {photoUrl && (
+                <button type="button" onClick={handleRemovePhoto} aria-label={t("beerform.removePhotoBtn")} style={clearPhotoBtnStyle}>
+                  <TrashIcon size={14} />
+                </button>
+              )}
+            </div>
           </div>
 
           <div style={fieldStyle}>
@@ -443,21 +435,59 @@ const BeerCard = ({ beer, myBeerData, onSaved, isInMyBeers, onVerMapa, isTrendin
             />
           )}
 
-          <LocationPicker value={location} onChange={setLocation} />
+          <div style={fieldStyle}>
+            <LocationPicker value={location} onChange={setLocation} />
+          </div>
 
-          {isComplete && (
-            <div style={bonusBannerStyle}>
-              🎯 {t("beerform.bonusComplete", { xp: XP_VALUES.COMPLETE_BONUS })}
+          <button
+            type="button"
+            onClick={() => setShowMore((v) => !v)}
+            style={moreDetailsBtnStyle}
+          >
+            <span>{t("beerform.moreDetailsLabel")}</span>
+            {showMore ? <ChevronUpIcon size={16} /> : <ChevronDownIcon size={16} />}
+          </button>
+
+          {showMore && (
+            <div style={fieldStyle}>
+              <label style={labelStyle}>
+                {t("beerform.commentLabel")} <XpBadge xp={XP_VALUES.COMMENT} />
+              </label>
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value.slice(0, 400))}
+                rows={2}
+                maxLength={400}
+                placeholder={t("beerform.commentPlaceholder")}
+                style={{ ...inputStyle, resize: "none" }}
+                spellCheck="true"
+                autoCorrect="on"
+                autoCapitalize="sentences"
+              />
+              <div style={{ fontSize: 10, color: comment.length >= 360 ? "#e06c5a" : "#9a7d62", textAlign: "right", marginTop: 3 }}>
+                {comment.length}/400
+              </div>
             </div>
           )}
 
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            style={{ ...saveBtn, opacity: saving ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
-          >
-            {saving ? t("beerform.saving") : (<><CheckIcon size={14} /> {t("beerform.saveBtn", { xp: xpPreview })}</>)}
-          </button>
+          {isComplete && (
+            <div style={bonusBannerStyle}>
+              {t("beerform.bonusComplete", { xp: XP_VALUES.COMPLETE_BONUS })}
+            </div>
+          )}
+          </div>
+
+          <div style={stickyFooterStyle}>
+            <button
+              onClick={handleSave}
+              disabled={saving || (!isInMyBeers && !photoUrl.trim())}
+              style={{ ...saveBtn, opacity: (saving || (!isInMyBeers && !photoUrl.trim())) ? 0.5 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+            >
+              {saving
+                ? t("beerform.saving")
+                : (<><CheckIcon size={14} /> {t(isInMyBeers ? "beerform.saveBtn" : "beerform.registerBtn", { xp: xpPreview })}</>)}
+            </button>
+          </div>
         </div>
         </div>,
         document.body
@@ -480,8 +510,19 @@ const labelStyle       = { display: "block", fontSize: "11px", fontWeight: "600"
 const inputStyle       = { width: "100%", padding: "6px 8px", border: "1px solid #2e2215", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box", background: "#2a1e0f", color: "#f0e4cc" };
 const bonusBannerStyle = { background: "rgba(212,175,55,0.10)", border: "1px solid rgba(212,175,55,0.3)", borderRadius: "6px", padding: "6px 10px", fontSize: "11px", color: "#d4af37", fontWeight: "600", marginBottom: "8px" };
 const saveBtn          = { width: "100%", padding: "10px", borderRadius: "8px", border: "none", background: "#d4af37", color: "#0d0a06", fontWeight: "700", fontSize: "13px", cursor: "pointer", marginTop: "4px" };
-const photoBtnStyle      = { padding: "8px 12px", background: "#1c1409", border: "1.5px dashed #3a2e20", borderRadius: 8, fontSize: 13, color: "#9a7d62", cursor: "pointer", fontWeight: 600, textAlign: "center" };
-const clearPhotoBtnStyle = { padding: "6px 10px", background: "#2a0a0a", border: "1px solid #8b2020", borderRadius: 6, color: "#c07a3f", cursor: "pointer", fontSize: 12 };
+const photoRowBtnStyle  = { flex: 1, height: 44, padding: "0 14px", background: "#16110a", border: "1px solid #2e2215", borderRadius: 10, fontSize: 13, color: "#9a7d62", cursor: "pointer", fontWeight: 600, textAlign: "left" };
+const photoPlaceholderStyle = {
+  width: 56, height: 56, borderRadius: 8, flexShrink: 0,
+  background: "#16110a", border: "1.5px dashed #3a2e20",
+  display: "flex", alignItems: "center", justifyContent: "center", color: "#6b4f32",
+};
+const clearPhotoBtnStyle = { width: 44, height: 44, flexShrink: 0, background: "#2a0a0a", border: "1px solid #8b2020", borderRadius: 10, color: "#c07a3f", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
+const requiredHintStyle = { marginLeft: 6, fontSize: 10, color: "#c07a3f", textTransform: "none", fontWeight: 600 };
+const moreDetailsBtnStyle = {
+  width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+  background: "none", border: "none", borderTop: "1px solid #2e2215", borderBottom: "1px solid #2e2215",
+  padding: "10px 2px", margin: "4px 0 8px", color: "#9a7d62", fontSize: 13, fontWeight: 600, cursor: "pointer",
+};
 const reinforcedBtnStyle = { width: "100%", padding: "9px 12px", background: "rgba(163,102,232,0.08)", border: "1.5px dashed rgba(163,102,232,0.4)", borderRadius: 8, fontSize: 12, color: "#a366e8", cursor: "pointer", fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 };
 const reinforcedBadgeStyle = { padding: "9px 12px", background: "rgba(163,102,232,0.1)", border: "1px solid rgba(163,102,232,0.3)", borderRadius: 8, fontSize: 12, color: "#a366e8", fontWeight: 700, display: "flex", alignItems: "center", gap: 6 };
 
@@ -494,8 +535,18 @@ const overlayStyle = {
 };
 const modalPanelStyle = {
   background: "#1c1409", border: "1px solid #2e2215", borderRadius: 16,
-  padding: "20px 18px 22px", width: "100%", maxWidth: 420, maxHeight: "85dvh",
-  overflowY: "auto", boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
+  width: "100%", maxWidth: 420, maxHeight: "85dvh",
+  display: "flex", flexDirection: "column",
+  boxShadow: "0 8px 40px rgba(0,0,0,0.6)", overflow: "hidden",
+};
+// D3: el botón principal queda fuera del área con scroll, así se ve
+// siempre "pegado" al fondo del panel sin tapar contenido ni taparse con
+// el teclado (el panel entero usa dvh, se encoge con el teclado en vez de
+// quedar cubierto).
+const modalScrollStyle = { padding: "20px 18px 4px", overflowY: "auto", flex: 1 };
+const stickyFooterStyle = {
+  padding: "10px 18px calc(14px + env(safe-area-inset-bottom, 0px))",
+  borderTop: "1px solid #2e2215", flexShrink: 0,
 };
 const modalCloseBtnStyle = {
   background: "none", border: "none", color: "rgba(240,228,204,0.5)",

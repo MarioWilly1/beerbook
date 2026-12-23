@@ -10,6 +10,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { supabase } from "../services/supabase";
 import { STYLE_KEYWORDS, normalizeStr } from "../utils/styleCategories";
 import { GrabberIcon, XIcon, PencilIcon, PlusIcon } from "@primer/octicons-react";
+import Lightbox from "./Lightbox";
 
 const MAX_PER_CATEGORY = 10;
 
@@ -200,6 +201,7 @@ const TopTierSection = ({ userId, isSelf }) => {
   const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -266,20 +268,37 @@ const TopTierSection = ({ userId, isSelf }) => {
               <p style={{ fontSize: 11, fontWeight: 700, color: "#d4af37", margin: "0 0 8px" }}>
                 {cat === "global" ? t("topTier.categoryGlobal") : cat}
               </p>
-              <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
+              {/* D2a: el badge de rango sobresale 6px a la izq/arriba de la
+                  miniatura (position absolute, offset negativo) — sin
+                  padding propio, la fila con overflowX:auto se lo comía en
+                  la primera tarjeta (su borde izquierdo coincide con el
+                  límite del contenedor con scroll). Padding explícito en
+                  la fila para que el badge entero quede siempre visible. */}
+              <div style={{ display: "flex", gap: 12, overflowX: "auto", padding: "6px 4px 4px 8px" }}>
                 {rows.map((row, i) => (
                   <div key={row.beer_id} style={{ flexShrink: 0, width: 72, textAlign: "center" }}>
                     <div style={{ position: "relative" }}>
-                      <img src={row.foto_url} alt={row.nombre} title={row.nombre} style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 10, border: "1px solid #2e2215" }} />
+                      <img
+                        src={row.foto_thumb_url || row.foto_url}
+                        alt={row.nombre}
+                        title={row.nombre}
+                        onClick={() => setLightboxSrc(row.foto_url)}
+                        style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 10, border: "1px solid #2e2215", cursor: "zoom-in", display: "block" }}
+                      />
                       <span style={{
                         position: "absolute", top: -6, left: -6, width: 20, height: 20, borderRadius: "50%",
                         background: "#d4af37", color: "#0d0a06", fontSize: 11, fontWeight: 700,
                         display: "flex", alignItems: "center", justifyContent: "center",
+                        boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
                       }}>
                         {i + 1}
                       </span>
                     </div>
-                    <p style={{ fontSize: 10, color: "#9a7d62", margin: "4px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <p style={{
+                      fontSize: 10, color: "#9a7d62", margin: "4px 0 0", lineHeight: 1.3,
+                      display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+                      overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
+                    }}>
                       {row.nombre}
                     </p>
                   </div>
@@ -288,6 +307,8 @@ const TopTierSection = ({ userId, isSelf }) => {
             </div>
           ))
       )}
+
+      <Lightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
 
       {editing && (
         <TopTierEditModal

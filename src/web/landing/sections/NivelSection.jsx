@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from "../../../hooks/usePrefersReducedMotion"
 import PhoneFrame from "../PhoneFrame";
 import PhoneNav from "../PhoneNav";
 import { bgWordStyle } from "../bgWordStyle";
+import logoMark from "../logo-mark.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -162,7 +163,9 @@ const NivelSection = () => {
 
         <div className="nivel-phone">
           <PhoneFrame>
-            <div className="phone-screen__header">🍺 Chapa y Espuma</div>
+            <div className="phone-screen__header">
+              <img src={logoMark} alt="" className="phone-screen__header-mark" aria-hidden="true" /> RiBeers
+            </div>
             <div className="phone-screen__body phone-screen__body--nivel">
               <div className="profile-avatar-frame">
                 <div className="profile-avatar">🙂</div>

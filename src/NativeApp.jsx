@@ -36,6 +36,7 @@ import PerfilHub from "./pages/PerfilHub";
 import ChatPage from "./pages/ChatPage";
 import AdminPanel from "./pages/AdminPanel";
 import TiendaPage from "./pages/TiendaPage";
+import Noticias from "./pages/Noticias";
 import Onboarding from "./components/Onboarding";
 
 // App nativa (Capacitor/Android) — sin tocar, tal cual estaba. Vive en su
@@ -74,6 +75,13 @@ function NativeApp() {
       if (cancelled) return;
       cancelled = true;
       SplashScreen.hide().catch(() => {});
+      // E3: el splash nativo ya lo oculta el script inline de
+      // public/index.html en cuanto pinta el primer frame (ver
+      // #intro-splash) — esta llamada queda de respaldo, es un no-op
+      // seguro si ya estaba oculto. Lo que de verdad controla este punto
+      // ahora es la capa de intro en HTML/CSS: se quita aquí, cuando hay
+      // algo real que mostrar, respetando su propio mínimo de 900ms.
+      window.hideIntroSplash && window.hideIntroSplash();
     };
     const safety = setTimeout(hideOnce, 3000);
 
@@ -294,7 +302,15 @@ function NativeApp() {
           <Route path="/feed" element={<Social defaultTab="feed" />} />
           <Route path="/amigos" element={<Social defaultTab="amigos" />} />
           <Route path="/chats" element={<Social defaultTab="chat" />} />
-          <Route path="/noticias" element={<Social defaultTab="noticias" />} />
+          {/* FALLO: antes usaba <Social defaultTab="noticias">, que monta
+              su propio NativeSwipeTabs interno con tabKey="noticias" —
+              clave ausente de NATIVE_TAB_ORDER (Noticias no tiene botón
+              propio ahí, ver Social.js), así que el carrusel arrancaba
+              siempre en el índice 0 (Feed) y el botón "Noticias" del menú
+              de Perfil no llevaba a ningún sitio. Pantalla secundaria
+              (fuera de TAB_PATHS, no participa del swipe) — se sirve
+              directo, igual que /logros, /ranking, /tienda. */}
+          <Route path="/noticias" element={<Noticias />} />
           <Route path="/tienda" element={<TiendaPage />} />
           <Route path="/sobre-nosotros" element={<SobreNosotros />} />
           <Route path="/configuracion" element={<Configuracion onProfileChange={(changes) => setProfile((p) => ({ ...p, ...changes }))} />} />

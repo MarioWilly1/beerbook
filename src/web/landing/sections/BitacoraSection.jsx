@@ -7,6 +7,7 @@ import PhoneNav from "../PhoneNav";
 import GlassIcon from "../GlassIcon";
 import { RAREZA_SCALE, rarezaColor } from "../rareza";
 import { bgWordStyle } from "../bgWordStyle";
+import logoMark from "../logo-mark.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,7 +89,9 @@ const BitacoraSection = () => {
       <div className="bitacora-layout">
         <div className="bitacora-layout__phone">
           <PhoneFrame>
-            <div className="phone-screen__header">🍺 Chapa y Espuma</div>
+            <div className="phone-screen__header">
+              <img src={logoMark} alt="" className="phone-screen__header-mark" aria-hidden="true" /> RiBeers
+            </div>
             <div className="mock-tabs mock-tabs--notebook">
               <span className="mock-tab mock-tab--active">Cuaderno</span>
               <span className="mock-tab">Colección</span>

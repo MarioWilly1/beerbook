@@ -7,6 +7,7 @@ import PhoneNav from "../PhoneNav";
 import GlassIcon from "../GlassIcon";
 import { rarezaColor } from "../rareza";
 import { bgWordStyle } from "../bgWordStyle";
+import logoMark from "../logo-mark.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -101,7 +102,9 @@ const TabernaSection = () => {
         <div className="taberna-layout__phone">
           <PhoneFrame>
             <div className="phone-screen--taberna">
-              <div className="phone-screen__header">🍺 Chapa y Espuma</div>
+              <div className="phone-screen__header">
+                <img src={logoMark} alt="" className="phone-screen__header-mark" aria-hidden="true" /> RiBeers
+              </div>
 
               <div className="stories-row">
                 {STORIES.map((s) => (

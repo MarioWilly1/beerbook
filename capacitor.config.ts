@@ -11,7 +11,7 @@ const liveReloadUrl = process.env.CAP_LIVE_RELOAD_URL;
 
 const config: CapacitorConfig = {
   appId: 'com.mariowilly.beerbook',
-  appName: "RiBeer's",
+  appName: "RiBeers",
   webDir: 'build',
   server: liveReloadUrl
     ? { url: liveReloadUrl, cleartext: true }

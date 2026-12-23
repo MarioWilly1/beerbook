@@ -6,16 +6,34 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <!-- E3/F3: sin esto, Theme.AppCompat.DayNight de base pone su propio
+             windowBackground gris-azulado (el "DayNight" por defecto) en el
+             instante en que Android cambia del tema de arranque
+             (AppTheme.NoActionBarLaunch, con @drawable/splash) a ESTE tema
+             — un hueco visible de color genérico entre el splash nativo y
+             que la WebView pinte el intro (#intro-splash, index.html).
+             Mismo fondo que el splash y el intro para que no haya salto. -->
+        <item name="android:windowBackground">#0d0a06</item>
     </style>
 
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@null</item>
+        <item name="android:windowBackground">#0d0a06</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- F3: en Android 12+ (API 31+) el SplashScreen de la plataforma
+             NO usa android:background — pinta su PROPIA pantalla de arranque
+             (icono sobre windowSplashScreenBackground) antes de que esta
+             Activity llegue a aplicar el drawable de arriba. Sin esto de
+             abajo, esa pantalla de la plataforma usaba su propio gris por
+             defecto (ningún tema de la app define colorBackground) — se veía
+             como un hueco gris-azulado entre la transición del launcher y
+             nuestro splash. Mismo fondo que @drawable/splash para que
+             plataforma → drawable propio → intro web sea un solo color. -->
+        <item name="android:windowSplashScreenBackground">#0d0a06</item>
     </style>
 </resources>

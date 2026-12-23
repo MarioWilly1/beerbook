@@ -1,31 +1,24 @@
-import { useEffect, useRef, lazy, Suspense } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import ChapaStatic from "./ChapaStatic";
 import HeroQr from "./HeroQr";
+import heroLogo from "./logo-hero.png";
 import { DOWNLOAD_URL, DOWNLOAD_LABEL } from "./downloadTarget";
-import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-
-// three.js (≈600KB) solo se pide cuando hace falta: móvil y reduced-motion
-// nunca lo descargan (se quedan con ChapaStatic, puro CSS); en desktop se
-// carga como chunk aparte, en paralelo, sin bloquear el bundle inicial.
-const ChapaScene = lazy(() => import("./ChapaScene"));
 
 const TITLE_LINES = ["Tu cuaderno de cervezas,", "pero con retos."];
 
 // Hero — primera pantalla de la portada. Dos columnas en escritorio:
 // izquierda el texto (titular sobrio, máx. 2 líneas, subtítulo, CTA y
-// una tarjeta de QR compacta alineada con el titular); derecha la
-// chapa, grande y centrada verticalmente — la protagonista visual.
-// En móvil se apila: chapa, titular, botón, QR (ver orden con
+// una tarjeta de QR compacta alineada con el titular); derecha el logo
+// grande, centrado verticalmente — la protagonista visual (antes había
+// una chapa 3D con three.js; ver landing.css .landing-hero__logo para
+// el halo dorado y la animación de flotación, que respeta
+// prefers-reduced-motion).
+// En móvil se apila: logo, titular, botón, QR (ver orden con
 // flex "order" en landing.css, no cambia el DOM).
-const Hero = ({ scrollProgressRef }) => {
+const Hero = () => {
   const rootRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
-  const isMobile = useIsMobile(640);
-  // Móvil Y motion reducido piden lo mismo: nada de WebGL, solo el sello
-  // dorado estático en CSS (más barato, misma identidad visual).
-  const showStaticChapa = reducedMotion || isMobile;
 
   useEffect(() => {
     if (!rootRef.current) return undefined;
@@ -78,13 +71,7 @@ const Hero = ({ scrollProgressRef }) => {
 
         <div className="landing-hero__chapa-col">
           <div className="landing-hero__chapa-wrap" data-reveal>
-            {showStaticChapa ? (
-              <ChapaStatic />
-            ) : (
-              <Suspense fallback={<ChapaStatic />}>
-                <ChapaScene scrollProgressRef={scrollProgressRef} />
-              </Suspense>
-            )}
+            <img src={heroLogo} alt="RiBeers" className="landing-hero__logo" />
           </div>
         </div>
       </div>

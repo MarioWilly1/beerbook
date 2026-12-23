@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useRanking, useLeagues } from "../hooks/useRanking";
@@ -11,9 +12,32 @@ import EquippedTag from "../components/EquippedTag";
 import PrestigeBadge from "../components/PrestigeBadge";
 import ReportUserEntriesModal from "../components/ReportUserEntriesModal";
 import InlineError from "../components/InlineError";
-import { TrophyIcon, CalendarIcon, PeopleIcon, StarIcon, BeakerIcon, FlagIcon } from "@primer/octicons-react";
+import { TrophyIcon, CalendarIcon, PeopleIcon, StarIcon, StarFillIcon, BeakerIcon, FlagIcon, ShieldIcon } from "@primer/octicons-react";
+import { SkeletonRow } from "../components/ui/Skeleton";
 
-const MEDAL = ["🥇", "🥈", "🥉"];
+// Insignia numérica oro/plata/bronce para el top 3 — mismo criterio de
+// color que ya usan las medallas de Logros.js, en vez del emoji 🥇🥈🥉.
+const MEDAL_COLOR = ["#d4af37", "#b0b0b0", "#cd7f32"];
+const PositionBadge = ({ pos, isSelf }) => {
+  if (pos > 3) {
+    return <span style={{ fontSize: 14, color: isSelf ? "#5a3a10" : "#9a7d62" }}>#{pos}</span>;
+  }
+  // FALLO: la fila propia tiene fondo dorado pleno (ver rowStyle) — el
+  // círculo oro/plata/bronce de siempre (igual color de texto y borde
+  // que el fondo para el 1er puesto) quedaba invisible encima. Colores
+  // oscuros (del mismo tono que el resto del texto en esa fila) en vez
+  // de los de medalla cuando es la fila propia.
+  const color = isSelf ? "#5a3a10" : MEDAL_COLOR[pos - 1];
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", justifyContent: "center",
+      width: 26, height: 26, borderRadius: "50%",
+      border: `1.5px solid ${color}`, color, fontSize: 13, fontWeight: 700,
+    }}>
+      {pos}
+    </span>
+  );
+};
 
 const SCOPE_TABS = [
   { key: "total",   Icon: TrophyIcon,   tKey: "ranking.scope.total"   },
@@ -21,9 +45,15 @@ const SCOPE_TABS = [
   { key: "amigos",  Icon: PeopleIcon,   tKey: "ranking.scope.friends" },
 ];
 
-// No hay ícono de gota/litro en @primer/octicons-react — se arma uno chico
-// con el mismo calling-convention `<Icon size={n}/>` que ya usan XP/Cervezas.
-const DropletIcon = ({ size }) => <span style={{ fontSize: size, lineHeight: 1 }}>💧</span>;
+// No hay ícono de gota/litro en @primer/octicons-react — mismo
+// calling-convention `<Icon size={n}/>` que el resto, pero un trazo de
+// línea propio (no un emoji envuelto en un span) para que de verdad sea
+// un icono, no una imitación.
+const DropletIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+    <path d="M8 1.5C8 1.5 3 7 3 10.2A5 5 0 0 0 13 10.2C13 7 8 1.5 8 1.5Z" strokeLinejoin="round" />
+  </svg>
+);
 
 const DIM_OPTIONS = [
   { key: "xp",     Icon: StarIcon,     tKey: "ranking.dim.xp"     },
@@ -37,7 +67,7 @@ const LeagueIcon = ({ prestige, size }) => {
   const tier = prestige > 0 ? prestigeTierFor(prestige) : null;
   return tier
     ? <img src={tier.img} alt="" style={{ width: size, height: size, objectFit: "contain", flexShrink: 0 }} />
-    : <span style={{ fontSize: size * 0.8, lineHeight: 1, flexShrink: 0 }}>🔰</span>;
+    : <span style={{ color: "#9a7d62", flexShrink: 0 }}><ShieldIcon size={size * 0.8} /></span>;
 };
 
 // Desplegable de liga: el botón cerrado muestra la copa + nombre de la liga
@@ -133,8 +163,8 @@ const RankingRowXP = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onRepo
   const { level } = getLevelInfo(Number(entry.total_xp));
   return (
     <div onClick={onClick} style={rowStyle(isSelf, pos, true)}>
-      <span style={{ fontSize: pos <= 3 ? 22 : 14, minWidth: 30, textAlign: "center", color: "#9a7d62" }}>
-        {pos <= 3 ? MEDAL[pos - 1] : `#${pos}`}
+      <span style={{ minWidth: 30, display: "flex", justifyContent: "center" }}>
+        <PositionBadge pos={pos} isSelf={isSelf} />
       </span>
       <AvatarFrame frameSlug={entry.equipped_frame_slug} avatarUrl={entry.avatar_url} nombre={entry.username} size={36} />
       <div style={{ flex: 1 }}>
@@ -151,10 +181,12 @@ const RankingRowXP = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onRepo
         )}
       </div>
       <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: isSelf ? "#8b6b2e" : "#d4af37" }}>
-          ⭐ {Number(entry.total_xp).toLocaleString()} XP
+        <div style={{ fontSize: 14, fontWeight: 700, color: isSelf ? "#8b6b2e" : "#d4af37", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <StarFillIcon size={12} /> {Number(entry.total_xp).toLocaleString()} XP
         </div>
-        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#9a7d62" }}>🍺 {entry.total_beers} {verifiedLabel}</div>
+        <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#9a7d62", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <BeakerIcon size={11} /> {entry.total_beers} {verifiedLabel}
+        </div>
       </div>
       {!isSelf && onReport && <ReportIcon onReport={onReport} />}
     </div>
@@ -165,8 +197,8 @@ const RankingRowBeers = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onR
   const pos = Number(entry.rank_pos);
   return (
     <div onClick={onClick} style={rowStyle(isSelf, pos, true)}>
-      <span style={{ fontSize: pos <= 3 ? 22 : 14, minWidth: 30, textAlign: "center", color: "#9a7d62" }}>
-        {pos <= 3 ? MEDAL[pos - 1] : `#${pos}`}
+      <span style={{ minWidth: 30, display: "flex", justifyContent: "center" }}>
+        <PositionBadge pos={pos} isSelf={isSelf} />
       </span>
       <AvatarFrame frameSlug={entry.equipped_frame_slug} avatarUrl={entry.avatar_url} nombre={entry.username} size={36} />
       <div style={{ flex: 1 }}>
@@ -182,7 +214,9 @@ const RankingRowBeers = ({ entry, isSelf, onClick, selfLabel, verifiedLabel, onR
         )}
       </div>
       <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: "#2a6b3a" }}>🍺 {entry.total_beers}</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: "#2a6b3a", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <BeakerIcon size={12} /> {entry.total_beers}
+        </div>
         <div style={{ fontSize: 11, color: isSelf ? "#5a3a10" : "#9a7d62" }}>{verifiedLabel}</div>
       </div>
       {!isSelf && onReport && <ReportIcon onReport={onReport} />}
@@ -195,8 +229,8 @@ const RankingRowLitros = ({ entry, isSelf, onClick, selfLabel, onReport }) => {
   const liters = (Number(entry.total_beers) / 1000).toFixed(1);
   return (
     <div onClick={onClick} style={rowStyle(isSelf, pos, true)}>
-      <span style={{ fontSize: pos <= 3 ? 22 : 14, minWidth: 30, textAlign: "center", color: "#9a7d62" }}>
-        {pos <= 3 ? MEDAL[pos - 1] : `#${pos}`}
+      <span style={{ minWidth: 30, display: "flex", justifyContent: "center" }}>
+        <PositionBadge pos={pos} isSelf={isSelf} />
       </span>
       <AvatarFrame frameSlug={entry.equipped_frame_slug} avatarUrl={entry.avatar_url} nombre={entry.username} size={36} />
       <div style={{ flex: 1 }}>
@@ -212,7 +246,9 @@ const RankingRowLitros = ({ entry, isSelf, onClick, selfLabel, onReport }) => {
         )}
       </div>
       <div style={{ textAlign: "right" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: isSelf ? "#1a4a6b" : "#4a90d9" }}>💧 {liters} L</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: isSelf ? "#1a4a6b" : "#4a90d9", display: "flex", alignItems: "center", gap: 4, justifyContent: "flex-end" }}>
+          <DropletIcon size={12} /> {liters} L
+        </div>
       </div>
       {!isSelf && onReport && <ReportIcon onReport={onReport} />}
     </div>
@@ -317,11 +353,18 @@ const Ranking = () => {
     : scope === "amigos" ? "ranking.empty.beersFriends"
     : "ranking.empty.beersTotal";
 
+  const currentLeagueCount = leagues.find((l) => l.prestige === league)?.user_count ?? null;
   const selfLabel     = t("ranking.self");
   const verifiedLabel = t("ranking.verifiedLabel");
   const RowComp       = dim === "beers" ? RankingRowBeers : dim === "litros" ? RankingRowLitros : RankingRowXP;
 
-  if (league === null || loading) return <p style={{ padding: 24, color: "#9a7d62" }}>{t("ranking.loading")}</p>;
+  if (league === null || loading) {
+    return (
+      <div style={{ maxWidth: 640, margin: "0 auto" }}>
+        <SkeletonRow /><SkeletonRow /><SkeletonRow /><SkeletonRow /><SkeletonRow />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -331,7 +374,7 @@ const Ranking = () => {
       {showConsent && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 999, padding: 20 }}>
           <div style={{ background: "#1c1409", border: "1px solid #2e2215", borderRadius: 18, padding: 36, maxWidth: 420, width: "100%", textAlign: "center", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
-            <div style={{ fontSize: 52, marginBottom: 12 }}>🏆</div>
+            <div style={{ marginBottom: 12, color: "#d4af37" }}><TrophyIcon size={52} /></div>
             <h3 style={{ margin: "0 0 10px", fontSize: 20, color: "#f0e4cc" }}>{t("ranking.consent.title")}</h3>
             <p style={{ color: "#9a7d62", fontSize: 14, lineHeight: 1.6, margin: "0 0 28px" }}>
               {t("ranking.consent.body")}
@@ -350,7 +393,7 @@ const Ranking = () => {
                 onClick={() => handleConsent(true)}
                 style={{ padding: "11px 22px", borderRadius: 10, border: "none", background: "#d4af37", color: "#0d0a06", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
               >
-                {t("ranking.consent.btnPublic")} 🏅
+                {t("ranking.consent.btnPublic")}
               </button>
             </div>
           </div>
@@ -359,7 +402,15 @@ const Ranking = () => {
 
       {/* Main content */}
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
-        <h2 style={{ margin: "0 0 4px" }}>🏆 {t("ranking.title")}</h2>
+        {/* E4b: en nativo el título ya vive en la cabecera fija (SectionHeader
+            con flecha de atrás, ver NativeShell.js) — el h2 suelto se queda
+            solo para web. El subtítulo SÍ se mantiene en los dos: depende
+            del modo/dimensión elegidos, no es un duplicado de la cabecera. */}
+        {!Capacitor.isNativePlatform() && (
+          <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+            <TrophyIcon size={20} /> {t("ranking.title")}
+          </h2>
+        )}
         <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 20px" }}>{t(subtitleKey)}</p>
 
         {/* Selector de liga */}
@@ -457,6 +508,14 @@ const Ranking = () => {
             {scope === "amigos" && list.length === 1 && (
               <p style={{ textAlign: "center", color: "#9a7d62", fontSize: 13, marginTop: 16 }}>
                 {t("ranking.onlyYou")}
+              </p>
+            )}
+
+            {/* Liga con pocos jugadores — igual que "onlyYou" en Amigos,
+                para que no parezca que falta cargar algo. */}
+            {scope === "total" && currentLeagueCount != null && currentLeagueCount <= 3 && (
+              <p style={{ textAlign: "center", color: "#9a7d62", fontSize: 13, marginTop: 16 }}>
+                {t("ranking.smallLeague")}
               </p>
             )}
           </>

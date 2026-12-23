@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import Dashboard from "./Dashboard";
 import NativeSwipeTabs from "../components/NativeSwipeTabs";
-import NativeSectionTitle from "../components/NativeSectionTitle";
+import { onActiveTabTapped } from "../utils/tabTapReset";
 
 const TAB_ORDER = ["catalogo", "comunidad"];
 
@@ -46,6 +46,12 @@ const LaBarra = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
+  // A6: tocar la pestaña "Barra" ya activa (mismo path, no genera un
+  // cruce nuevo para el efecto de arriba) también vuelve a Catálogo.
+  useEffect(() => onActiveTabTapped((path) => {
+    if (path === "/") setTab("catalogo");
+  }), []);
+
   const tabBar = COMUNIDAD_ENABLED ? (
     <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
       <button
@@ -66,13 +72,10 @@ const LaBarra = () => {
   if (isNative) {
     return (
       <div>
-        {/* Título de contenido — alineado con "Barra" (nombre de la pestaña
-            en NativeShell.js, ver dashboard.nativeTitle). Tocarlo vuelve al
-            Catálogo sin importar en qué pestaña interna estés (ver
-            NativeSectionTitle.jsx). */}
-        <NativeSectionTitle onClick={() => setTab("catalogo")}>
-          {t("dashboard.nativeTitle")}
-        </NativeSectionTitle>
+        {/* D6: el título de contenido ahora vive en la cabecera fija
+            (SectionHeader, NativeShell.js) — tocarla hace el mismo reset
+            (ver onActiveTabTapped más abajo), ya no hace falta este botón
+            duplicado adentro del scroll. */}
         {COMUNIDAD_ENABLED ? (
           <NativeSwipeTabs
             tabKey={tab}

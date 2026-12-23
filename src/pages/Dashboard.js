@@ -225,7 +225,7 @@ const Dashboard = ({ tabsSlot }) => {
     <NativePullToRefresh onRefresh={() => refetchBeers({ silent: true })}>
     <div>
       {/* En la app nativa el header de NativeShell ya muestra la marca
-          "RiBeer's" en todas las pantallas — repetir el título acá es
+          "RiBeers" en todas las pantallas — repetir el título acá es
           redundante y ocupa espacio, así que se omite solo ahí (el título
           de contenido nativo, distinto, vive en LaBarra.js). */}
       {!isNative && <h1 style={{ color: "#f0e4cc" }}>🍺 {t("dashboard.title")}</h1>}

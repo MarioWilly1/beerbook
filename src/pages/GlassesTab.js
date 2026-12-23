@@ -9,6 +9,7 @@ import GlassCollectionCard from "../components/GlassCollectionCard";
 import InlineError from "../components/InlineError";
 import RarityChip from "../components/ui/RarityChip";
 import FilterButton from "../components/ui/FilterButton";
+import PickerSheet from "../components/ui/PickerSheet";
 import { XIcon, DeviceCameraIcon, SearchIcon, LockIcon } from "@primer/octicons-react";
 
 // Mismo helper que Dashboard.js/MiCuaderno.js/OriginMapPanel.js.
@@ -41,11 +42,6 @@ const panelS = {
   background: "#1c1409", border: "1px solid #2e2215", borderRadius: 16,
   padding: "24px 20px", width: "100%", maxWidth: 440, boxShadow: "0 8px 40px rgba(0,0,0,0.7)",
   maxHeight: "90dvh", overflowY: "auto", boxSizing: "border-box",
-};
-const ctrlS = {
-  width: "100%", boxSizing: "border-box",
-  padding: "9px 10px", borderRadius: 8, border: "1px solid #2e2215",
-  background: "#1c1409", color: "#f0e4cc", fontSize: 12, cursor: "pointer",
 };
 
 // ── GlassLockedCard ──────────────────────────────────────────────────────────
@@ -174,7 +170,9 @@ const CollectGlassModal = ({ glass, onClose, onCollected }) => {
 };
 
 // ── GlassesTab (main) ──────────────────────────────────────────────────────────
-const GlassesTab = () => {
+// G2: `header` entra DENTRO del NativePullToRefresh (ver mismo comentario
+// en MiCuaderno.js/BeerColeccionTab) para que viaje con el contenido.
+const GlassesTab = ({ header }) => {
   const { t } = useTranslation();
   const { items, loading, error, refetch } = useCollectibleGlasses();
   const [nameSearch, setNameSearch]     = useState("");
@@ -184,8 +182,11 @@ const GlassesTab = () => {
 
   if (loading) {
     return (
-      <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
-        <p style={{ fontSize: 14 }}>{t("coleccion.loadingGlasses")}</p>
+      <div>
+        {header}
+        <div style={{ textAlign: "center", padding: "60px 20px", color: "#9a7d62" }}>
+          <p style={{ fontSize: 14 }}>{t("coleccion.loadingGlasses")}</p>
+        </div>
       </div>
     );
   }
@@ -208,6 +209,7 @@ const GlassesTab = () => {
   return (
     <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
     <div>
+      {header}
       {/* "Sugerir copa" ya no vive suelto acá arriba — mismo patrón que
           "Sugerir cerveza": entrada permanente en Configuración > Ayuda. */}
       {error && <InlineError onRetry={refetch} stale={items.length > 0} />}
@@ -270,17 +272,25 @@ const GlassesTab = () => {
             </div>
 
             <FilterButton active={rarezaFilter !== "all" || showFilter !== "all"}>
-              <select value={rarezaFilter} onChange={(e) => setRarezaFilter(e.target.value)} style={ctrlS}>
-                <option value="all">{t("coleccion.filterAllRareza")}</option>
-                {RAREZA_ORDER.filter((r) => items.some((g) => g.rareza === r)).map((r) => (
-                  <option key={r} value={r}>{t(`rareza.${r}`)}</option>
-                ))}
-              </select>
-              <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} style={ctrlS}>
-                <option value="all">{t("coleccion.filterAllShow")}</option>
-                <option value="owned">{t("coleccion.filterOwned")}</option>
-                <option value="locked">{t("coleccion.filterLocked")}</option>
-              </select>
+              <PickerSheet
+                label={t("coleccion.filterAllRareza")}
+                value={rarezaFilter}
+                onChange={setRarezaFilter}
+                options={[
+                  { value: "all", label: t("coleccion.filterAllRareza") },
+                  ...RAREZA_ORDER.filter((r) => items.some((g) => g.rareza === r)).map((r) => ({ value: r, label: t(`rareza.${r}`) })),
+                ]}
+              />
+              <PickerSheet
+                label={t("coleccion.filterAllShow")}
+                value={showFilter}
+                onChange={setShowFilter}
+                options={[
+                  { value: "all", label: t("coleccion.filterAllShow") },
+                  { value: "owned", label: t("coleccion.filterOwned") },
+                  { value: "locked", label: t("coleccion.filterLocked") },
+                ]}
+              />
             </FilterButton>
           </div>
 

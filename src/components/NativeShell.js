@@ -1,22 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { App as CapacitorApp } from "@capacitor/app";
 import {
-  PlusCircleIcon, BookIcon, RssIcon, PersonIcon, PlusIcon,
+  PlusCircleIcon, BookIcon, RssIcon, PersonIcon, PlusIcon, GearIcon,
 } from "@primer/octicons-react";
 import { useTotalUnread } from "../hooks/useTotalUnread";
 import { useBackClose } from "../hooks/useBackClose";
 import useKeyboardOpen from "../hooks/useKeyboardOpen";
 import { consumeBack } from "../utils/backHandlerStack";
+import { emitActiveTabTapped } from "../utils/tabTapReset";
 import NativeSwipeTabs from "./NativeSwipeTabs";
 import QuickRegisterModal from "./QuickRegisterModal";
+import SectionHeader from "./ui/SectionHeader";
+import logo192Fallback from "../assets/logo-192.png";
 import LaBarra from "../pages/LaBarra";
 import MiCuaderno from "../pages/MiCuaderno";
 import Social from "../pages/Social";
 import PerfilHub from "../pages/PerfilHub";
-import logo192 from "../assets/logo-192.png";
 
 const FAB_CSS = `
   .native-fab { transition: transform 0.15s ease; }
@@ -43,20 +45,75 @@ const TABS = [
   { to: "/perfil-app", labelKey: "nativeNav.profile", Icon: PersonIcon },
 ];
 const TAB_PATHS = TABS.map((tb) => tb.to);
-// "/feed" (Taberna/Social.js) anida su propio NativeSwipeTabs
-// (Feed/Amigos/Chat) — no puede recibir el padding horizontal de ESTA
-// slide sin romper la medición del carrusel anidado (ver el comentario
-// grande en NativeSwipeTabs.jsx). Social.js aplica ese padding por dentro.
-const UNPADDED_KEYS = new Set(["/feed"]);
-// El FAB de Registro Rápido solo tiene sentido donde "añadir una cerveza
-// ahora mismo" es una acción clara: el cuaderno propio y la Taberna
-// (Feed/Amigos/Chat, mismo componente Social.js para las 3 — el tab
-// interno es estado local, la URL sigue siendo una de estas). En Perfil,
-// Historia, Configuración, Logros, Ranking, Tienda, Noticias, el perfil
-// de otro usuario, una conversación individual o el panel de admin no
-// hay ninguna acción de registro que ofrecer ahí — antes se mostraba en
-// todas esas pantallas igual, tapando contenido sin dar ningún atajo útil.
-const FAB_VISIBLE_PATHS = new Set(["/cuaderno", "/feed", "/amigos", "/chats"]);
+// D6 — cabecera fija por sección (antes mostraba siempre la misma marca
+// "RiBeers"): título + línea de contexto muted por pestaña, con la acción
+// que ya existiera en esa sección (solo Perfil tenía una: Ajustes, antes
+// una fila más dentro del menú de PerfilHub.js — se deja también ahí, esto
+// solo añade el atajo rápido en la cabecera).
+const HEADER_META = {
+  "/":           { titleKey: "nativeNav.bar",     subtitleKey: "nativeHeader.barSubtitle" },
+  "/cuaderno":   { titleKey: "nativeNav.logbook", subtitleKey: "nativeHeader.logbookSubtitle" },
+  "/feed":       { titleKey: "nativeNav.tavern",  subtitleKey: "nativeHeader.tavernSubtitle" },
+  "/perfil-app": { titleKey: "nativeNav.profile", subtitleKey: "nativeHeader.profileSubtitle", hasSettings: true },
+};
+// E4b: mismo SectionHeader, variante con flecha de atrás (onBack) en vez del
+// logo, para pantallas secundarias con un título suelto parecido. Por ahora
+// solo Ranking y Configuración (pedido explícito) — el resto (Logros,
+// Tienda, Noticias, Historia, perfil ajeno, chat 1-a-1, admin) se queda con
+// la marca genérica hasta que se confirme que encaja igual de bien.
+const SECONDARY_HEADER_META = {
+  "/ranking":       { titleKey: "ranking.title" },
+  "/configuracion": { titleKey: "settings.pageTitle" },
+};
+// C1: Taberna (Social.js) ya NO anida su propio NativeSwipeTabs
+// (Feed/Amigos/Chat ahora cambian solo por toque, no por deslizamiento)
+// — ya no hace falta dejarla sin el padding horizontal de esta slide.
+const UNPADDED_KEYS = new Set();
+
+// Extraído del .map original para poder intercalar el botón "+" (C4)
+// entre Bitácora y Taberna sin tocar la lógica de cada pestaña.
+// G1a: decisión de Mario — solo iconos (como Instagram), sin el texto que
+// ya repetía el título de la cabecera (SectionHeader, ver arriba). El
+// nombre sigue disponible para lectores de pantalla vía aria-label; el
+// estado activo se marca con color dorado + un punto pequeño debajo del
+// icono en vez del texto en negrita de antes.
+const TabLink = ({ tab: { to, labelKey, Icon, end, badge }, location, mainRef, totalUnread, t }) => (
+  <NavLink
+    to={to}
+    end={end}
+    replace
+    aria-label={t(labelKey)}
+    title={t(labelKey)}
+    // A6: tocar la pestaña YA activa no navega a ningún sitio nuevo
+    // (mismo path) — sin esto no pasaba nada. Sube esa pestaña a su
+    // inicio (scroll suave + aviso a la pantalla para que resetee su
+    // propia sub-pestaña, ver utils/tabTapReset.js) sin tocar el reset
+    // ya existente al CRUZAR de pestaña (location.key, en
+    // LaBarra/MiCuaderno).
+    onClick={() => {
+      if (location.pathname === to) {
+        emitActiveTabTapped(to);
+        mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }}
+    style={({ isActive }) => ({
+      ...tabBtnStyle,
+      color: isActive ? "#d4af37" : "#9a7d62",
+    })}
+  >
+    {({ isActive }) => (
+      <>
+        <span style={{ position: "relative", display: "flex" }}>
+          <Icon size={27} />
+          {badge === "social" && totalUnread > 0 && (
+            <span style={badgeStyle}>{totalUnread > 99 ? "99+" : totalUnread}</span>
+          )}
+        </span>
+        <span style={{ ...activeDotStyle, opacity: isActive ? 1 : 0 }} />
+      </>
+    )}
+  </NavLink>
+);
 
 const NativeShell = ({ children, session, profile }) => {
   const { t } = useTranslation();
@@ -64,6 +121,7 @@ const NativeShell = ({ children, session, profile }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [showQuickRegister, setShowQuickRegister] = useState(false);
+  const mainRef = useRef(null);
   // La barra inferior tapaba el botón de "Sugerir esta cerveza" cuando el
   // buscador de La Barra ("/") abre el teclado — se oculta solo ahí y solo
   // mientras el teclado esté realmente abierto, para liberar ese espacio.
@@ -131,14 +189,38 @@ const NativeShell = ({ children, session, profile }) => {
     <div style={wrapStyle}>
       <style>{FAB_CSS}</style>
 
-      <header style={headerStyle}>
-        <span style={brandWrapStyle}>
-          <img src={logo192} alt="" style={logoStyle} />
-          RiBeer's
-        </span>
-      </header>
+      {isMainTab ? (
+        <SectionHeader
+          title={t(HEADER_META[location.pathname].titleKey)}
+          subtitle={t(HEADER_META[location.pathname].subtitleKey)}
+          onTitleClick={() => {
+            emitActiveTabTapped(location.pathname);
+            mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          action={HEADER_META[location.pathname].hasSettings ? {
+            Icon: GearIcon,
+            label: t("nativeHeader.settingsAction"),
+            onClick: () => navigate("/configuracion"),
+          } : undefined}
+        />
+      ) : SECONDARY_HEADER_META[location.pathname] ? (
+        <SectionHeader
+          title={t(SECONDARY_HEADER_META[location.pathname].titleKey)}
+          onBack={() => navigate(-1)}
+        />
+      ) : (
+        // El resto de pantallas secundarias (Logros, Tienda, Noticias,
+        // Historia, perfil ajeno, chat 1-a-1, admin): se quedan con la
+        // marca genérica de siempre — no tocamos su propio título interno.
+        <header style={headerStyle}>
+          <span style={brandWrapStyle}>
+            <img src={logo192Fallback} alt="" style={logoStyle} />
+            RiBeers
+          </span>
+        </header>
+      )}
 
-      <main className="native-main-scroll" style={mainStyle}>
+      <main ref={mainRef} className="native-main-scroll" style={mainStyle}>
         {/* Swipe real (sigue el dedo en vivo, resuelve con rebote elástico o
             completa el cambio) entre las 4 secciones principales — mismo
             componente que ya probamos a fondo en las pestañas internas de
@@ -161,48 +243,37 @@ const NativeShell = ({ children, session, profile }) => {
         )}
       </main>
 
-      {/* FAB v2 — reemplaza el atajo simple a Registrar (v1) por el flujo de
-          Registro Rápido: abre la cámara directo, identifica la cerveza por
-          código de barras o buscador, y guarda la primera cata en el
-          mismo toque (ver QuickRegisterModal.jsx). Se oculta en la propia
-          pantalla de Registrar (no tiene sentido un atajo hacia donde ya
-          estás) y en cualquier pantalla sin una acción de registro clara
-          (ver FAB_VISIBLE_PATHS más arriba). */}
-      {FAB_VISIBLE_PATHS.has(location.pathname) && (
-        <button
-          className="native-fab"
-          onClick={() => setShowQuickRegister(true)}
-          aria-label={t("nativeNav.quickRegister")}
-          style={fabStyle}
-        >
-          <PlusIcon size={26} />
-        </button>
-      )}
       {showQuickRegister && (
         <QuickRegisterModal onClose={() => setShowQuickRegister(false)} />
       )}
 
       {!hideTabBar && (
         <nav style={tabBarStyle}>
-          {TABS.map(({ to, labelKey, Icon, end, badge }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              replace
-              style={({ isActive }) => ({
-                ...tabBtnStyle,
-                color: isActive ? "#d4af37" : "#9a7d62",
-              })}
-            >
-              <span style={{ position: "relative", display: "flex" }}>
-                <Icon size={22} />
-                {badge === "social" && totalUnread > 0 && (
-                  <span style={badgeStyle}>{totalUnread > 99 ? "99+" : totalUnread}</span>
-                )}
-              </span>
-              <span style={tabLabelStyle}>{t(labelKey)}</span>
-            </NavLink>
+          {TABS.slice(0, 2).map((tab) => (
+            <TabLink key={tab.to} tab={tab} location={location} mainRef={mainRef} totalUnread={totalUnread} t={t} />
+          ))}
+
+          {/* C4 — botón "+" central: NO es una pestaña (no entra en
+              TAB_PATHS/NATIVE_TAB_ORDER, el deslizamiento entre las 4
+              secciones ni se entera de que existe). Reemplaza al FAB
+              flotante de antes (mismo QuickRegisterModal, mismo criterio
+              de "un solo toque" — un <button> normal ya descarta
+              arrastre/pulsación larga, no hace falta nada especial para
+              eso). Comprobado: el FAB de Taberna de antes abría ESTE
+              MISMO modal (registrar cerveza) — no crea una historia ni
+              publica nada, así que no hay ninguna acción distinta que
+              conservar ahí. */}
+          <button
+            className="native-fab"
+            onClick={() => setShowQuickRegister(true)}
+            aria-label={t("nativeNav.quickRegister")}
+            style={centerFabStyle}
+          >
+            <PlusIcon size={26} />
+          </button>
+
+          {TABS.slice(2).map((tab) => (
+            <TabLink key={tab.to} tab={tab} location={location} mainRef={mainRef} totalUnread={totalUnread} t={t} />
           ))}
         </nav>
       )}
@@ -218,14 +289,14 @@ const wrapStyle = {
   overflow: "hidden",
   background: "#0d0a06",
 };
-const fabStyle = {
-  position: "absolute",
-  // Justo arriba de la barra inferior (altura aprox. de tabBarStyle) + la
-  // zona segura de gestos, con un margen propio.
-  bottom: "calc(64px + env(safe-area-inset-bottom, 0px) + 14px)",
-  right: 16,
-  width: 52,
-  height: 52,
+// C4 — círculo dorado que sobresale por encima de la barra inferior,
+// centrado entre Bitácora y Taberna. No es una pestaña (no está en
+// TAB_PATHS, no afecta a NativeSwipeTabs ni al deslizamiento entre las 4
+// secciones) — un <button> normal, un solo toque abre QuickRegisterModal,
+// nada de arrastre ni pulsación larga.
+const centerFabStyle = {
+  width: 56, height: 56, flexShrink: 0, alignSelf: "center",
+  marginTop: -28, // la mitad de su propio alto: sobresale centrado respecto al borde superior de la barra
   borderRadius: "50%",
   border: "none",
   background: "#d4af37",
@@ -235,7 +306,7 @@ const fabStyle = {
   justifyContent: "center",
   boxShadow: "0 6px 16px rgba(0,0,0,0.5), 0 2px 6px rgba(212,175,55,0.35)",
   cursor: "pointer",
-  zIndex: 10,
+  zIndex: 5,
 };
 const headerStyle = {
   flexShrink: 0,
@@ -307,18 +378,18 @@ const tabBarStyle = {
 };
 const tabBtnStyle = {
   flex: 1,
+  minHeight: 48,
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  gap: 4,
-  padding: "8px 4px 6px",
+  gap: 5,
+  padding: "10px 4px 8px",
   textDecoration: "none",
-  fontSize: 10.5,
-  fontWeight: 700,
 };
-const tabLabelStyle = {
-  whiteSpace: "nowrap",
+const activeDotStyle = {
+  width: 5, height: 5, borderRadius: "50%", background: "#d4af37",
+  transition: "opacity 0.15s ease",
 };
 const badgeStyle = {
   position: "absolute", top: -4, right: -8,

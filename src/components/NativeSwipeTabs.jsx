@@ -248,6 +248,39 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
     setExtraKey(null);
   }, [emblaApi, tabKey, tabOrder]);
 
+  // A5 — FALLO: el carril es un flex row con las 4 (o 3) pestañas lado a
+  // lado; un flex row sin alto propio se estira para caber a la MÁS ALTA
+  // de sus hijos (todas están montadas a la vez, nunca se desmontan — ver
+  // el comentario grande de `mounted` más arriba), así que una pestaña
+  // corta hereda el scroll de la más larga y se puede bajar a un hueco
+  // vacío. Arreglo: alto explícito en el div exterior (el que Embla mide,
+  // overflow:hidden de toda la vida) igual al contenido REAL de la
+  // pestaña activa — nunca menos que el alto visible de <main>, para que
+  // el área de arrastre siga cubriendo toda la pantalla aunque el
+  // contenido sea corto. Las vecinas, al no caber, quedan recortadas por
+  // ese mismo overflow:hidden — exactamente "recortadas durante el
+  // arrastre" sin tocar el translateY de la vecina ni el drag de Embla
+  // (nunca se le da overflow propio a ninguna slide, solo a este wrapper
+  // de siempre). Se remide al asentar (tabKey cambia) y cada vez que el
+  // contenido de la pestaña activa cambia de alto (ResizeObserver) — NO
+  // en cada frame del arrastre, para no generar jank.
+  const [rowHeight, setRowHeight] = useState(null);
+  useLayoutEffect(() => {
+    if (!isNative || !emblaApi) return undefined;
+    const contentEl = slideContentRefs.current.get(tabKey);
+    const scrollEl = findScrollAncestor(emblaApi.rootNode());
+    if (!contentEl || !scrollEl) return undefined;
+
+    const measure = () => {
+      const viewport = scrollEl.clientHeight;
+      setRowHeight(Math.max(contentEl.scrollHeight, viewport));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(contentEl);
+    return () => observer.disconnect();
+  }, [isNative, emblaApi, tabKey]);
+
   // "settle": el gesto terminó de resolverse (commit o rebote). Si cambió
   // el índice seleccionado, avisa al padre (onSwipe) — el efecto de arriba
   // se encarga de limpiar extraKey una vez que tabKey ya sea el nuevo
@@ -353,7 +386,7 @@ const NativeSwipeTabs = ({ tabKey, tabOrder, onSwipe, renderTab, unpaddedKeys = 
     // espacio vacío debajo (dentro de <main>, pero fuera de este wrapper)
     // no dispara el gesto: se pierde en silencio. Con esto el área de
     // arrastre cubre toda la pantalla, como en un pager nativo real.
-    <div ref={emblaRef} style={{ overflow: "hidden", minHeight: "100%" }}>
+    <div ref={emblaRef} style={{ overflow: "hidden", height: rowHeight != null ? `${rowHeight}px` : "100%" }}>
       <div style={{ display: "flex", alignItems: "flex-start", willChange: "transform" }}>
         {tabOrder.map((key) => (
           // position:"relative" acá — cuando esta slide contiene OTRO

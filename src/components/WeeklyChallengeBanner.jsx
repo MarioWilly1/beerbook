@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { HourglassIcon, CalendarIcon } from "@primer/octicons-react";
+import { HourglassIcon, CalendarIcon, GiftIcon } from "@primer/octicons-react";
 import { fetchWeeklyChallengeProgress, checkAndAwardWeeklyChallenge } from "../utils/weeklyChallenge";
 import { celebrateAchievement } from "../utils/celebrate";
 
@@ -93,6 +93,7 @@ const ChallengeCard = ({ progress, compact }) => {
 // nunca dos del mismo duration_type) — se auto-otorgan de forma
 // independiente, sin botón "reclamar".
 const WeeklyChallengeBanner = () => {
+  const { t } = useTranslation();
   const [challenges, setChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -116,7 +117,19 @@ const WeeklyChallengeBanner = () => {
 
   useEffect(() => { load(); }, [load]);
 
-  if (loading || challenges.length === 0) return null;
+  if (loading) return null;
+
+  if (challenges.length === 0) {
+    return (
+      <div style={{
+        textAlign: "center", padding: "32px 20px", marginBottom: 20,
+        background: "#1c1409", border: "1px solid #2e2215", borderRadius: 14,
+      }}>
+        <span style={{ color: "#9a7d62" }}><GiftIcon size={32} /></span>
+        <p style={{ margin: "10px 0 0", fontSize: 13, color: "#9a7d62" }}>{t("weeklyChallenge.empty")}</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>

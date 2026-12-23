@@ -92,6 +92,12 @@ button:active:not(:disabled) {
   50%       { opacity: 0.8; }
 }
 
+/* ── PickerSheet: subida del bottom sheet ──────────────────────────────────── */
+@keyframes pickerSheetUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
 /* ── QuickTastingWidget: "+3 XP" flotando al re-catar una cerveza ───────────── */
 @keyframes quick-tasting-float-up {
   0%   { opacity: 0; transform: translate(-50%, 0) scale(0.8); }

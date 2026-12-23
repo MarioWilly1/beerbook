@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { LocationIcon, XIcon, CreditCardIcon } from "@primer/octicons-react";
 
 // Fix webpack mangling default Leaflet marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -76,7 +77,7 @@ const LocationPicker = ({ value, onChange }) => {
   if (status === "loading") {
     return (
       <div style={wrapperStyle}>
-        <span style={{ fontSize: 13, color: "#888" }}>⏳ {t("location.getting")}</span>
+        <span style={{ fontSize: 13, color: "#9a7d62" }}>{t("location.getting")}</span>
       </div>
     );
   }
@@ -84,8 +85,9 @@ const LocationPicker = ({ value, onChange }) => {
   if (!value) {
     return (
       <div style={wrapperStyle}>
-        <button type="button" onClick={handleGetLocation} style={addBtnStyle}>
-          📍 {t("location.addBtn")}
+        <button type="button" onClick={handleGetLocation} style={rowBtnStyle}>
+          <LocationIcon size={16} />
+          <span style={{ flex: 1, textAlign: "left" }}>{t("location.addBtn")}</span>
         </button>
         {status === "error_denied" && (
           <p style={errorStyle}>{t("location.errorDenied")}</p>
@@ -102,11 +104,17 @@ const LocationPicker = ({ value, onChange }) => {
 
   return (
     <div style={wrapperStyle}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "#555", marginBottom: 6 }}>
-        📍 {value.name}
+      <div style={rowBtnStyle}>
+        <LocationIcon size={16} />
+        <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "left" }}>
+          {value.name}
+        </span>
+        <button type="button" onClick={handleRemove} aria-label={t("location.removeBtn")} style={removeBtnStyle}>
+          <XIcon size={14} />
+        </button>
       </div>
 
-      <div style={{ borderRadius: 8, overflow: "hidden", marginBottom: 8, border: "1px solid #e0e0e0" }}>
+      <div style={{ borderRadius: 8, overflow: "hidden", margin: "8px 0", border: "1px solid #2e2215" }}>
         <MapContainer
           center={[value.lat, value.lng]}
           zoom={15}
@@ -129,7 +137,7 @@ const LocationPicker = ({ value, onChange }) => {
         >
           <span style={{
             width: 36, height: 20, borderRadius: 10,
-            background: value.isPublic ? "#1e8449" : "#ccc",
+            background: value.isPublic ? "#3f7d4f" : "#3a2e20",
             position: "relative", display: "inline-block", flexShrink: 0,
             transition: "background 0.2s",
           }}>
@@ -137,21 +145,18 @@ const LocationPicker = ({ value, onChange }) => {
               position: "absolute", top: 2,
               left: value.isPublic ? 18 : 2,
               width: 16, height: 16, borderRadius: "50%",
-              background: "#fff", transition: "left 0.2s",
+              background: "#f0e4cc", transition: "left 0.2s",
             }} />
           </span>
-          <span style={{ fontSize: 12, color: "#555" }}>
+          <span style={{ fontSize: 12, color: "#9a7d62" }}>
             {value.isPublic ? t("location.visibleFeed") : t("location.privateOnly")}
           </span>
-        </button>
-        <button type="button" onClick={handleRemove} style={removeBtnStyle}>
-          ✕ {t("location.removeBtn")}
         </button>
       </div>
 
       <div style={{ marginTop: 10 }}>
-        <label style={{ fontSize: 12, color: "#555", display: "block", marginBottom: 4 }}>
-          💶 {t("location.pricePaid")}
+        <label style={{ fontSize: 11, fontWeight: 600, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", display: "flex", alignItems: "center", gap: 5, marginBottom: 5 }}>
+          <CreditCardIcon size={12} /> {t("location.pricePaid")}
         </label>
         <input
           type="number"
@@ -172,13 +177,18 @@ const LocationPicker = ({ value, onChange }) => {
   );
 };
 
-const wrapperStyle  = { paddingTop: 10, borderTop: "1px solid #f0f0f0", marginTop: 4 };
-const addBtnStyle   = { padding: "7px 14px", border: "1px dashed #d4af37", background: "#fffbee", borderRadius: 8, cursor: "pointer", fontSize: 13, color: "#8b6b2e", fontWeight: 600 };
-const removeBtnStyle = { fontSize: 11, color: "#c0392b", background: "none", border: "none", cursor: "pointer", padding: "2px 6px" };
-const errorStyle    = { margin: "6px 0 0", fontSize: 12, color: "#c0392b" };
+const wrapperStyle  = { marginTop: 4 };
+const rowBtnStyle = {
+  width: "100%", height: 48, boxSizing: "border-box", padding: "0 14px",
+  display: "flex", alignItems: "center", gap: 10,
+  background: "#16110a", border: "1px solid #2e2215", borderRadius: 14,
+  color: "#9a7d62", fontSize: 14, cursor: "pointer",
+};
+const removeBtnStyle = { color: "#9a7d62", background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 };
+const errorStyle    = { margin: "6px 0 0", fontSize: 12, color: "#c07a3f" };
 const priceInputStyle = {
   width: "100%", maxWidth: 140, padding: "7px 10px", borderRadius: 8,
-  border: "1px solid #e0e0e0", fontSize: 13, color: "#333",
+  border: "1px solid #2e2215", fontSize: 13, color: "#f0e4cc", background: "#2a1e0f",
   outline: "none", boxSizing: "border-box",
 };
 

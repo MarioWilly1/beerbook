@@ -3,7 +3,17 @@
     "loadError":      "Couldn't load. Check your connection.",
     "loadErrorStale": "Offline — showing the last saved data.",
     "retry":          "Retry",
-    "fromCache":      "Saved data"
+    "fromCache":      "Saved data",
+    "close":          "Close"
+  },
+  "pickerSheet": {
+    "placeholder":       "Choose",
+    "selectedCount":     "{{count}} selected",
+    "selectedCount_one": "1 selected",
+    "searchPlaceholder": "Search...",
+    "noResults":         "No results",
+    "clear":             "Clear",
+    "apply":             "Apply"
   },
   "username": {
     "label":            "Username",
@@ -51,7 +61,7 @@
     "changeAvatar": "Change avatar →",
     "viewProfile":  "View my profile",
     "logoutConfirmTitle":   "Are you sure?",
-    "logoutConfirmMessage": "You're about to sign out of RiBeer's.",
+    "logoutConfirmMessage": "You're about to sign out of RiBeers.",
     "cancel":               "Cancel"
   },
   "toast": {
@@ -145,7 +155,7 @@
       "audioNote":     "Audio preferences are saved on this device.",
       "languageTitle": "Language",
       "languageNote":  "Preference syncs to your account.",
-      "onboardingTitle": "RiBeer's introduction",
+      "onboardingTitle": "RiBeers introduction",
       "onboardingBtn":   "🎬 Watch the intro again"
     }
   },
@@ -163,7 +173,7 @@
   },
   "feed": {
     "loading":      "Loading feed...",
-    "title":        "Feed",
+    "title":        "Activity",
     "nativeTitle":  "Tavern",
     "subtitle":     "Recent activity from your friends",
     "userPhotoAlt": "User photo",
@@ -218,7 +228,7 @@
   },
   "friends": {
     "loading":             "Loading...",
-    "title":               "Friends",
+    "title":               "Your friends",
     "count_one":           "{{count}} friend",
     "count_other":         "{{count}} friends",
     "receivedRequests":    "Received requests",
@@ -232,7 +242,7 @@
     "statusSent":          "Request sent",
     "addBtn":              "Add",
     "myFriends":           "My friends",
-    "empty":               "You don't have any friends in RiBeer's yet. Search above!",
+    "empty":               "You don't have any friends in RiBeers yet. Search above!",
     "removeBtn":           "Remove",
     "sentRequests":        "Sent requests ({{count}})",
     "pending":             "Pending...",
@@ -257,17 +267,20 @@
     "statAchievementsSub": "unlocked",
     "xpToNextLevel":       "{{current}}/{{needed}} XP → Lv. {{next}}",
     "verifiedEntriesLabel":    "Verified entries",
+    "seeMoreEntries":          "See more (+{{count}})",
     "recentAchievementsLabel": "Recent achievements",
+    "seeAllAchievements":      "See all ({{unlocked}}/{{total}})",
     "noAchievementsYet":   "No achievements unlocked yet.",
     "featuredBadgesLabel": "Featured badges",
     "privateTitle":        "Private profile",
+    "privateLabel":        "This account is private",
     "privateBody":         "Only {{nombre}}'s friends can see their stats.",
     "requestSentPending":  "Request sent · pending",
     "sending":             "Sending...",
     "addFriend":           "Send friend request",
     "editProfile":         "Edit profile",
     "areFriends":          "Friends",
-    "back":                "← Back"
+    "back":                "Back"
   },
   "topTier": {
     "label":              "Top Tier",
@@ -450,6 +463,7 @@
   },
   "volume": {
     "label":           "Amount",
+    "placeholder":     "Choose amount",
     "cana":             "Draft",
     "quinto":           "Small bottle",
     "botellin":         "Bottle",
@@ -461,12 +475,16 @@
     "otroPlaceholder":  "ml"
   },
   "quickTasting": {
-    "title":              "New tasting",
+    "title":              "Again",
     "photoPlaceholder":   "Tap to take/choose a photo",
-    "commentPlaceholder": "How was it this time?",
+    "commentPlaceholder": "How was it? Who with?",
     "saving":             "Saving...",
     "saveBtn":            "Save tasting · +3 XP",
-    "error":              "Couldn't log the tasting. Please try again."
+    "error":              "Couldn't log the tasting. Please try again.",
+    "ratingLabel":        "Rating (optional)",
+    "dateToday":          "Today",
+    "dateChangeHint":     "Tap to change the date",
+    "xpChip":             "+3 XP"
   },
   "hideEntry": {
     "pickBeerTitle":     "Which beer do you want to hide?",
@@ -495,7 +513,15 @@
     "saveBtn":            "Save changes",
     "deleteBtn":          "Delete",
     "timesTriedLabel":    "Times tried",
-    "quickTastingBtn":    "Tried it again (+3 XP)"
+    "quickTastingBtn":    "Tried it again (+3 XP)",
+    "timesTriedCount_one":   "Tried {{count}} time",
+    "timesTriedCount_other":"Tried {{count}} times",
+    "lastTastingToday":      "Last: today",
+    "lastTastingYesterday":  "Last: yesterday",
+    "lastTastingDaysAgo_one":   "Last: {{count}} day ago",
+    "lastTastingDaysAgo_other":"Last: {{count}} days ago",
+    "otraVezBtn":            "Again",
+    "editReviewBtn":         "Edit review"
   },
   "coleccion": {
     "loadingBeers":             "Loading Pokédex…",
@@ -537,7 +563,15 @@
     "entryNumber":  "Tasting #{{n}}",
     "deleteBtn":    "Delete this tasting",
     "confirmDelete":"Delete this tasting? Its XP will be subtracted.",
-    "deleteError":  "Couldn't delete the tasting. Please try again."
+    "deleteError":  "Couldn't delete the tasting. Please try again.",
+    "statsVeces":      "Times",
+    "statsFirst":      "First time",
+    "statsLast":       "Last time",
+    "statsAvgRating":  "Avg. rating",
+    "statsXp":         "XP earned",
+    "firstTastingTag": "First tasting",
+    "onlyOneEmpty":    "You haven't tried it again yet. Take a photo next time you do!",
+    "noRating":        "No rating"
   },
   "location": {
     "addBtn":       "Add location",
@@ -553,7 +587,7 @@
     "pricePlaceholder": "E.g: 5.50"
   },
   "ranking": {
-    "title":               "RiBeer's Ranking",
+    "title":               "Ranking",
     "loading":             "Loading ranking...",
     "self":                "← you",
     "verifiedLabel":       "verified",
@@ -562,6 +596,7 @@
     "notInRankingXP":      "Not in the ranking yet — log your first beer to enter.",
     "notInRankingLitros":  "Not in yet — log the volume of a tasting to enter.",
     "onlyYou":             "Only you appear. Invite friends for more competition.",
+    "smallLeague":         "This league still has few players — it'll fill up as more people reach this prestige.",
     "leagueBase":          "Base League",
     "leagueN":             "League {{n}}",
     "leagueMembers_one":   "{{count}} player",
@@ -771,7 +806,7 @@
     "typeMessage":           "Type a message...",
     "send":                  "Send",
     "you":                   "You",
-    "unknownUser":           "Unknown user",
+    "unknownUser":           "Deleted account",
     "lastMessagePhoto":      "📷 Photo",
     "lastMessageBeer":       "🍺 Shared beer",
     "lastMessageStoryReply": "📖 Story reply",
@@ -799,7 +834,10 @@
       "coleccionCount":            "Collectible beers",
       "friendCount":                "Friends",
       "suggestedApprovedCount":    "Suggested beers approved",
-      "totalBeers":                "Beers logged"
+      "totalBeers":                "Beers logged",
+      "prestigeUniqueBeers":       "Distinct beers logged",
+      "prestigeCompleteEntries":   "Complete entries (photo, note and comment)",
+      "prestigeTastings":          "Total beers had"
     },
     "ascensionTitle":    "PRESTIGE {{n}}",
     "ascensionSubtitle": "Your level resets to 1 — lifetime XP, achievements and badges stay untouched.",
@@ -831,7 +869,7 @@
     "next":  "Next",
     "start": "Get started",
     "slide1": {
-      "title": "🍺 Welcome to RiBeer's",
+      "title": "🍺 Welcome to RiBeers",
       "text":  "Your personal beer diary, now with a lot more. Discover, collect, and compete with friends."
     },
     "slide2": {
@@ -856,7 +894,8 @@
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
     "endsToday": "Ends today",
-    "modalTitle": "Active challenges"
+    "modalTitle": "Active challenges",
+    "empty":     "No active challenges right now. Check back soon — they renew daily and weekly."
   },
   "rareza": {
     "comun":       "Common",
@@ -975,7 +1014,7 @@
       },
       "frame_dorado": {
         "label": "Golden Frame",
-        "description": "RiBeer's own color, for your avatar."
+        "description": "RiBeers own color, for your avatar."
       },
       "frame_espuma_fresca": {
         "label": "Fresh Foam Ring",
@@ -1005,6 +1044,13 @@
     "tavern": "Tavern",
     "profile": "Profile",
     "quickRegister": "Quick register"
+  },
+  "nativeHeader": {
+    "barSubtitle":     "Discover beers",
+    "logbookSubtitle": "Your logbook",
+    "tavernSubtitle":  "Your community",
+    "profileSubtitle": "Your profile",
+    "settingsAction":  "Settings"
   },
   "perfilHub": {
     "viewProfile": "View my profile",

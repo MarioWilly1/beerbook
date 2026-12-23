@@ -6,8 +6,9 @@ import { ACHIEVEMENTS } from "../utils/achievements";
 import AvatarFrame from "../components/AvatarFrame";
 import EquippedTag from "../components/EquippedTag";
 import ChapaIcon from "../components/ChapaIcon";
-import { CheckCircleFillIcon, LockIcon } from "@primer/octicons-react";
+import { CheckCircleFillIcon, LockIcon, TagIcon } from "@primer/octicons-react";
 import { toastError, toastSave } from "../utils/toast";
+import Button from "../components/ui/Button";
 
 const ACH_BY_SLUG = new Map(ACHIEVEMENTS.map((a) => [a.slug, a]));
 
@@ -70,7 +71,9 @@ const TiendaPage = () => {
   return (
     <div style={{ maxWidth: 720, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
-        <h1 style={{ margin: 0, color: "#f0e4cc" }}>🎖️ {t("shop.title")}</h1>
+        <h1 style={{ margin: 0, color: "#f0e4cc", display: "flex", alignItems: "center", gap: 8 }}>
+          <TagIcon size={22} /> {t("shop.title")}
+        </h1>
         <div style={{
           display: "flex", alignItems: "center", gap: 8, padding: "8px 16px",
           borderRadius: 999, background: "rgba(212,175,55,0.1)", border: "1px solid rgba(212,175,55,0.3)",
@@ -172,44 +175,36 @@ const ItemCard = ({
       </span>
 
       {equipped ? (
-        <button onClick={onUnequip} disabled={busy} style={{ ...btnBase, background: "rgba(212,175,55,0.15)", color: "#d4af37", border: "1px solid #d4af37" }}>
+        <Button variant="secondary" onClick={onUnequip} disabled={busy} style={btnSizeStyle}>
           <CheckCircleFillIcon size={13} /> {t("shop.equipped")}
-        </button>
+        </Button>
       ) : owned ? (
-        <button onClick={onEquip} disabled={busy} style={{ ...btnBase, background: "#d4af37", color: "#0d0a06", border: "none" }}>
+        <Button onClick={onEquip} disabled={busy} style={btnSizeStyle}>
           {t("shop.equipBtn")}
-        </button>
+        </Button>
       ) : !meetsGate ? (
-        <div style={{ ...btnBase, background: "none", border: "1px solid #2e2215", color: "#9a7d62", cursor: "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+        <div style={{ ...btnSizeStyle, background: "none", border: "1px solid #2e2215", color: "#9a7d62", cursor: "default", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
           <LockIcon size={12} />
           {item.unlock_achievement_slug ? t("shop.lockedAchievement", { name: achievementName }) : t("shop.lockedPrestige", { n: item.unlock_min_prestige })}
         </div>
       ) : isExclusive ? (
-        <button onClick={onBuy} disabled={busy} style={{ ...btnBase, background: "#d4af37", color: "#0d0a06", border: "none" }}>
+        <Button onClick={onBuy} disabled={busy} style={btnSizeStyle}>
           {t("shop.claimBtn")}
-        </button>
+        </Button>
       ) : (
-        <button
+        <Button
+          variant={canAfford ? "primary" : "secondary"}
           onClick={onBuy}
           disabled={busy || !canAfford}
-          style={{
-            ...btnBase,
-            background: canAfford ? "#d4af37" : "#2a1e0f",
-            color: canAfford ? "#0d0a06" : "#9a7d62",
-            border: canAfford ? "none" : "1px solid #2e2215",
-            cursor: canAfford ? "pointer" : "not-allowed",
-          }}
+          style={btnSizeStyle}
         >
           {t("shop.buyBtn", { cost: item.cost })}
-        </button>
+        </Button>
       )}
     </div>
   );
 };
 
-const btnBase = {
-  padding: "8px 10px", borderRadius: 8, fontSize: 12, fontWeight: 700,
-  cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-};
+const btnSizeStyle = { width: "100%", fontSize: 12, padding: "0 10px" };
 
 export default TiendaPage;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
@@ -15,9 +16,10 @@ import Onboarding from "../components/Onboarding";
 import SuggestBeerModal from "../components/SuggestBeerModal";
 import SuggestGlassModal from "../components/SuggestGlassModal";
 import Button from "../components/ui/Button";
+import PickerSheet from "../components/ui/PickerSheet";
 import { getWorldCountries, findCountryByName } from "../utils/worldCountries";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon } from "@primer/octicons-react";
+import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon, GearIcon, PencilIcon } from "@primer/octicons-react";
 
 const TABS = [
   { key: "perfil",       Icon: PersonIcon,   tKey: "settings.tabs.profile"     },
@@ -217,7 +219,14 @@ const Configuracion = ({ onProfileChange }) => {
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      <h2 style={{ margin: "0 0 24px" }}>⚙️ {t("settings.pageTitle")}</h2>
+      {/* E4b: en nativo el título ya vive en la cabecera fija (SectionHeader
+          con flecha de atrás, ver NativeShell.js) — este h2 suelto se queda
+          solo para web, que no tiene esa cabecera. */}
+      {!Capacitor.isNativePlatform() && (
+        <h2 style={{ margin: "0 0 24px", display: "flex", alignItems: "center", gap: 8 }}>
+          <GearIcon size={20} /> {t("settings.pageTitle")}
+        </h2>
+      )}
 
       {/* Tabs — flex:1 en cada botón reparte el ancho disponible entre las 4
           pestañas para que siempre entren sin necesitar scroll horizontal
@@ -255,8 +264,8 @@ const Configuracion = ({ onProfileChange }) => {
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 28, padding: 16, background: "#1c1409", borderRadius: 12, border: "1px solid #2e2215" }}>
             <div style={{ position: "relative", cursor: "pointer" }} onClick={() => setShowAvatarSelector(true)}>
               <Avatar avatarUrl={localProfile?.avatar_url} nombre={localProfile?.username || localProfile?.nombre} size={64} />
-              <span style={{ position: "absolute", bottom: 0, right: 0, background: "#d4af37", borderRadius: "50%", width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11 }}>
-                ✏️
+              <span style={{ position: "absolute", bottom: 0, right: 0, background: "#d4af37", color: "#0d0a06", borderRadius: "50%", width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <PencilIcon size={11} />
               </span>
             </div>
             <div>
@@ -333,18 +342,16 @@ const Configuracion = ({ onProfileChange }) => {
 
           {/* País */}
           <div style={{ marginBottom: 28 }}>
-            <label style={labelStyle}>{t("settings.profile.countryLabel")}</label>
-            <select
+            <PickerSheet
+              label={t("settings.profile.countryLabel")}
+              placeholder={t("settings.profile.countryPlaceholder")}
               value={pais}
-              onChange={(e) => setPais(e.target.value)}
-              style={inputStyle}
-            >
-              <option value="">{t("settings.profile.countryPlaceholder")}</option>
-              {unmatchedPais && <option value={unmatchedPais}>{unmatchedPais}</option>}
-              {countryOptions.map((c) => (
-                <option key={c.code} value={c.name}>{c.name}</option>
-              ))}
-            </select>
+              onChange={setPais}
+              options={[
+                ...(unmatchedPais ? [{ value: unmatchedPais, label: unmatchedPais }] : []),
+                ...countryOptions.map((c) => ({ value: c.name, label: c.name })),
+              ]}
+            />
           </div>
 
           {/* Insignias destacadas */}

@@ -16,7 +16,14 @@ import TopTierSection from "../components/TopTierSection";
 import PrestigeMissionStatus from "../components/PrestigeMissionStatus";
 import BeerLevelBar from "../components/BeerLevelBar";
 import { isStreakActive } from "../utils/streak";
-import { FlagIcon, GearIcon } from "@primer/octicons-react";
+import {
+  FlagIcon, GearIcon, LocationIcon, StarFillIcon, BeakerIcon, FlameIcon, TrophyIcon, LockIcon, ArrowLeftIcon, XIcon,
+} from "@primer/octicons-react";
+import Button from "../components/ui/Button";
+import { useBackClose } from "../hooks/useBackClose";
+
+const RECENT_ACHIEVEMENTS_MAX = 6;
+const RECENT_ENTRIES_MAX = 3;
 
 const ACH_BY_SLUG = new Map(ACHIEVEMENTS.map((a) => [a.slug, a]));
 
@@ -41,6 +48,9 @@ const ProfilePage = () => {
   const [reportTarget, setReportTarget]   = useState(null);
   const [hasMission, setHasMission]       = useState(true); // optimista hasta que llegue la respuesta del server
   const [friendsCount, setFriendsCount]   = useState(null);
+  const [showAllEntries, setShowAllEntries] = useState(false);
+  const [showAllAchievements, setShowAllAchievements] = useState(false);
+  const [unlockedMap, setUnlockedMap]     = useState({}); // slug -> unlocked_at, para la vista completa de logros
 
   useEffect(() => {
     const load = async () => {
@@ -144,7 +154,7 @@ const ProfilePage = () => {
 
         setAchievements({
           total: achData.length,
-          recent: achData.slice(0, 5).map((row) => {
+          recent: achData.slice(0, RECENT_ACHIEVEMENTS_MAX).map((row) => {
             const def = ACH_BY_SLUG.get(row.slug);
             return {
               slug: row.slug,
@@ -154,6 +164,7 @@ const ProfilePage = () => {
             };
           }),
         });
+        setUnlockedMap(Object.fromEntries(achData.map((row) => [row.slug, row.unlocked_at])));
 
         const slugs = prof.featured_badges || [];
         if (slugs.length > 0) {
@@ -222,12 +233,15 @@ const ProfilePage = () => {
                 <EquippedTag slug={profileData.equipped_tag_slug} size="lg" />
               </div>
             )}
-            {profileData.pais_origen && (
-              <p style={{ margin: "0 0 6px", fontSize: 13, color: "#9a7d62" }}>
-                📍 {profileData.pais_origen}
+            {/* C3: bio y país son datos personales — antes se pintaban
+                siempre, sin mirar canSeeStats (se veían de un perfil
+                privado sin ser amigo). */}
+            {canSeeStats && profileData.pais_origen && (
+              <p style={{ margin: "0 0 6px", fontSize: 13, color: "#9a7d62", display: "flex", alignItems: "center", gap: 4 }}>
+                <LocationIcon size={13} /> {profileData.pais_origen}
               </p>
             )}
-            {profileData.bio && (
+            {canSeeStats && profileData.bio && (
               <p style={{ margin: 0, fontSize: 14, color: "#9a7d62", lineHeight: 1.5 }}>
                 {profileData.bio}
               </p>
@@ -273,7 +287,9 @@ const ProfilePage = () => {
             <span style={{ fontSize: 15, fontWeight: 700, color: "#d4af37" }}>
               Nv. {stats.level}
             </span>
-            <span style={{ fontSize: 13, color: "#9a7d62" }}>⭐ {stats.totalXP.toLocaleString()} XP</span>
+            <span style={{ fontSize: 13, color: "#9a7d62", display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <StarFillIcon size={12} /> {stats.totalXP.toLocaleString()} XP
+            </span>
           </div>
           <div style={{ margin: "8px 0 6px" }}>
             <BeerLevelBar pct={stats.progressPct} />
@@ -295,21 +311,23 @@ const ProfilePage = () => {
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: 12, marginBottom: 20 }}>
             <StatCard
+              icon={BeakerIcon}
               label={t("profile.statBeers")}
-              value={`🍺 ${stats.totalBeers}`}
+              value={stats.totalBeers}
               sub={t("profile.statVerified", { count: stats.verifiedBeers })}
               sub2={stats.totalLiters > 0 ? t("profile.statLiters", { count: stats.totalLiters.toFixed(1) }) : null}
             />
             <StatCard
+              icon={FlameIcon}
               label={t("profile.statStreak")}
-              value={`🔥 ${profileData.longest_streak ?? 0}`}
+              value={profileData.longest_streak ?? 0}
               sub={
                 isStreakActive(profileData.last_activity_date) && profileData.current_streak > 0
                   ? t("profile.statStreakActive", { count: profileData.current_streak })
                   : t("profile.statStreakSub")
               }
             />
-            <StatCard label={t("profile.statAchievements")} value={`🏆 ${achievements.total}`} sub={t("profile.statAchievementsSub")} />
+            <StatCard icon={TrophyIcon} label={t("profile.statAchievements")} value={achievements.total} sub={t("profile.statAchievementsSub")} />
           </div>
 
           {featuredDetails.length > 0 && (
@@ -347,57 +365,53 @@ const ProfilePage = () => {
           {verifiedEntries.length > 0 && (
             <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
               <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
-                {t("profile.verifiedEntriesLabel")}
+                {t("profile.verifiedEntriesLabel")} ({verifiedEntries.length})
               </p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: 10 }}>
-                {verifiedEntries.map((entry) => (
-                  <div key={entry.beer_id} style={{ position: "relative" }}>
-                    <img
-                      src={entry.user_photo_url}
-                      alt={entry.beers_new?.nombre || ""}
-                      title={entry.beers_new?.nombre || ""}
-                      onClick={() => setLightboxSrc(entry.user_photo_url)}
-                      style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 8, cursor: "zoom-in", display: "block" }}
-                    />
-                    {!isSelf && currentUserId && (
-                      <button
-                        onClick={() => setReportTarget({
-                          user_id: userId,
-                          beer_id: entry.beer_id,
-                          username: profileData.username,
-                          beer_nombre: entry.beers_new?.nombre || "",
-                        })}
-                        title={t("feed.reportBtn")}
-                        style={{
-                          position: "absolute", top: 4, right: 4,
-                          background: "rgba(0,0,0,0.6)", border: "none", borderRadius: 6,
-                          color: "#f0e4cc", cursor: "pointer", padding: "2px 5px", lineHeight: 1, display: "flex",
-                        }}
-                      >
-                        <FlagIcon size={12} />
-                      </button>
-                    )}
-                  </div>
+              {/* D5a: solo las 3 últimas en una fila, + un 4.º hueco "Ver
+                  más (N)" que abre la cuadrícula completa a pantalla
+                  completa — antes salían TODAS en una rejilla larga que
+                  alargaba mucho el perfil. */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                {verifiedEntries.slice(0, RECENT_ENTRIES_MAX).map((entry) => (
+                  <EntryThumb
+                    key={entry.beer_id}
+                    entry={entry}
+                    onZoom={() => setLightboxSrc(entry.user_photo_url)}
+                    onReport={!isSelf && currentUserId ? () => setReportTarget({
+                      user_id: userId,
+                      beer_id: entry.beer_id,
+                      username: profileData.username,
+                      beer_nombre: entry.beers_new?.nombre || "",
+                    }) : null}
+                    reportLabel={t("feed.reportBtn")}
+                  />
                 ))}
+                {verifiedEntries.length > RECENT_ENTRIES_MAX && (
+                  <button onClick={() => setShowAllEntries(true)} style={seeMoreTileStyle}>
+                    {t("profile.seeMoreEntries", { count: verifiedEntries.length - RECENT_ENTRIES_MAX })}
+                  </button>
+                )}
               </div>
             </div>
           )}
 
           <div style={{ background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", padding: "18px 20px", marginBottom: 20 }}>
-            <p style={{ margin: "0 0 14px", fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
-              {t("profile.recentAchievementsLabel")}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+                {t("profile.recentAchievementsLabel")}
+              </p>
+              <button onClick={() => setShowAllAchievements(true)} style={seeAllLinkStyle}>
+                {t("profile.seeAllAchievements", { unlocked: achievements.total, total: ACHIEVEMENTS.length })}
+              </button>
+            </div>
             {achievements.recent.length === 0 ? (
               <p style={{ margin: 0, fontSize: 13, color: "#9a7d62" }}>{t("profile.noAchievementsYet")}</p>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: 10 }}>
                 {achievements.recent.map((a) => (
-                  <div key={a.slug} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 18, flexShrink: 0 }}>{a.emoji}</span>
-                    <span style={{ fontSize: 13, color: "#f0e4cc", flex: 1 }}>{a.nombre}</span>
-                    <span style={{ fontSize: 11, color: "#9a7d62", flexShrink: 0 }}>
-                      {new Date(a.unlockedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
-                    </span>
+                  <div key={a.slug} style={achievementTileStyle} title={a.nombre}>
+                    <span style={{ fontSize: 22 }}>{a.emoji}</span>
+                    <span style={achievementTileLabelStyle}>{a.nombre}</span>
                   </div>
                 ))}
               </div>
@@ -406,10 +420,32 @@ const ProfilePage = () => {
         </>
       )}
 
+      {showAllEntries && (
+        <EntriesGallerySheet
+          entries={verifiedEntries}
+          isSelf={isSelf}
+          currentUserId={currentUserId}
+          username={profileData.username}
+          userId={userId}
+          t={t}
+          onZoom={setLightboxSrc}
+          onReport={setReportTarget}
+          onClose={() => setShowAllEntries(false)}
+        />
+      )}
+
+      {showAllAchievements && (
+        <AchievementsSheet
+          unlockedMap={unlockedMap}
+          t={t}
+          onClose={() => setShowAllAchievements(false)}
+        />
+      )}
+
       {/* Private profile */}
       {!canSeeStats && (
         <div style={{ textAlign: "center", padding: "32px 24px", background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215", marginBottom: 20 }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>🔒</div>
+          <div style={{ marginBottom: 12, color: "#9a7d62" }}><LockIcon size={40} /></div>
           <p style={{ fontWeight: 700, color: "#f0e4cc", margin: "0 0 8px" }}>{t("profile.privateTitle")}</p>
           <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 20px", lineHeight: 1.5 }}>
             {t("profile.privateBody", { nombre: profileData.username })}
@@ -429,18 +465,21 @@ const ProfilePage = () => {
               </button>
             )
           )}
+          {/* C3: texto explícito pedido, bajo el bloque — "privateTitle"
+              de arriba ya lo decía distinto ("Perfil privado"), esto es
+              el texto literal pedido. */}
+          <p style={{ margin: "14px 0 0", fontSize: 12, color: "#9a7d62", fontStyle: "italic" }}>
+            {t("profile.privateLabel")}
+          </p>
         </div>
       )}
 
       {/* Actions */}
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {isSelf && (
-          <button
-            onClick={() => navigate("/configuracion")}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "10px 20px", borderRadius: 10, border: "1px solid #2e2215", background: "#2a1e0f", color: "#9a7d62", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
-          >
+          <Button variant="secondary" onClick={() => navigate("/configuracion")} style={{ fontSize: 13 }}>
             <GearIcon size={14} /> {t("profile.editProfile")}
-          </button>
+          </Button>
         )}
         {!isSelf && canSeeStats && !isFriend && currentUserId && (
           hasSentReq ? (
@@ -462,12 +501,9 @@ const ProfilePage = () => {
             ✓ {t("profile.areFriends")}
           </span>
         )}
-        <button
-          onClick={() => navigate(-1)}
-          style={{ padding: "10px 20px", borderRadius: 10, border: "1px solid #2e2215", background: "none", color: "#9a7d62", fontSize: 13, cursor: "pointer" }}
-        >
-          {t("profile.back")}
-        </button>
+        <Button variant="secondary" onClick={() => navigate(-1)} style={{ fontSize: 13 }}>
+          <ArrowLeftIcon size={14} /> {t("profile.back")}
+        </Button>
       </div>
     </div>
   );
@@ -486,12 +522,133 @@ const replayBtnStyle = {
   cursor: "pointer",
 };
 
-const StatCard = ({ label, value, sub, sub2 }) => (
+// ── D5a: miniatura individual de la galería compacta y de la cuadrícula completa ──
+const EntryThumb = ({ entry, onZoom, onReport, reportLabel }) => (
+  <div style={{ position: "relative" }}>
+    <img
+      src={entry.user_photo_url}
+      alt={entry.beers_new?.nombre || ""}
+      title={entry.beers_new?.nombre || ""}
+      onClick={onZoom}
+      style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 8, cursor: "zoom-in", display: "block" }}
+    />
+    {onReport && (
+      <button onClick={onReport} title={reportLabel} style={reportBtnStyle}>
+        <FlagIcon size={12} />
+      </button>
+    )}
+  </div>
+);
+
+// ── D5a: vista completa (sheet a pantalla completa) de todas las entradas verificadas ──
+const EntriesGallerySheet = ({ entries, isSelf, currentUserId, username, userId, t, onZoom, onReport, onClose }) => {
+  useBackClose(onClose);
+  return (
+  <div style={fullSheetOverlayStyle} onClick={onClose}>
+    <div style={fullSheetPanelStyle} onClick={(e) => e.stopPropagation()}>
+      <div style={fullSheetHeaderStyle}>
+        <span style={fullSheetTitleStyle}>{t("profile.verifiedEntriesLabel")} ({entries.length})</span>
+        <button onClick={onClose} style={fullSheetCloseBtnStyle} aria-label={t("common.close")}>
+          <XIcon size={20} />
+        </button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: 10, padding: "0 18px 18px" }}>
+        {entries.map((entry) => (
+          <EntryThumb
+            key={entry.beer_id}
+            entry={entry}
+            onZoom={() => onZoom(entry.user_photo_url)}
+            onReport={!isSelf && currentUserId ? () => onReport({
+              user_id: userId,
+              beer_id: entry.beer_id,
+              username,
+              beer_nombre: entry.beers_new?.nombre || "",
+            }) : null}
+            reportLabel={t("feed.reportBtn")}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+  );
+};
+
+// ── D5b: vista completa de logros (catálogo entero, bloqueados atenuados) ──
+const AchievementsSheet = ({ unlockedMap, t, onClose }) => {
+  useBackClose(onClose);
+  return (
+  <div style={fullSheetOverlayStyle} onClick={onClose}>
+    <div style={fullSheetPanelStyle} onClick={(e) => e.stopPropagation()}>
+      <div style={fullSheetHeaderStyle}>
+        <span style={fullSheetTitleStyle}>
+          {t("profile.seeAllAchievements", { unlocked: Object.keys(unlockedMap).length, total: ACHIEVEMENTS.length })}
+        </span>
+        <button onClick={onClose} style={fullSheetCloseBtnStyle} aria-label={t("common.close")}>
+          <XIcon size={20} />
+        </button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: 10, padding: "0 18px 18px" }}>
+        {ACHIEVEMENTS.map((a) => {
+          const unlocked = !!unlockedMap[a.slug];
+          return (
+            <div key={a.slug} style={{ ...achievementTileStyle, opacity: unlocked ? 1 : 0.35 }} title={a.nombre}>
+              <span style={{ fontSize: 22 }}>{unlocked ? a.emoji : <LockIcon size={18} />}</span>
+              <span style={achievementTileLabelStyle}>{a.nombre}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  );
+};
+
+const reportBtnStyle = {
+  position: "absolute", top: 4, right: 4,
+  background: "rgba(0,0,0,0.6)", border: "none", borderRadius: 6,
+  color: "#f0e4cc", cursor: "pointer", padding: "2px 5px", lineHeight: 1, display: "flex",
+};
+const seeMoreTileStyle = {
+  aspectRatio: "1", borderRadius: 8, border: "1px dashed #3a2e20", background: "#16110a",
+  color: "#9a7d62", fontSize: 11, fontWeight: 600, cursor: "pointer",
+  display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 4,
+};
+const seeAllLinkStyle = {
+  background: "none", border: "none", color: "#d4af37", fontSize: 11, fontWeight: 700, cursor: "pointer", padding: 0,
+};
+const achievementTileStyle = {
+  display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+  background: "#16110a", border: "1px solid #2e2215", borderRadius: 10, padding: "10px 6px",
+};
+const achievementTileLabelStyle = {
+  fontSize: 10, color: "#9a7d62", textAlign: "center", lineHeight: 1.25,
+  display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+  overflow: "hidden", overflowWrap: "break-word", wordBreak: "break-word",
+};
+const fullSheetOverlayStyle = {
+  position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 100060,
+};
+const fullSheetPanelStyle = {
+  position: "absolute", inset: 0, background: "#0d0a06",
+  display: "flex", flexDirection: "column", overflowY: "auto",
+};
+const fullSheetHeaderStyle = {
+  position: "sticky", top: 0, zIndex: 1, background: "#0d0a06",
+  display: "flex", alignItems: "center", justifyContent: "space-between",
+  padding: "calc(14px + env(safe-area-inset-top, 0px)) 18px 14px",
+  borderBottom: "1px solid #2e2215",
+};
+const fullSheetTitleStyle = { fontFamily: "'Playfair Display', serif", fontSize: 17, color: "#f0e4cc" };
+const fullSheetCloseBtnStyle = { background: "none", border: "none", color: "#9a7d62", cursor: "pointer", display: "flex", padding: 4 };
+
+const StatCard = ({ icon: Icon, label, value, sub, sub2 }) => (
   <div style={{ background: "#1c1409", border: "1px solid #2e2215", borderRadius: 12, padding: "14px 16px", textAlign: "center" }}>
     <div style={{ fontSize: 11, fontWeight: 700, color: "#9a7d62", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: 6 }}>
       {label}
     </div>
-    <div style={{ fontSize: 17, fontWeight: 700, color: "#f0e4cc" }}>{value}</div>
+    <div style={{ fontSize: 17, fontWeight: 700, color: "#f0e4cc", display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+      {Icon && <Icon size={15} />} {value}
+    </div>
     {sub && <div style={{ fontSize: 11, color: "#9a7d62", marginTop: 3 }}>{sub}</div>}
     {sub2 && <div style={{ fontSize: 10, color: "#9a7d62", marginTop: 2 }}>{sub2}</div>}
   </div>

@@ -123,7 +123,7 @@ const LugarPage = () => {
 
 const TopBar = () => (
   <div style={topBarStyle}>
-    <Link to="/" style={brandLinkStyle}>🍺 RiBeer's</Link>
+    <Link to="/" style={brandLinkStyle}>🍺 RiBeers</Link>
   </div>
 );
 

@@ -3,7 +3,17 @@
     "loadError":      "No se pudo cargar. Comprueba tu conexión.",
     "loadErrorStale": "Sin conexión — mostrando lo último guardado.",
     "retry":          "Reintentar",
-    "fromCache":      "Datos guardados"
+    "fromCache":      "Datos guardados",
+    "close":          "Cerrar"
+  },
+  "pickerSheet": {
+    "placeholder":       "Elegir",
+    "selectedCount":     "{{count}} seleccionados",
+    "selectedCount_one": "1 seleccionado",
+    "searchPlaceholder": "Buscar...",
+    "noResults":         "Sin resultados",
+    "clear":             "Limpiar",
+    "apply":             "Aplicar"
   },
   "username": {
     "label":            "Nombre de usuario",
@@ -51,7 +61,7 @@
     "changeAvatar": "Cambiar avatar →",
     "viewProfile":  "Ver mi perfil",
     "logoutConfirmTitle":   "¿Estás seguro?",
-    "logoutConfirmMessage": "Vas a cerrar tu sesión en RiBeer's.",
+    "logoutConfirmMessage": "Vas a cerrar tu sesión en RiBeers.",
     "cancel":               "Cancelar"
   },
   "toast": {
@@ -145,7 +155,7 @@
       "audioNote":     "Preferencias de audio. Se guardan en este dispositivo.",
       "languageTitle": "Idioma",
       "languageNote":  "La preferencia se sincroniza con tu cuenta.",
-      "onboardingTitle": "Introducción a RiBeer's",
+      "onboardingTitle": "Introducción a RiBeers",
       "onboardingBtn":   "🎬 Volver a ver la introducción"
     }
   },
@@ -163,7 +173,7 @@
   },
   "feed": {
     "loading":      "Cargando feed...",
-    "title":        "Feed",
+    "title":        "Actividad",
     "nativeTitle":  "Taberna",
     "subtitle":     "Actividad reciente de tus amigos",
     "userPhotoAlt": "Foto del usuario",
@@ -218,7 +228,7 @@
   },
   "friends": {
     "loading":              "Cargando...",
-    "title":                "Amigos",
+    "title":                "Tus amigos",
     "count_one":            "{{count}} amigo",
     "count_other":          "{{count}} amigos",
     "receivedRequests":     "Solicitudes recibidas",
@@ -232,7 +242,7 @@
     "statusSent":           "Solicitud enviada",
     "addBtn":               "Añadir",
     "myFriends":            "Mis amigos",
-    "empty":                "Aún no tienes amigos en RiBeer's. ¡Búscalos arriba!",
+    "empty":                "Aún no tienes amigos en RiBeers. ¡Búscalos arriba!",
     "removeBtn":            "Eliminar",
     "sentRequests":         "Solicitudes enviadas ({{count}})",
     "pending":              "Pendiente...",
@@ -257,17 +267,20 @@
     "statAchievementsSub":  "desbloqueados",
     "xpToNextLevel":        "{{current}}/{{needed}} XP → Nv. {{next}}",
     "verifiedEntriesLabel":    "Entradas verificadas",
+    "seeMoreEntries":          "Ver más (+{{count}})",
     "recentAchievementsLabel": "Logros recientes",
+    "seeAllAchievements":      "Ver todos ({{unlocked}}/{{total}})",
     "noAchievementsYet":    "Todavía no hay logros desbloqueados.",
     "featuredBadgesLabel":  "Insignias destacadas",
     "privateTitle":         "Perfil privado",
+    "privateLabel":         "Esta cuenta es privada",
     "privateBody":          "Solo los amigos de {{nombre}} pueden ver sus estadísticas.",
     "requestSentPending":   "Solicitud enviada · pendiente",
     "sending":              "Enviando...",
     "addFriend":            "Solicitar amistad",
     "editProfile":          "Editar perfil",
     "areFriends":           "Son amigos",
-    "back":                 "← Volver"
+    "back":                 "Volver"
   },
   "topTier": {
     "label":              "Top Tier",
@@ -434,22 +447,27 @@
     "verified":           "Verificada",
     "reinforcedVerified": "Verificación Reforzada",
     "ratingLabel":        "Puntuación",
-    "noRating":           "— Sin puntuación —",
+    "ratingValue":        "{{value}} de 5",
+    "noRating":           "Sin puntuación",
     "commentLabel":       "Comentario",
     "commentPlaceholder": "¿Qué te pareció?",
     "photoLabel":         "Tu foto",
-    "uploadPhotoBtn":     "📷 Subir foto",
-    "changePhotoBtn":     "📷 Cambiar foto",
-    "removePhotoBtn":     "🗑️ Quitar foto",
-    "uploading":          "⏳ Subiendo…",
+    "photoRequiredHint":  "Obligatoria",
+    "uploadPhotoBtn":     "Añadir foto",
+    "changePhotoBtn":     "Cambiar foto",
+    "removePhotoBtn":     "Quitar foto",
+    "uploading":          "Subiendo…",
     "uploadError":        "Error al subir la foto. Inténtalo de nuevo.",
     "bonusComplete":      "+{{xp}} XP bonus por entrada completa",
+    "moreDetailsLabel":   "Más detalles",
     "saving":             "Guardando...",
     "saveBtn":            "Guardar · +{{xp}} XP",
+    "registerBtn":        "Registrar · +{{xp}} XP",
     "inNotebook":         "En tu cuaderno"
   },
   "volume": {
     "label":           "Cantidad",
+    "placeholder":     "Elegir cantidad",
     "cana":             "Caña",
     "quinto":           "Quinto",
     "botellin":         "Botellín",
@@ -461,12 +479,16 @@
     "otroPlaceholder":  "ml"
   },
   "quickTasting": {
-    "title":              "Nueva cata",
+    "title":              "Otra vez",
     "photoPlaceholder":   "Toca para sacar/elegir foto",
-    "commentPlaceholder": "¿Cómo estuvo esta vez?",
+    "commentPlaceholder": "¿Qué tal fue? ¿Con quién?",
     "saving":             "Guardando...",
     "saveBtn":            "Guardar cata · +3 XP",
-    "error":              "No se pudo registrar la cata. Inténtalo de nuevo."
+    "error":              "No se pudo registrar la cata. Inténtalo de nuevo.",
+    "ratingLabel":        "Puntuación (opcional)",
+    "dateToday":          "Hoy",
+    "dateChangeHint":     "Toca para cambiar la fecha",
+    "xpChip":             "+3 XP"
   },
   "hideEntry": {
     "pickBeerTitle":     "¿Qué cerveza quieres ocultar?",
@@ -495,7 +517,15 @@
     "saveBtn":            "Guardar cambios",
     "deleteBtn":          "Borrar",
     "timesTriedLabel":    "Veces probada",
-    "quickTastingBtn":    "Vuelve a probarla (+3 XP)"
+    "quickTastingBtn":    "Vuelve a probarla (+3 XP)",
+    "timesTriedCount_one":   "Tomada {{count}} vez",
+    "timesTriedCount_other":"Tomada {{count}} veces",
+    "lastTastingToday":      "Última: hoy",
+    "lastTastingYesterday":  "Última: ayer",
+    "lastTastingDaysAgo_one":   "Última: hace {{count}} día",
+    "lastTastingDaysAgo_other":"Última: hace {{count}} días",
+    "otraVezBtn":            "Otra vez",
+    "editReviewBtn":         "Editar reseña"
   },
   "coleccion": {
     "loadingBeers":             "Cargando Pokédex…",
@@ -537,7 +567,15 @@
     "entryNumber":  "Cata #{{n}}",
     "deleteBtn":    "Borrar esta cata",
     "confirmDelete":"¿Borrar esta cata? Se restará su XP.",
-    "deleteError":  "No se pudo borrar la cata. Inténtalo de nuevo."
+    "deleteError":  "No se pudo borrar la cata. Inténtalo de nuevo.",
+    "statsVeces":      "Veces",
+    "statsFirst":      "Primera vez",
+    "statsLast":       "Última vez",
+    "statsAvgRating":  "Nota media",
+    "statsXp":         "XP ganado",
+    "firstTastingTag": "Primera cata",
+    "onlyOneEmpty":    "Aún no la has repetido. Haz una foto la próxima vez que te la tomes.",
+    "noRating":        "Sin puntuación"
   },
   "location": {
     "addBtn":       "Añadir ubicación",
@@ -553,7 +591,7 @@
     "pricePlaceholder": "Ej: 5.50"
   },
   "ranking": {
-    "title":               "Ranking RiBeer's",
+    "title":               "Ranking",
     "loading":             "Cargando ranking...",
     "self":                "← tú",
     "verifiedLabel":       "verificadas",
@@ -562,6 +600,7 @@
     "notInRankingXP":      "Aún no apareces en el ranking — registra tu primera cerveza para entrar.",
     "notInRankingLitros":  "Aún no apareces — carga el volumen de alguna cata para entrar.",
     "onlyYou":             "Solo apareces tú. Invita amigos para tener más competencia.",
+    "smallLeague":         "Esta liga todavía tiene pocos jugadores — a medida que suban de prestigio, se irá llenando.",
     "leagueBase":          "Liga Base",
     "leagueN":             "Liga {{n}}",
     "leagueMembers_one":   "{{count}} jugador",
@@ -771,7 +810,7 @@
     "typeMessage":           "Escribe un mensaje...",
     "send":                  "Enviar",
     "you":                   "Tú",
-    "unknownUser":           "Usuario desconocido",
+    "unknownUser":           "Cuenta eliminada",
     "lastMessagePhoto":      "📷 Foto",
     "lastMessageBeer":       "🍺 Cerveza compartida",
     "lastMessageStoryReply": "📖 Respuesta a historia",
@@ -799,7 +838,10 @@
       "coleccionCount":            "Cervezas de colección",
       "friendCount":                "Amigos",
       "suggestedApprovedCount":    "Cervezas sugeridas y aprobadas",
-      "totalBeers":                "Cervezas registradas"
+      "totalBeers":                "Cervezas registradas",
+      "prestigeUniqueBeers":       "Cervezas distintas registradas",
+      "prestigeCompleteEntries":   "Entradas completas (foto, nota y comentario)",
+      "prestigeTastings":          "Cervezas tomadas en total"
     },
     "ascensionTitle":    "PRESTIGIO {{n}}",
     "ascensionSubtitle": "Tu nivel vuelve a 1 — el XP histórico, los logros y las insignias siguen intactos.",
@@ -831,7 +873,7 @@
     "next":  "Siguiente",
     "start": "Empezar",
     "slide1": {
-      "title": "🍺 Bienvenido a RiBeer's",
+      "title": "🍺 Bienvenido a RiBeers",
       "text":  "Tu diario personal de cervezas, ahora con mucho más. Descubre, colecciona y compite con amigos."
     },
     "slide2": {
@@ -856,7 +898,8 @@
     "daysLeft_one": "Queda {{count}} día",
     "daysLeft_other": "Quedan {{count}} días",
     "endsToday": "Termina hoy",
-    "modalTitle": "Retos activos"
+    "modalTitle": "Retos activos",
+    "empty":     "No hay retos activos ahora mismo. Vuelve pronto — se renuevan cada día y cada semana."
   },
   "rareza": {
     "comun":       "Común",
@@ -975,7 +1018,7 @@
       },
       "frame_dorado": {
         "label": "Marco Dorado",
-        "description": "El color de RiBeer's, para tu avatar."
+        "description": "El color de RiBeers, para tu avatar."
       },
       "frame_espuma_fresca": {
         "label": "Aro de Espuma Fresca",
@@ -1005,6 +1048,13 @@
     "tavern": "Taberna",
     "profile": "Perfil",
     "quickRegister": "Registro rápido"
+  },
+  "nativeHeader": {
+    "barSubtitle":     "Descubre cervezas",
+    "logbookSubtitle": "Tu cuaderno",
+    "tavernSubtitle":  "Tu comunidad",
+    "profileSubtitle": "Tu perfil",
+    "settingsAction":  "Ajustes"
   },
   "perfilHub": {
     "viewProfile": "Ver mi perfil",

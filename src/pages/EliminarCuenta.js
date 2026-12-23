@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../web/landing/landing.css";
+import logoMark from "../web/landing/logo-mark.png";
 
 // Página pública (sin login, fuera de <Layout> — mismo patrón que Legal.js
 // y LugarPage.js) para pedir el borrado de cuenta y datos. noindex ya
@@ -16,7 +17,9 @@ const CONTACT_EMAIL = "ribeers.app@gmail.com";
 const EliminarCuenta = () => (
   <div className="landing" style={{ minHeight: "100vh" }}>
     <div style={topBarStyle}>
-      <Link to="/" style={brandLinkStyle}>🍺 Chapa y Espuma</Link>
+      <Link to="/" style={brandLinkStyle}>
+        <img src={logoMark} alt="" style={{ width: 20, height: 20, objectFit: "contain" }} aria-hidden="true" /> RiBeers
+      </Link>
     </div>
 
     <div style={contentStyle}>
@@ -25,7 +28,7 @@ const EliminarCuenta = () => (
       <p className="feature-section__eyebrow" style={{ marginTop: 32 }}>Tu cuenta, tus datos</p>
       <h1 style={titleStyle}>Eliminar mi cuenta y mis datos</h1>
       <p style={leadStyle}>
-        Si quieres dejar Chapa y Espuma, puedes pedir que se borren tu cuenta y todo lo asociado a ella.
+        Si quieres dejar RiBeers, puedes pedir que se borren tu cuenta y todo lo asociado a ella.
         Esto es exactamente lo que borramos, cuánto se tarda y cómo pedirlo.
       </p>
 
@@ -78,6 +81,9 @@ const topBarStyle = {
   padding: "14px 24px",
 };
 const brandLinkStyle = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
   color: "#e9c868",
   fontFamily: "'Playfair Display', serif",
   fontWeight: 700,

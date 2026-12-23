@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useChat } from "../hooks/useChat";
 import { useChatPhoto } from "../hooks/useChatPhoto";
 import Avatar from "../components/Avatar";
 import ChatBeerPicker from "../components/ChatBeerPicker";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { ArrowLeftIcon, DeviceCameraIcon, BeakerIcon, PaperAirplaneIcon } from "@primer/octicons-react";
+import { ArrowLeftIcon, DeviceCameraIcon, BeakerIcon, PaperAirplaneIcon, BookIcon } from "@primer/octicons-react";
 
 function formatMsgTime(ts) {
   return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -19,7 +19,7 @@ const PhotoBubble = ({ url, isMe, time }) => {
     <div style={{ maxWidth: "72%", display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start" }}>
       {err ? (
         <div style={bubbleStyle(isMe)}>
-          <span style={{ fontSize: 13 }}>📷</span>
+          <DeviceCameraIcon size={14} />
         </div>
       ) : (
         <img
@@ -54,8 +54,8 @@ const BeerBubble = ({ content, isMe, time }) => {
         />
       )}
       <div style={{ padding: beer.photo_url ? "8px 12px 6px" : "10px 12px 6px" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: isMe ? "#0d0a06" : "#f0e4cc", display: "block" }}>
-          🍺 {beer.nombre || "Cerveza"}
+        <span style={{ fontSize: 13, fontWeight: 700, color: isMe ? "#0d0a06" : "#f0e4cc", display: "flex", alignItems: "center", gap: 5 }}>
+          <BeakerIcon size={13} /> {beer.nombre || "Cerveza"}
         </span>
         {(beer.estilo || beer.pais) && (
           <span style={{ fontSize: 11, color: isMe ? "rgba(13,10,6,0.6)" : "#9a7d62", display: "block", marginTop: 2 }}>
@@ -112,12 +112,13 @@ const StoryReplyBubble = ({ content, isMe, time, t }) => {
           background: "rgba(0,0,0,0.45)",
           padding: "3px 8px",
           fontSize: 10, color: "rgba(240,228,204,0.85)",
+          display: "flex", alignItems: "center", gap: 4,
         }}>
           {/* owner_username es lo que graban las respuestas nuevas
               (StoryViewer.jsx); owner_nombre es el campo viejo — mensajes
               ya enviados antes de este cambio lo siguen teniendo, se
               queda como fallback para no romper el historial. */}
-          📖 {t("chat.storyReplyLabel", { nombre: data.owner_username || data.owner_nombre || "?" })}
+          <BookIcon size={10} /> {t("chat.storyReplyLabel", { nombre: data.owner_username || data.owner_nombre || "?" })}
         </div>
       </div>
       {/* Texto de respuesta */}
@@ -218,10 +219,19 @@ const ChatPage = () => {
       {/* Header */}
       <div style={headerStyle}>
         <button onClick={() => navigate("/chats")} style={backBtnStyle}><ArrowLeftIcon size={18} /></button>
-        {otherUser && <Avatar avatarUrl={otherUser.avatar_url} nombre={otherUser.username} size={36} />}
-        <span style={{ fontWeight: 700, fontSize: 15, color: "#f0e4cc", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {otherUser?.username || "…"}
-        </span>
+        {/* C3: cabecera tocable → perfil de la otra persona */}
+        {otherUser ? (
+          <Link to={`/perfil/${otherUser.id}`} style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, textDecoration: "none" }}>
+            <Avatar avatarUrl={otherUser.avatar_url} nombre={otherUser.username} size={36} />
+            <span style={{ fontWeight: 700, fontSize: 15, color: "#f0e4cc", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {otherUser.username}
+            </span>
+          </Link>
+        ) : (
+          <span style={{ fontWeight: 700, fontSize: 15, color: "#f0e4cc", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            …
+          </span>
+        )}
       </div>
 
       {/* Messages */}
@@ -363,8 +373,13 @@ const attachBtnStyle = {
   display: "flex", alignItems: "center", justifyContent: "center",
   flexShrink: 0, padding: 0,
 };
+// FALLO (A4): sin minWidth:0 el input no cedía espacio por debajo de su
+// ancho "auto" por defecto (mismo bug que el botón "Buscar" de Amigos) —
+// con un mensaje largo o el teclado reduciendo el ancho disponible, la
+// fila entera se salía por la derecha y el botón de enviar quedaba
+// cortado fuera de pantalla.
 const inputStyle = {
-  flex: 1, padding: "10px 14px",
+  flex: 1, minWidth: 0, padding: "10px 14px",
   background: "#2a1e0f", color: "#f0e4cc",
   border: "1px solid #2e2215", borderRadius: 24,
   fontSize: 14, outline: "none",
@@ -375,7 +390,7 @@ const sendBtnStyle = (active) => ({
   color: active ? "#0d0a06" : "#9a7d62",
   fontSize: 16, cursor: active ? "pointer" : "default",
   display: "flex", alignItems: "center", justifyContent: "center",
-  flexShrink: 0, transition: "background 0.15s, color 0.15s",
+  flexShrink: 0, minWidth: 42, transition: "background 0.15s, color 0.15s",
 });
 
 export default ChatPage;

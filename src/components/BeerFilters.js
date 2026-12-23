@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import { useTranslation } from "react-i18next";
 import { getCountryName } from "../utils/countryDisplay";
 import { XIcon, SearchIcon, FlameIcon, FilterIcon } from "@primer/octicons-react";
+import PickerSheet from "./ui/PickerSheet";
 
 const RANGE_CSS = `
   .bf-thumb {
@@ -158,32 +159,18 @@ const RangeSlider = ({ low, high, onChange }) => {
   );
 };
 
-const selectStyle = {
-  width: "100%",
-  boxSizing: "border-box",
-  padding: "9px 10px",
-  border: "1.5px solid #2e2215",
-  borderRadius: 10,
-  fontSize: 13,
-  outline: "none",
-  background: "#2a1e0f",
-  color: "#f0e4cc",
-  cursor: "pointer",
-};
-
-// Selects compactos usados adentro del panel "Filtros". Solo se muestran si
-// hay opciones (dinámico según el catálogo actual).
+// PickerSheets compactos usados adentro del panel "Filtros". Solo se
+// muestran si hay opciones (dinámico según el catálogo actual).
 const SelectFilter = ({ value, onChange, options, allLabel, getLabel }) => (
-  <select
+  <PickerSheet
+    label={allLabel}
     value={value ?? "all"}
-    onChange={(e) => onChange(e.target.value === "all" ? null : e.target.value)}
-    style={selectStyle}
-  >
-    <option value="all">{allLabel}</option>
-    {options.map((opt) => (
-      <option key={opt} value={opt}>{getLabel ? getLabel(opt) : opt}</option>
-    ))}
-  </select>
+    onChange={(v) => onChange(v === "all" ? null : v)}
+    options={[
+      { value: "all", label: allLabel },
+      ...options.map((opt) => ({ value: opt, label: getLabel ? getLabel(opt) : opt })),
+    ]}
+  />
 );
 
 const BeerFilters = ({

@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { supabase } from "../services/supabase";
 import {
   CheckCircleFillIcon, BeakerIcon, GlobeIcon, DiamondIcon, PeopleIcon, LightBulbIcon, PackageIcon,
+  TagIcon, ChecklistIcon, GraphIcon,
 } from "@primer/octicons-react";
 
 const METRIC_ICON = {
@@ -13,6 +14,14 @@ const METRIC_ICON = {
   friendCount: PeopleIcon,
   suggestedApprovedCount: LightBulbIcon,
   totalBeers: PackageIcon,
+  // G4: prestigio escalado por catálogo (supabase/migrations/
+  // 20261223010000_prestige_scaled_by_catalog.sql, TODAVÍA sin aplicar) —
+  // el componente ya tolera cualquier métrica desconocida (cae a
+  // CheckCircleFillIcon más abajo), estas 3 son solo para que se vean
+  // bien en cuanto la RPC empiece a devolverlas.
+  prestigeUniqueBeers: TagIcon,
+  prestigeCompleteEntries: ChecklistIcon,
+  prestigeTastings: GraphIcon,
 };
 
 // Una fila por requisito, con su propia barra de progreso y una transición
@@ -64,7 +73,7 @@ const MissionRow = ({ req, t }) => {
             {t(`prestige.metric.${req.metric}`)}
           </span>
           <span style={{ fontSize: 11, fontWeight: 700, color: req.met ? "#d4af37" : "#9a7d62", flexShrink: 0 }}>
-            {req.current_value}/{req.min_required}
+            {req.current_value.toLocaleString()}/{req.min_required.toLocaleString()}
           </span>
         </div>
         <div style={{ height: 5, borderRadius: 10, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>

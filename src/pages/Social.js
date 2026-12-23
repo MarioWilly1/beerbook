@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { useTranslation } from "react-i18next";
@@ -8,14 +8,7 @@ import Amigos from "./Amigos";
 import Chats from "./Chats";
 import Noticias from "./Noticias";
 import { useTotalUnread } from "../hooks/useTotalUnread";
-import NativeSwipeTabs from "../components/NativeSwipeTabs";
-import NativeSectionTitle from "../components/NativeSectionTitle";
-
-// En nativo, Noticias no tiene botón propio (ver comentario más abajo) —
-// se excluye del orden usado para el swipe, si no un deslizamiento desde
-// "Chat" llevaría a una pestaña sin forma visible de volver salvo deslizar
-// de nuevo.
-const NATIVE_TAB_ORDER = ["feed", "amigos", "chat"];
+import { onActiveTabTapped } from "../utils/tabTapReset";
 
 // Feed, Amigos, Chat y Noticias fusionados en una sola pantalla con tabs
 // internas — reduce la cantidad de links del sidebar (pedido explícito para
@@ -26,91 +19,105 @@ const NATIVE_TAB_ORDER = ["feed", "amigos", "chat"];
 // rutas propias solo para no romper links existentes — deciden la
 // pestaña inicial. /chats/:id (conversación individual) sigue siendo
 // su propia ruta a pantalla completa, no vive dentro del tab.
+// C3: al entrar a /perfil/:id (pantalla secundaria) NativeShell desmonta el
+// carrusel de pestañas principales, así que Social.js se remonta de cero al
+// volver — sin esto, "Volver" desde un perfil perdía la sub-pestaña (Feed/
+// Amigos/Chat) y volvía siempre a Feed. Variable de módulo (mismo patrón que
+// tabTapReset.js) para recordar la última sub-pestaña entre montajes.
+let persistedTab = "feed";
+
 const Social = ({ defaultTab }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const totalUnread = useTotalUnread();
-  const [tab, setTab] = useState(
-    defaultTab
-      || (location.pathname === "/amigos" ? "amigos" : location.pathname === "/chats" ? "chat" : "feed")
+  const [tab, setTabState] = useState(
+    location.pathname === "/amigos" ? "amigos"
+      : location.pathname === "/chats" ? "chat"
+      : persistedTab || defaultTab || "feed"
   );
+  const setTab = (next) => { persistedTab = next; setTabState(next); };
 
-  const isNative = Capacitor.isNativePlatform();
-  // En nativo este wrapper ya NO recibe el padding horizontal de la slide
-  // externa (NativeShell.js pasa "/feed" en unpaddedKeys) — anida su
-  // propio NativeSwipeTabs (Feed/Amigos/Chat) y ese padding ahí rompía su
-  // medición (ver el comentario grande en NativeSwipeTabs.jsx). El título
-  // y la fila de pestañas se paddean acá mismo, por fuera del carrusel
-  // interno, así que no les afecta ese problema. En web no cambia nada:
-  // el padding de siempre lo sigue dando Layout.js.
+  // A6: tocar la pestaña "Taberna" ya activa vuelve a Feed, igual que
+  // LaBarra.js/MiCuaderno.js con "Barra"/"Bitácora" — solo cuando ESTA
+  // instancia es la de la pestaña principal (/feed), no las de /amigos
+  // o /chats (pantallas secundarias, fuera de la barra inferior).
+  useEffect(() => onActiveTabTapped((path) => {
+    if (path === "/feed") setTab("feed");
+  }), []);
+
+  // C1: este wrapper ya recibe el padding horizontal normal de la slide
+  // externa (ya no anida su propio NativeSwipeTabs, no hace falta
+  // dejarla sin padding — ver NativeShell.js, UNPADDED_KEYS). Título y
+  // fila de pestañas sin padding propio, igual que MiCuaderno.js/
+  // LaBarra.js.
   return (
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
-      {/* Título de contenido — alineado con "Taberna" (nombre de la
-          pestaña en NativeShell.js, ver feed.nativeTitle). Solo nativo,
-          mismo criterio que LaBarra.js / MiCuaderno.js. Tocarlo vuelve a
-          la sub-pestaña Feed. */}
-      {isNative && (
-        <div style={{ padding: "0 16px" }}>
-          <NativeSectionTitle onClick={() => setTab("feed")}>
-            {t("feed.nativeTitle")}
-          </NativeSectionTitle>
-        </div>
-      )}
+      {/* D6: el título de contenido ahora vive en la cabecera fija
+          (SectionHeader, NativeShell.js) — tocarla hace el mismo reset
+          (ver onActiveTabTapped más arriba), ya no hace falta este botón
+          duplicado adentro del scroll. */}
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 20, padding: isNative ? "0 16px" : 0, boxSizing: "border-box" }}>
-        <button
-          onClick={() => setTab("feed")}
-          style={{ ...tabBtnStyle, ...(tab === "feed" ? tabBtnActive : {}) }}
-        >
-          <RssIcon size={14} /> {t("nav.feed")}
-        </button>
-        <button
-          onClick={() => setTab("amigos")}
-          style={{ ...tabBtnStyle, ...(tab === "amigos" ? tabBtnActive : {}) }}
-        >
-          <PeopleIcon size={14} /> {t("nav.friends")}
-        </button>
-        <button
-          onClick={() => setTab("chat")}
-          style={{ ...tabBtnStyle, ...(tab === "chat" ? tabBtnActive : {}), position: "relative" }}
-        >
-          <CommentIcon size={14} /> {t("nav.tabChat")}
-          {totalUnread > 0 && (
-            <span style={unreadBadge}>{totalUnread > 99 ? "99+" : totalUnread}</span>
-          )}
-        </button>
-        {/* En la app nativa, Noticias ya vive en el menú de Perfil
-            (PerfilHub.js) — repetirla acá es un duplicado. Sigue completa
-            en web: ahí no hay menú de Perfil, esta pestaña es la ÚNICA
-            forma de llegar a Noticias, sacarla sería una regresión real. */}
-        {!Capacitor.isNativePlatform() && (
-          <button
-            onClick={() => setTab("noticias")}
-            style={{ ...tabBtnStyle, ...(tab === "noticias" ? tabBtnActive : {}) }}
-          >
-            <MegaphoneIcon size={14} /> {t("nav.tabNoticias")}
-          </button>
-        )}
-      </div>
+      {/* G2: esta fila ya NO se pinta suelta acá — baja como `header` a
+          Feed/Amigos/Chat (cada uno la mete DENTRO de su propio
+          NativePullToRefresh) para que viaje con el contenido al tirar
+          hacia abajo, igual que en Dashboard.js (La Barra). Noticias no
+          tiene pull-to-refresh propio, a esa sí se le pinta aparte. */}
+      {(() => {
+        const tabsRow = (
+          <div style={{ display: "flex", gap: 8, marginBottom: 20, boxSizing: "border-box" }}>
+            <button
+              onClick={() => setTab("feed")}
+              style={{ ...tabBtnStyle, ...(tab === "feed" ? tabBtnActive : {}) }}
+            >
+              <RssIcon size={14} /> {t("nav.feed")}
+            </button>
+            <button
+              onClick={() => setTab("amigos")}
+              style={{ ...tabBtnStyle, ...(tab === "amigos" ? tabBtnActive : {}) }}
+            >
+              <PeopleIcon size={14} /> {t("nav.friends")}
+            </button>
+            <button
+              onClick={() => setTab("chat")}
+              style={{ ...tabBtnStyle, ...(tab === "chat" ? tabBtnActive : {}), position: "relative" }}
+            >
+              <CommentIcon size={14} /> {t("nav.tabChat")}
+              {totalUnread > 0 && (
+                <span style={unreadBadge}>{totalUnread > 99 ? "99+" : totalUnread}</span>
+              )}
+            </button>
+            {/* En la app nativa, Noticias ya vive en el menú de Perfil
+                (PerfilHub.js) — repetirla acá es un duplicado. Sigue completa
+                en web: ahí no hay menú de Perfil, esta pestaña es la ÚNICA
+                forma de llegar a Noticias, sacarla sería una regresión real. */}
+            {!Capacitor.isNativePlatform() && (
+              <button
+                onClick={() => setTab("noticias")}
+                style={{ ...tabBtnStyle, ...(tab === "noticias" ? tabBtnActive : {}) }}
+              >
+                <MegaphoneIcon size={14} /> {t("nav.tabNoticias")}
+              </button>
+            )}
+          </div>
+        );
 
-      {Capacitor.isNativePlatform() ? (
-        <NativeSwipeTabs
-          tabKey={tab}
-          tabOrder={NATIVE_TAB_ORDER}
-          onSwipe={setTab}
-          renderTab={(key) =>
-            key === "feed" ? <Feed />
-              : key === "amigos" ? <Amigos />
-              : key === "chat" ? <Chats />
-              : <Noticias />
-          }
-        />
-      ) : (
-        tab === "feed" ? <Feed />
-          : tab === "amigos" ? <Amigos />
-          : tab === "chat" ? <Chats />
-          : <Noticias />
-      )}
+        // C1: ya NO se desliza entre Feed/Amigos/Chat (antes anidaba su
+        // propio NativeSwipeTabs) — decisión de Mario: dentro de Taberna
+        // el cambio es solo por toque, igual que Cuaderno/Colección en
+        // Bitácora (MiCuaderno.js, mismo patrón de renderizado
+        // condicional simple). Un arrastre horizontal en cualquier punto
+        // de Taberna ahora va directo a Bitácora o Perfil — ya no hay un
+        // carrusel interior que se lo quede primero.
+        if (tab === "feed") return <Feed header={tabsRow} />;
+        if (tab === "amigos") return <Amigos header={tabsRow} />;
+        if (tab === "chat") return <Chats header={tabsRow} />;
+        return (
+          <>
+            {tabsRow}
+            <Noticias />
+          </>
+        );
+      })()}
     </div>
   );
 };

@@ -13,12 +13,16 @@ import ReportEntryModal from "../components/ReportEntryModal";
 import InlineError from "../components/InlineError";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import NativePullToRefresh from "../components/NativePullToRefresh";
+import { SkeletonFeedCard } from "../components/ui/Skeleton";
+import {
+  RssIcon, BeakerIcon, StarFillIcon, CommentIcon, DeviceCameraIcon, FlagIcon, LocationIcon,
+} from "@primer/octicons-react";
 
-const ACTION_EMOJI = {
-  register: "🍺",
-  rate:     "⭐",
-  comment:  "✍️",
-  photo:    "📸",
+const ACTION_ICON = {
+  register: BeakerIcon,
+  rate:     StarFillIcon,
+  comment:  CommentIcon,
+  photo:    DeviceCameraIcon,
 };
 
 function timeAgo(dateStr, t) {
@@ -36,7 +40,7 @@ function timeAgo(dateStr, t) {
 const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) => {
   const { t } = useTranslation();
   const [lightboxSrc, setLightboxSrc] = useState(null);
-  const emoji = ACTION_EMOJI[entry.action] || "🍺";
+  const ActionIcon = ACTION_ICON[entry.action] || ACTION_ICON.register;
   const label = t(`feed.action.${entry.action}`, { defaultValue: t("feed.action.default") });
   const isOwn = entry.user_id === currentUserId;
 
@@ -45,14 +49,21 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
       <div style={cardStyle}>
         {/* Header: avatar + action + timestamp */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <AvatarFrame frameSlug={entry.equipped_frame_slug} avatarUrl={entry.avatar_url} nombre={entry.username} size={40} />
+          {/* C3: nombre y avatar tocables → perfil del autor */}
+          <Link to={`/perfil/${entry.user_id}`} style={{ flexShrink: 0, display: "flex" }}>
+            <AvatarFrame frameSlug={entry.equipped_frame_slug} avatarUrl={entry.avatar_url} nombre={entry.username} size={40} />
+          </Link>
           <div style={{ flex: 1 }}>
             <div>
-              <span style={{ fontWeight: 700, fontSize: 14, color: "#f0e4cc" }}>{entry.username}</span>
+              <Link to={`/perfil/${entry.user_id}`} style={{ fontWeight: 700, fontSize: 14, color: "#f0e4cc", textDecoration: "none" }}>
+                {entry.username}
+              </Link>
               {" "}
               <PrestigeBadge prestige={entry.prestige} size="sm" />
               {" "}
-              <span style={{ fontSize: 14, color: "#9a7d62" }}>{emoji} {label}</span>
+              <span style={{ fontSize: 14, color: "#9a7d62", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <ActionIcon size={13} /> {label}
+              </span>
               {" "}
               <span style={{ fontWeight: 700, fontSize: 14, color: "#d4af37" }}>{entry.beer_nombre}</span>
             </div>
@@ -71,11 +82,11 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
               title={t("feed.reportBtn")}
               style={{
                 background: "none", border: "none", color: "#9a7d62",
-                fontSize: 13, cursor: "pointer", padding: "2px 4px", flexShrink: 0,
-                opacity: 0.6,
+                cursor: "pointer", padding: "2px 4px", flexShrink: 0,
+                opacity: 0.6, display: "flex",
               }}
             >
-              🚩
+              <FlagIcon size={13} />
             </button>
           )}
         </div>
@@ -92,8 +103,8 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
           )}
           <div style={{ flex: 1 }}>
             {entry.rating != null && Number(entry.rating) > 0 && (
-              <div style={{ fontSize: 13, color: "#d4af37", fontWeight: 600, marginBottom: 4 }}>
-                ⭐ {Number(entry.rating).toFixed(1)} / 5
+              <div style={{ fontSize: 13, color: "#d4af37", fontWeight: 600, marginBottom: 4, display: "flex", alignItems: "center", gap: 4 }}>
+                <StarFillIcon size={13} /> {Number(entry.rating).toFixed(1)} / 5
               </div>
             )}
             {entry.comment?.trim() && (
@@ -110,12 +121,12 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
               />
             )}
             {entry.location_public && entry.location_name?.trim() && (
-              <div style={{ fontSize: 12, marginTop: 6 }}>
+              <div style={{ fontSize: 12, marginTop: 6, display: "flex", alignItems: "center", gap: 4 }}>
                 {entry.place_id
-                  ? <Link to={`/lugar/${entry.place_id}`} style={{ color: "#8b6b2e", textDecoration: "none" }}>
-                      📍 {entry.location_name}
+                  ? <Link to={`/lugar/${entry.place_id}`} style={{ color: "#8b6b2e", textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}>
+                      <LocationIcon size={12} /> {entry.location_name}
                     </Link>
-                  : <span style={{ color: "#8b6b2e" }}>📍 {entry.location_name}</span>
+                  : <span style={{ color: "#8b6b2e", display: "flex", alignItems: "center", gap: 4 }}><LocationIcon size={12} /> {entry.location_name}</span>
                 }
               </div>
             )}
@@ -137,21 +148,37 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
   );
 };
 
-const Feed = () => {
+// G2: `header` — la fila de pestañas Feed/Amigos/Chat de Social.js — entra
+// DENTRO de este NativePullToRefresh (ya no vive suelta fuera de los tres)
+// para que viaje con el contenido al tirar hacia abajo, igual que en
+// Dashboard.js (La Barra).
+const Feed = ({ header }) => {
   const { t } = useTranslation();
   const { feed, loading, error, refetch } = useFeed();
   const { reactionsMap, toggleReaction, currentUserId } = useFeedReactions(feed);
   const [reportTarget, setReportTarget] = useState(null);
 
-  if (loading) return <p style={{ padding: 24, color: "#9a7d62" }}>{t("feed.loading")}</p>;
+  if (loading) {
+    return (
+      <div style={{ maxWidth: 600, margin: "0 auto" }}>
+        {header}
+        <SkeletonFeedCard />
+        <SkeletonFeedCard />
+        <SkeletonFeedCard />
+      </div>
+    );
+  }
 
   return (
     <NativePullToRefresh onRefresh={() => refetch({ silent: true })}>
     <div style={{ maxWidth: 600, margin: "0 auto" }}>
+      {header}
       {/* Barra de historias efímeras */}
       <StoryBar />
 
-      <h2 style={{ margin: "0 0 4px" }}>📡 {t("feed.title")}</h2>
+      <h2 style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 8 }}>
+        <RssIcon size={20} /> {t("feed.title")}
+      </h2>
       <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 24px" }}>
         {t("feed.subtitle")}
       </p>
@@ -160,8 +187,8 @@ const Feed = () => {
 
       {error && feed.length === 0 ? null : feed.length === 0 ? (
         <div style={emptyStyle}>
-          <p style={{ fontSize: 40, margin: "0 0 12px" }}>🍺</p>
-          <p style={{ margin: 0, fontWeight: 600, color: "#f0e4cc" }}>{t("feed.empty.title")}</p>
+          <span style={{ color: "#9a7d62" }}><RssIcon size={40} /></span>
+          <p style={{ margin: "12px 0 0", fontWeight: 600, color: "#f0e4cc" }}>{t("feed.empty.title")}</p>
           <p style={{ margin: "6px 0 0", fontSize: 13, color: "#9a7d62" }}>
             {t("feed.empty.bodyPre")}
             <strong style={{ color: "#d4af37" }}>{t("feed.empty.bodyLink")}</strong>

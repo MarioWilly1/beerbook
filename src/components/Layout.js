@@ -117,7 +117,7 @@ const Layout = ({ children, session, profile, onAvatarChange }) => {
             onClick={() => { navigate("/"); closeDrawer(); }}
             style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, color: "#d4af37", fontWeight: 700, cursor: "pointer" }}
           >
-            🍺 RiBeer's
+            🍺 RiBeers
           </span>
           {totalUnread > 0 ? (
             <span style={{ background: "#c0392b", color: "#fff", borderRadius: 999, minWidth: 20, height: 20, padding: "0 5px", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -186,7 +186,7 @@ const Layout = ({ children, session, profile, onAvatarChange }) => {
                 cursor: "pointer",
               }}
             >
-              🍺 RiBeer's
+              🍺 RiBeers
             </h1>
           )}
 

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 // La marca pública en redes es @chapa_y_espuma, distinta del nombre interno
-// de la app (RiBeer's) — a propósito, para no revelar el concepto antes del
+// de la app (RiBeers) — a propósito, para no revelar el concepto antes del
 // lanzamiento. No renombrar estos links a @RiBeers sin que Mario lo pida.
 const SOCIAL_LINKS = {
   instagram: "https://www.instagram.com/chapa_y_espuma/",

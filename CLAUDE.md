@@ -8,7 +8,7 @@ Toda funcionalidad vive en AMBAS plataformas; solo cambia la interfaz.
 - Español de España, tuteo, en la interfaz y en las respuestas. Nada de voseo ("tenés", "elegí", "acá").
 - Sin commit ni push sin OK explícito de Mario. Commits separados por tema.
 - No cambiar el bundle ID `com.mariowilly.beerbook` ni los redirects de auth.
-- "RiBeer's" no puede aparecer en redes públicas (marca pública: Chapa y Espuma, @chapa_y_espuma).
+- La marca de la app es "RiBeers" (sin apóstrofo). La cuenta de redes sociales sigue siendo Chapa y Espuma, @chapa_y_espuma — no renombrarla.
 - El nombre real (`profiles.nombre`) es privado: en pantalla se usa `username`.
 - Al añadir una columna a `profiles`, añadir también su `GRANT SELECT` (ya rompió la app 3 veces).
 - Tras cualquier cambio de permisos o columnas de `profiles` (GRANT/REVOKE), probar el registro de un usuario nuevo y la carga del perfil. Un `upsert` con una columna sin SELECT da 403 y bloquea el alta de usuarios (pasó con `nombre`).

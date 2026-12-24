@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFeed } from "../hooks/useFeed";
 import { useFeedReactions } from "../hooks/useFeedReactions";
+import { useBlockedUsers } from "../hooks/useBlockedUsers";
 import AvatarFrame from "../components/AvatarFrame";
 import EquippedTag from "../components/EquippedTag";
 import PrestigeBadge from "../components/PrestigeBadge";
@@ -154,7 +155,13 @@ const FeedEntry = ({ entry, reactionData, currentUserId, onToggle, onReport }) =
 // Dashboard.js (La Barra).
 const Feed = ({ header }) => {
   const { t } = useTranslation();
-  const { feed, loading, error, refetch } = useFeed();
+  const { feed: rawFeed, loading, error, refetch } = useFeed();
+  const { isBlocked } = useBlockedUsers();
+  // M1 — oculta actividad de usuarios que YO bloqueé. get_friend_feed ya
+  // solo trae amigos (bloquear rompe la amistad server-side), esto es una
+  // red de seguridad cliente para el instante entre bloquear y que el
+  // feed se vuelva a pedir.
+  const feed = rawFeed.filter((entry) => !isBlocked(entry.user_id));
   const { reactionsMap, toggleReaction, currentUserId } = useFeedReactions(feed);
   const [reportTarget, setReportTarget] = useState(null);
 

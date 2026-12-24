@@ -10,6 +10,7 @@ import AvatarSelector from "../components/AvatarSelector";
 import UsernameField from "../components/UsernameField";
 import HiddenStoriesManager from "../components/HiddenStoriesManager";
 import HiddenEntriesManager from "../components/HiddenEntriesManager";
+import BlockedUsersManager from "../components/BlockedUsersManager";
 import HideEntryPicker from "../components/HideEntryPicker";
 import HideEntryModal from "../components/HideEntryModal";
 import ConfirmModal from "../components/ConfirmModal";
@@ -22,7 +23,7 @@ import PickerSheet from "../components/ui/PickerSheet";
 import { getWorldCountries, findCountryByName } from "../utils/worldCountries";
 import { fetchVisibleProfileExtra } from "../utils/profileExtra";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon, GearIcon, PencilIcon } from "@primer/octicons-react";
+import { PersonIcon, LockIcon, SlidersIcon, QuestionIcon, EyeClosedIcon, LightBulbIcon, GearIcon, PencilIcon, BlockedIcon } from "@primer/octicons-react";
 
 const TABS = [
   { key: "perfil",       Icon: PersonIcon,   tKey: "settings.tabs.profile"     },
@@ -532,6 +533,17 @@ const Configuracion = ({ onProfileChange }) => {
               {t("settings.privacy.hiddenEntries.description")}
             </p>
             {session && <HiddenEntriesManager key={hiddenEntriesReloadKey} currentUserId={session.user.id} />}
+          </div>
+
+          {/* M1.5 — Usuarios bloqueados */}
+          <div style={{ marginTop: 28, paddingTop: 24, borderTop: "1px solid #2e2215" }}>
+            <div style={{ fontWeight: 700, color: "#f0e4cc", marginBottom: 4, fontSize: 15 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><BlockedIcon size={16} /> {t("settings.privacy.blockedUsers.title")}</span>
+            </div>
+            <p style={{ fontSize: 13, color: "#9a7d62", margin: "0 0 14px", lineHeight: 1.5 }}>
+              {t("settings.privacy.blockedUsers.description")}
+            </p>
+            {session && <BlockedUsersManager />}
           </div>
         </div>
       )}

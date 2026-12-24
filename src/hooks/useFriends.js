@@ -64,12 +64,16 @@ export const useFriends = () => {
 
   const sendRequest = async (toUserId) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    await supabase.from("friendship_requests").insert({
+    if (!session) return { error: null };
+    // M1 — el trigger de BD rompe esto entre bloqueados (P0001
+    // "user_blocked"); se devuelve el error tal cual, sin interpretarlo
+    // acá, para que la pantalla decida el mensaje amable sin revelar nada.
+    const { error } = await supabase.from("friendship_requests").insert({
       sender_id: session.user.id,
       receiver_id: toUserId,
     });
-    await load();
+    if (!error) await load();
+    return { error };
   };
 
   const acceptRequest = async (fromUserId) => {

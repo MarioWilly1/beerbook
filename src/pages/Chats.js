@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useConversations } from "../hooks/useConversations";
+import { useBlockedUsers } from "../hooks/useBlockedUsers";
 import NativePullToRefresh from "../components/NativePullToRefresh";
 import Avatar from "../components/Avatar";
 import { CommentDiscussionIcon } from "@primer/octicons-react";
@@ -23,7 +24,11 @@ function formatTime(ts) {
 const Chats = ({ header }) => {
   const { t }                   = useTranslation();
   const navigate                = useNavigate();
-  const { conversations, loading, reload } = useConversations();
+  const { conversations: rawConversations, loading, reload } = useConversations();
+  const { isBlocked } = useBlockedUsers();
+  // M1 — oculta conversaciones 1-a-1 con alguien que bloqueé. `other_user_id`
+  // es null en el chat grupal de Taberna (no aplica, ese nunca se oculta).
+  const conversations = rawConversations.filter((c) => !c.other_user_id || !isBlocked(c.other_user_id));
 
   if (loading) {
     return (

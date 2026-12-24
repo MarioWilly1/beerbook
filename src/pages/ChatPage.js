@@ -1,12 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
+import ReactDOM from "react-dom";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useChat } from "../hooks/useChat";
 import { useChatPhoto } from "../hooks/useChatPhoto";
+import { useBlockedUsers } from "../hooks/useBlockedUsers";
 import Avatar from "../components/Avatar";
 import ChatBeerPicker from "../components/ChatBeerPicker";
+import ReportUserModal from "../components/ReportUserModal";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { ArrowLeftIcon, DeviceCameraIcon, BeakerIcon, PaperAirplaneIcon, BookIcon } from "@primer/octicons-react";
+import { toastInfo } from "../utils/toast";
+import { ArrowLeftIcon, DeviceCameraIcon, BeakerIcon, PaperAirplaneIcon, BookIcon, FlagIcon } from "@primer/octicons-react";
+
+// M3 — pulsación larga (misma duración que un long-press estándar de
+// Android) sobre un mensaje AJENO abre el menú de denuncia. Un toque
+// normal no debe disparar nada: se cancela si el dedo se levanta antes.
+const LONG_PRESS_MS = 500;
 
 function formatMsgTime(ts) {
   return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -142,16 +151,26 @@ const ChatPage = () => {
   const navigate        = useNavigate();
   const { t }           = useTranslation();
   const isMobile        = useIsMobile();
-  const { messages, otherUser, currentUserId, loading, sendMessage } = useChat(id);
+  const { messages: rawMessages, otherUser, currentUserId, loading, sendMessage } = useChat(id);
   const { uploadChatPhoto, uploading: uploadingPhoto } = useChatPhoto();
+  const { isBlocked } = useBlockedUsers();
 
   const [text, setText]               = useState("");
   const [sending, setSending]         = useState(false);
   const [showBeerPicker, setShowBeerPicker] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null); // mensaje a denunciar, o null
+  const [showReportModal, setShowReportModal] = useState(false);
+  const longPressTimer = useRef(null);
 
   const messagesEndRef = useRef(null);
   const inputRef       = useRef(null);
   const photoInputRef  = useRef(null);
+
+  // M1 — en el chat grupal de Taberna (otherUser === null, varios
+  // remitentes), se ocultan los mensajes de quien bloqueé; nunca los
+  // propios. En un DM 1-a-1 el bloqueo ya rompe la conversación entera
+  // server-side (no hace falta filtrar mensaje por mensaje acá).
+  const messages = rawMessages.filter((m) => m.sender_id === currentUserId || !isBlocked(m.sender_id));
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -162,8 +181,9 @@ const ChatPage = () => {
     if (!val || sending) return;
     setSending(true);
     setText("");
-    await sendMessage(val, "text");
+    const { ok, blocked } = await sendMessage(val, "text");
     setSending(false);
+    if (!ok) { setText(val); if (blocked) toastInfo(t("block.sendFailedGeneric")); return; }
     inputRef.current?.focus();
   };
 
@@ -177,7 +197,9 @@ const ChatPage = () => {
     if (!file || !currentUserId) return;
     if (file.size > 10 * 1024 * 1024) return;
     const url = await uploadChatPhoto(file, currentUserId);
-    if (url) await sendMessage(url, "photo");
+    if (!url) return;
+    const { ok, blocked } = await sendMessage(url, "photo");
+    if (!ok && blocked) toastInfo(t("block.sendFailedGeneric"));
   };
 
   const handleBeerSelect = async (beer) => {
@@ -189,7 +211,19 @@ const ChatPage = () => {
       pais: beer.pais || null,
       photo_url: beer.user_photo_url || beer.foto_url || null,
     });
-    await sendMessage(content, "beer");
+    const { ok, blocked } = await sendMessage(content, "beer");
+    if (!ok && blocked) toastInfo(t("block.sendFailedGeneric"));
+  };
+
+  // M3 — pulsación larga sobre un mensaje ajeno. Se cancela (clearTimeout)
+  // en touchend/touchmove para que un scroll normal de la lista no la
+  // dispare por accidente.
+  const handleMsgTouchStart = (msg) => {
+    if (msg.sender_id === currentUserId) return;
+    longPressTimer.current = setTimeout(() => setReportTarget(msg), LONG_PRESS_MS);
+  };
+  const cancelLongPress = () => {
+    if (longPressTimer.current) { clearTimeout(longPressTimer.current); longPressTimer.current = null; }
   };
 
   const renderMessage = (msg) => {
@@ -248,7 +282,13 @@ const ChatPage = () => {
             const isMe       = msg.sender_id === currentUserId;
             const showAvatar = !isMe && (i === 0 || messages[i - 1]?.sender_id !== msg.sender_id);
             return (
-              <div key={msg.id} style={{ display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start", marginBottom: 4 }}>
+              <div
+                key={msg.id}
+                style={{ display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start", marginBottom: 4 }}
+                onTouchStart={() => handleMsgTouchStart(msg)}
+                onTouchEnd={cancelLongPress}
+                onTouchMove={cancelLongPress}
+              >
                 {showAvatar && (
                   <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2, marginLeft: 4 }}>
                     <Avatar avatarUrl={msg.sender?.avatar_url} nombre={msg.sender?.username || "?"} size={20} />
@@ -314,6 +354,30 @@ const ChatPage = () => {
         <ChatBeerPicker
           onSelect={handleBeerSelect}
           onClose={() => setShowBeerPicker(false)}
+        />
+      )}
+
+      {/* M3 — pulsación larga sobre un mensaje ajeno: no había ningún menú
+          previo, se agrega uno chico con la única opción pedida (deja
+          sitio para sumar más acciones más adelante sin rehacer esto). */}
+      {reportTarget && !showReportModal && ReactDOM.createPortal(
+        <div onClick={() => setReportTarget(null)} style={msgMenuOverlayStyle}>
+          <div onClick={(e) => e.stopPropagation()} style={msgMenuPanelStyle}>
+            <button onClick={() => setShowReportModal(true)} style={msgMenuItemStyle}>
+              <FlagIcon size={14} /> {t("report.menuBtnMessage")}
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {showReportModal && reportTarget && (
+        <ReportUserModal
+          reportedId={reportTarget.sender_id}
+          reportedUsername={reportTarget.sender?.username || "?"}
+          kind="mensaje"
+          messageId={reportTarget.id}
+          onClose={() => { setShowReportModal(false); setReportTarget(null); }}
         />
       )}
     </div>
@@ -392,5 +456,20 @@ const sendBtnStyle = (active) => ({
   display: "flex", alignItems: "center", justifyContent: "center",
   flexShrink: 0, minWidth: 42, transition: "background 0.15s, color 0.15s",
 });
+
+const msgMenuOverlayStyle = {
+  position: "fixed", inset: 0, zIndex: 2500,
+  background: "rgba(5,4,3,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center",
+};
+const msgMenuPanelStyle = {
+  width: "100%", maxWidth: 420, background: "#1c1409",
+  borderTopLeftRadius: 18, borderTopRightRadius: 18, border: "1px solid #2e2215", borderBottom: "none",
+  padding: "10px 0 calc(10px + env(safe-area-inset-bottom, 0px))",
+};
+const msgMenuItemStyle = {
+  width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 10,
+  padding: "0 20px", background: "none", border: "none", color: "#e5867a",
+  fontSize: 14, fontWeight: 600, cursor: "pointer", textAlign: "left",
+};
 
 export default ChatPage;

@@ -150,6 +150,15 @@
         "loading":     "Wird geladen...",
         "empty":       "Du hast keine vor irgendjemandem verborgenen Einträge.",
         "unhide":      "Nicht mehr verbergen"
+      },
+      "blockedUsers": {
+        "title":          "Blockierte Nutzer",
+        "description":    "Verwalte, wen du blockiert hast — du siehst ihre Inhalte nicht und sie können dir nicht schreiben.",
+        "loading":        "Wird geladen...",
+        "empty":          "Du hast niemanden blockiert.",
+        "deletedAccount": "Gelöschtes Konto",
+        "unblockBtn":     "Entsperren",
+        "confirmUnblock": "{{nombre}} entsperren?"
       }
     },
     "account": {
@@ -185,6 +194,40 @@
     "cancelBtn":           "Abbrechen",
     "errorToast":          "Konto konnte nicht gelöscht werden. Versuch es erneut oder schreib uns an ribeers.app@gmail.com",
     "successBanner":       "Dein Konto wurde gelöscht"
+  },
+  "block": {
+    "menuBtn":          "Nutzer blockieren",
+    "confirmTitle":     "{{nombre}} blockieren?",
+    "confirmBody":      "Ihr seid dann keine Freunde mehr, könnt euch nicht mehr schreiben und du siehst ihre Inhalte nicht mehr. Wir benachrichtigen sie nicht.",
+    "cancelBtn":        "Abbrechen",
+    "confirmBtn":       "Blockieren",
+    "blocking":         "Wird blockiert...",
+    "error":            "Blockieren fehlgeschlagen. Versuch es erneut.",
+    "blockedToast":     "Du hast {{nombre}} blockiert",
+    "blockedTitle":     "Nutzer blockiert",
+    "blockedBody":      "Du hast {{nombre}} blockiert. Du kannst ihre Inhalte nicht sehen.",
+    "sendFailedGeneric":"Konnte nicht gesendet werden"
+  },
+  "report": {
+    "menuBtn":            "Profil melden",
+    "menuBtnMessage":     "Nachricht melden",
+    "titleProfile":       "Profil melden",
+    "titleMessage":       "Nachricht melden",
+    "subtitle":           "Du meldest {{nombre}}.",
+    "reasonLabel":        "Grund",
+    "reasonName":         "Unangemessener Name",
+    "reasonAvatar":       "Unangemessenes Foto",
+    "reasonBio":          "Unangemessene Biografie",
+    "reasonHarassment":   "Belästigung oder Spam",
+    "reasonOther":        "Sonstiges",
+    "reasonMessageInappropriate": "Unangemessener Inhalt",
+    "textPlaceholder":    "Erzähl uns mehr (optional)",
+    "cancelBtn":          "Abbrechen",
+    "submitBtn":          "Senden",
+    "sent":               "Danke, wir werden das prüfen",
+    "alsoBlock":          "{{nombre}} auch blockieren",
+    "close":              "Schließen",
+    "error":              "Die Meldung konnte nicht gesendet werden. Versuch es erneut."
   },
   "logros": {
     "loading":             "Erfolge werden geladen...",
@@ -428,6 +471,7 @@
     "tabSuggestions":      "Vorschläge",
     "tabGlasses":          "Vorgeschlagene Gläser",
     "tabReports":          "Meldungen",
+    "tabUserReports":      "Nutzermeldungen",
     "ticketsEmpty":        "Keine Support-Tickets vorhanden.",
     "suggestionsEmpty":    "Noch keine Vorschläge.",
     "noPendingSuggestions":"Keine ausstehenden Vorschläge.",
@@ -455,7 +499,23 @@
     "reportSourceDuplicate":  "Doppeltes Foto",
     "reportSourceDuplicateSelfie": "Doppeltes Selfie",
     "reportSourceVelocity":   "Verdächtige Geschwindigkeit",
-    "reportSourceCommunity":  "Community-Meldung"
+    "reportSourceCommunity":  "Community-Meldung",
+    "userReports": {
+      "empty":               "Keine Nutzermeldungen.",
+      "contextPerfil":       "Profil",
+      "contextMensaje":      "Nachricht",
+      "contextAvatar":       "Foto",
+      "contextBio":          "Biografie",
+      "contextNombre":       "Name",
+      "reportedLine":        "Meldet {{nombre}}",
+      "deletedAccount":      "Gelöschtes Konto",
+      "status_pendiente":    "Ausstehend",
+      "status_revisada":     "Geprüft",
+      "status_descartada":   "Verworfen",
+      "markReviewed":        "Als geprüft markieren",
+      "dismiss":             "Verwerfen",
+      "messageUnavailable":  "Nachricht nicht verfügbar"
+    }
   },
   "filters": {
     "searchPlaceholder": "Biere suchen...",

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../services/supabase";
 import { useFriends } from "../hooks/useFriends";
+import { useBlockedUsers } from "../hooks/useBlockedUsers";
 import NativePullToRefresh from "../components/NativePullToRefresh";
 import { checkSocialAchievements } from "../utils/achievements";
 import { useUserStats } from "../hooks/useUserStats";
@@ -30,7 +31,16 @@ const UserLink = ({ userId, children }) => (
 const Amigos = ({ header }) => {
   const { t } = useTranslation();
   const { openDM } = useDM();
-  const { friends, sentRequests, receivedRequests, loading, error, refetch, sendRequest, acceptRequest, rejectRequest, removeFriend } = useFriends();
+  const {
+    friends: rawFriends, sentRequests: rawSentRequests, receivedRequests: rawReceivedRequests,
+    loading, error, refetch, sendRequest, acceptRequest, rejectRequest, removeFriend,
+  } = useFriends();
+  const { isBlocked } = useBlockedUsers();
+  // M1 — red de seguridad cliente (bloquear ya rompe amistad/solicitudes
+  // server-side, esto cubre el instante entre bloquear y el próximo refetch).
+  const friends          = rawFriends.filter((f) => !isBlocked(f.id));
+  const sentRequests     = rawSentRequests.filter((f) => !isBlocked(f.id));
+  const receivedRequests = rawReceivedRequests.filter((f) => !isBlocked(f.id));
   const { refetch: refetchStats } = useUserStats();
   const [searchTerm, setSearchTerm]     = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -42,7 +52,8 @@ const Amigos = ({ header }) => {
     if (!searchTerm.trim()) return;
     setSearching(true);
     const { data } = await supabase.rpc("search_users", { search_term: searchTerm.trim() });
-    setSearchResults(data || []);
+    // M1 — no mostrar en resultados de búsqueda a quien bloqueé.
+    setSearchResults((data || []).filter((u) => !isBlocked(u.id)));
     setSearching(false);
   };
 
@@ -56,8 +67,9 @@ const Amigos = ({ header }) => {
   };
 
   const handleSend = async (userId) => {
-    await sendRequest(userId);
-    flash(t("friends.requestSent"));
+    const { error } = await sendRequest(userId);
+    // M1 — mensaje amable sin revelar un bloqueo entre medio.
+    flash(error ? t("block.sendFailedGeneric") : t("friends.requestSent"));
   };
 
   const handleAccept = async (fromUserId) => {

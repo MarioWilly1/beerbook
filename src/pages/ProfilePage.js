@@ -19,9 +19,14 @@ import { isStreakActive } from "../utils/streak";
 import { fetchVisibleProfileExtra, fetchVisibleProfileStats } from "../utils/profileExtra";
 import {
   FlagIcon, GearIcon, LocationIcon, StarFillIcon, BeakerIcon, FlameIcon, TrophyIcon, LockIcon, ArrowLeftIcon, XIcon,
+  KebabHorizontalIcon, BlockedIcon,
 } from "@primer/octicons-react";
 import Button from "../components/ui/Button";
 import { useBackClose } from "../hooks/useBackClose";
+import { useBlockedUsers, unblockUser } from "../hooks/useBlockedUsers";
+import BlockUserModal from "../components/BlockUserModal";
+import ReportUserModal from "../components/ReportUserModal";
+import { toastInfo } from "../utils/toast";
 
 const RECENT_ACHIEVEMENTS_MAX = 6;
 const RECENT_ENTRIES_MAX = 3;
@@ -52,6 +57,10 @@ const ProfilePage = () => {
   const [showAllEntries, setShowAllEntries] = useState(false);
   const [showAllAchievements, setShowAllAchievements] = useState(false);
   const [unlockedMap, setUnlockedMap]     = useState({}); // slug -> unlocked_at, para la vista completa de logros
+  const [showMenu, setShowMenu]           = useState(false);
+  const [showBlockModal, setShowBlockModal] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const { isBlocked, refetchBlocked } = useBlockedUsers();
 
   useEffect(() => {
     const load = async () => {
@@ -244,12 +253,18 @@ const ProfilePage = () => {
   const handleSendRequest = async () => {
     if (!currentUserId) return;
     setReqLoading(true);
-    await supabase.from("friendship_requests").insert({
+    const { error } = await supabase.from("friendship_requests").insert({
       sender_id: currentUserId,
       receiver_id: userId,
     });
-    setHasSentReq(true);
     setReqLoading(false);
+    // M1 — el trigger de BD rompe esto entre bloqueados (P0001 "user_blocked")
+    // sin decir de qué lado está el bloqueo — mensaje amable, no se revela.
+    if (error) {
+      toastInfo(t("block.sendFailedGeneric"));
+      return;
+    }
+    setHasSentReq(true);
   };
 
   if (loading) return <p style={{ padding: 24, color: "#9a7d62" }}>{t("profile.loading")}</p>;
@@ -258,11 +273,68 @@ const ProfilePage = () => {
   const isSelf       = currentUserId === userId;
   const canSeeStats  = isSelf || (profileData.perfil_publico ?? true) || isFriend;
 
+  // M1 — perfil de alguien que YO bloqueé: no se muestra su contenido (ni
+  // siquiera lo que canSeeStats dejaría ver), solo un aviso + desbloquear.
+  // Si quien me bloqueó a mí es él, acá no hay forma de saberlo (user_blocks
+  // solo expone mis propios bloqueos) — no hace falta, el propio RLS/trigger
+  // ya protege ese caso del lado del servidor.
+  if (!isSelf && isBlocked(userId)) {
+    return (
+      <div style={{ maxWidth: 560, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", padding: "48px 24px", background: "#1c1409", borderRadius: 14, border: "1px solid #2e2215" }}>
+          <div style={{ marginBottom: 12, color: "#9a7d62" }}><BlockedIcon size={40} /></div>
+          <p style={{ fontWeight: 700, color: "#f0e4cc", margin: "0 0 8px" }}>{t("block.blockedTitle")}</p>
+          <p style={{ color: "#9a7d62", fontSize: 13, margin: "0 0 20px", lineHeight: 1.5 }}>
+            {t("block.blockedBody", { nombre: profileData.username })}
+          </p>
+          <button
+            onClick={async () => { await unblockUser(userId); refetchBlocked(); }}
+            style={{ padding: "10px 24px", borderRadius: 10, border: "1px solid #2e2215", background: "#2a1e0f", color: "#9a7d62", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
+          >
+            {t("settings.privacy.blockedUsers.unblockBtn")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ maxWidth: 560, margin: "0 auto" }}>
 
       {/* Header */}
-      <div style={{ marginBottom: 20, padding: 24, background: "#1c1409", borderRadius: 16, border: "1px solid #2e2215" }}>
+      <div style={{ marginBottom: 20, padding: 24, background: "#1c1409", borderRadius: 16, border: "1px solid #2e2215", position: "relative" }}>
+        {/* M1/M2 — menú de tres puntos, solo en perfil ajeno; discreto,
+            arriba a la derecha de la tarjeta de cabecera. */}
+        {!isSelf && (
+          <div style={{ position: "absolute", top: 12, right: 12 }}>
+            <button
+              onClick={() => setShowMenu((v) => !v)}
+              aria-label={t("block.menuBtn")}
+              style={kebabBtnStyle}
+            >
+              <KebabHorizontalIcon size={18} />
+            </button>
+            {showMenu && (
+              <>
+                <div onClick={() => setShowMenu(false)} style={menuBackdropStyle} />
+                <div style={menuStyle}>
+                  <button
+                    onClick={() => { setShowMenu(false); setShowReportModal(true); }}
+                    style={menuItemStyle}
+                  >
+                    <FlagIcon size={14} /> {t("report.menuBtn")}
+                  </button>
+                  <button
+                    onClick={() => { setShowMenu(false); setShowBlockModal(true); }}
+                    style={{ ...menuItemStyle, color: "#e5867a" }}
+                  >
+                    <BlockedIcon size={14} /> {t("block.menuBtn")}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <AvatarFrame frameSlug={profileData.equipped_frame_slug} avatarUrl={profileData.avatar_url} nombre={profileData.username} size={72} />
           <div style={{ flex: 1 }}>
@@ -327,6 +399,28 @@ const ProfilePage = () => {
 
       {reportTarget && (
         <ReportEntryModal target={reportTarget} onClose={() => setReportTarget(null)} />
+      )}
+
+      {showBlockModal && (
+        <BlockUserModal
+          userId={userId}
+          username={profileData.username}
+          onClose={() => setShowBlockModal(false)}
+          onBlocked={() => {
+            setShowBlockModal(false);
+            toastInfo(t("block.blockedToast", { nombre: profileData.username }));
+            navigate(-1);
+          }}
+        />
+      )}
+
+      {showReportModal && (
+        <ReportUserModal
+          reportedId={userId}
+          reportedUsername={profileData.username}
+          kind="perfil"
+          onClose={() => setShowReportModal(false)}
+        />
       )}
 
       {/* Nivel + barra de XP — vive solo acá, no en el uso general de la app */}
@@ -558,6 +652,21 @@ const ProfilePage = () => {
   );
 };
 
+const kebabBtnStyle = {
+  width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center",
+  background: "none", border: "none", color: "#9a7d62", cursor: "pointer", borderRadius: 8,
+};
+const menuBackdropStyle = { position: "fixed", inset: 0, zIndex: 40 };
+const menuStyle = {
+  position: "absolute", top: 44, right: 0, zIndex: 41, minWidth: 190,
+  background: "#241a0e", border: "1px solid #2e2215", borderRadius: 10,
+  boxShadow: "0 8px 24px rgba(0,0,0,0.5)", overflow: "hidden",
+};
+const menuItemStyle = {
+  width: "100%", minHeight: 44, display: "flex", alignItems: "center", gap: 8,
+  padding: "0 16px", background: "none", border: "none", color: "#f0e4cc",
+  fontSize: 13.5, fontWeight: 600, cursor: "pointer", textAlign: "left",
+};
 const replayBtnStyle = {
   display: "block",
   margin: "14px auto 0",

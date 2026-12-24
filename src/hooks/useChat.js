@@ -97,9 +97,9 @@ export const useChat = (conversationId) => {
 
   const sendMessage = useCallback(async (content, type = "text") => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return false;
+    if (!session) return { ok: false };
     const toStore = type === "text" ? content.trim() : content;
-    if (!toStore) return false;
+    if (!toStore) return { ok: false };
 
     const { data: inserted, error } = await supabase
       .from("messages")
@@ -112,7 +112,10 @@ export const useChat = (conversationId) => {
       .select("id, created_at")
       .single();
 
-    if (error || !inserted) return false;
+    // M1 — el trigger de BD rompe el envío entre bloqueados (P0001
+    // "user_blocked"); se propaga tal cual (error.blocked) para que
+    // ChatPage.js muestre el mensaje amable sin revelar nada.
+    if (error || !inserted) return { ok: false, blocked: error?.code === "P0001" };
 
     const local = {
       id: inserted.id,
@@ -128,7 +131,7 @@ export const useChat = (conversationId) => {
       return [...prev, local];
     });
 
-    return true;
+    return { ok: true };
   }, [conversationId]);
 
   return { messages, otherUser, currentUserId, loading, sendMessage };

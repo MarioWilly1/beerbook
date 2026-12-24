@@ -150,6 +150,15 @@
         "loading":     "Loading...",
         "empty":       "You don't have any entries hidden from anyone.",
         "unhide":      "Stop hiding"
+      },
+      "blockedUsers": {
+        "title":          "Blocked users",
+        "description":    "Manage who you've blocked — you won't see their content and they won't be able to message you.",
+        "loading":        "Loading...",
+        "empty":          "You haven't blocked anyone.",
+        "deletedAccount": "Deleted account",
+        "unblockBtn":     "Unblock",
+        "confirmUnblock": "Unblock {{nombre}}?"
       }
     },
     "account": {
@@ -185,6 +194,40 @@
     "cancelBtn":           "Cancel",
     "errorToast":          "Couldn't delete your account. Please try again or email us at ribeers.app@gmail.com",
     "successBanner":       "Your account has been deleted"
+  },
+  "block": {
+    "menuBtn":          "Block user",
+    "confirmTitle":     "Block {{nombre}}?",
+    "confirmBody":      "You'll stop being friends, won't be able to message each other, and you won't see their content. We won't notify them.",
+    "cancelBtn":        "Cancel",
+    "confirmBtn":       "Block",
+    "blocking":         "Blocking...",
+    "error":            "Couldn't block. Please try again.",
+    "blockedToast":     "You've blocked {{nombre}}",
+    "blockedTitle":     "User blocked",
+    "blockedBody":      "You've blocked {{nombre}}. You can't see their content.",
+    "sendFailedGeneric":"Couldn't send"
+  },
+  "report": {
+    "menuBtn":            "Report profile",
+    "menuBtnMessage":     "Report message",
+    "titleProfile":       "Report profile",
+    "titleMessage":       "Report message",
+    "subtitle":           "You're about to report {{nombre}}.",
+    "reasonLabel":        "Reason",
+    "reasonName":         "Inappropriate name",
+    "reasonAvatar":       "Inappropriate photo",
+    "reasonBio":          "Inappropriate bio",
+    "reasonHarassment":   "Harassment or spam",
+    "reasonOther":        "Other",
+    "reasonMessageInappropriate": "Inappropriate content",
+    "textPlaceholder":    "Tell us more (optional)",
+    "cancelBtn":          "Cancel",
+    "submitBtn":          "Send",
+    "sent":               "Thanks, we'll review it",
+    "alsoBlock":          "Also block {{nombre}}",
+    "close":              "Close",
+    "error":              "Couldn't send the report. Please try again."
   },
   "logros": {
     "loading":             "Loading achievements...",
@@ -428,6 +471,7 @@
     "tabSuggestions":      "Suggestions",
     "tabGlasses":          "Suggested glasses",
     "tabReports":          "Reports",
+    "tabUserReports":      "User reports",
     "ticketsEmpty":        "No support tickets yet.",
     "suggestionsEmpty":    "No suggestions yet.",
     "noPendingSuggestions":"No pending suggestions.",
@@ -455,7 +499,23 @@
     "reportSourceDuplicate":  "Duplicate photo",
     "reportSourceDuplicateSelfie": "Duplicate selfie",
     "reportSourceVelocity":   "Suspicious speed",
-    "reportSourceCommunity":  "Community report"
+    "reportSourceCommunity":  "Community report",
+    "userReports": {
+      "empty":               "No user reports.",
+      "contextPerfil":       "Profile",
+      "contextMensaje":      "Message",
+      "contextAvatar":       "Photo",
+      "contextBio":          "Bio",
+      "contextNombre":       "Name",
+      "reportedLine":        "Reports {{nombre}}",
+      "deletedAccount":      "Deleted account",
+      "status_pendiente":    "Pending",
+      "status_revisada":     "Reviewed",
+      "status_descartada":   "Dismissed",
+      "markReviewed":        "Mark reviewed",
+      "dismiss":             "Dismiss",
+      "messageUnavailable":  "Message unavailable"
+    }
   },
   "filters": {
     "searchPlaceholder": "Search beers...",

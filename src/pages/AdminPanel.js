@@ -8,7 +8,7 @@ import { translateDescription } from "../utils/translate";
 import {
   QuestionIcon, LightBulbIcon, FlagIcon, BeakerIcon, PencilIcon, GoalIcon,
   ZapIcon, CopyIcon, CheckIcon, PlusIcon, ContainerIcon, TelescopeIcon, PulseIcon,
-  MegaphoneIcon,
+  MegaphoneIcon, AlertIcon,
 } from "@primer/octicons-react";
 
 // nombre (el nombre real) está restringido a nivel de Postgres — ni con
@@ -656,6 +656,139 @@ const GlassSuggestionsPanel = ({ t }) => {
                     style={rejectBtn}
                   >
                     {t("admin.reject")}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// ── Sub-panel: Denuncias de usuarios (M4) ──────────────────────────────────────
+// `username` es público (a diferencia de `nombre`, restringido server-side,
+// ver fetchNombresMap arriba) — acá alcanza con un .select directo sobre
+// profiles, sin pasar por ninguna RPC especial.
+const USER_REPORT_CONTEXT_KEY = {
+  perfil: "admin.userReports.contextPerfil",
+  mensaje: "admin.userReports.contextMensaje",
+  avatar: "admin.userReports.contextAvatar",
+  bio: "admin.userReports.contextBio",
+  nombre: "admin.userReports.contextNombre",
+};
+
+const UserReportsPanel = ({ t, onPendingCountChange }) => {
+  const [reports, setReports] = useState(null); // null = cargando
+  const [acting, setActing]   = useState(null);
+
+  const load = useCallback(async () => {
+    setReports(null);
+    const { data } = await supabase
+      .from("user_reports")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const rows = data || [];
+    const userIds = [...new Set(rows.flatMap((r) => [r.reporter_id, r.reported_id]).filter(Boolean))];
+    const profileMap = {};
+    if (userIds.length > 0) {
+      const { data: profiles } = await supabase.from("profiles").select("id, username, avatar_url").in("id", userIds);
+      (profiles || []).forEach((p) => { profileMap[p.id] = p; });
+    }
+
+    // Contenido del mensaje denunciado — consulta aparte, solo para lo que
+    // haga falta mostrar acá (no se reutiliza en ningún otro lado).
+    const messageIds = rows.filter((r) => r.context === "mensaje" && r.message_id).map((r) => r.message_id);
+    const messageMap = {};
+    if (messageIds.length > 0) {
+      const { data: msgs } = await supabase.from("messages").select("id, content, type").in("id", messageIds);
+      (msgs || []).forEach((m) => { messageMap[m.id] = m; });
+    }
+
+    const enriched = rows.map((r) => ({
+      ...r,
+      reporter: r.reporter_id ? profileMap[r.reporter_id] || null : null,
+      reported: profileMap[r.reported_id] || null,
+      message: r.message_id ? messageMap[r.message_id] || null : null,
+    }));
+    setReports(enriched);
+    onPendingCountChange?.(enriched.filter((r) => r.status === "pendiente").length);
+  }, [onPendingCountChange]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const handleResolve = async (report, status) => {
+    setActing(report.id);
+    const { data: { session } } = await supabase.auth.getSession();
+    await supabase.from("user_reports").update({
+      status,
+      reviewed_at: new Date().toISOString(),
+      reviewed_by: session?.user?.id || null,
+    }).eq("id", report.id);
+    await load();
+    setActing(null);
+  };
+
+  if (reports === null) return <p style={{ color: "#9a7d62", padding: 20 }}>{t("admin.loading")}</p>;
+  if (reports.length === 0) return <p style={{ color: "#9a7d62", padding: 20, textAlign: "center" }}>{t("admin.userReports.empty")}</p>;
+
+  const pending  = reports.filter((r) => r.status === "pendiente");
+  const reviewed = reports.filter((r) => r.status !== "pendiente");
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {pending.length === 0 && reviewed.length > 0 && (
+        <p style={{ color: "#9a7d62", fontSize: 13, textAlign: "center", margin: "0 0 8px" }}>
+          {t("admin.noPendingReports")}
+        </p>
+      )}
+
+      {[...pending, ...reviewed].map((r) => {
+        const isPending = r.status === "pendiente";
+        return (
+          <div key={r.id} style={cardStyle}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 9px", borderRadius: 20, background: "rgba(163,102,232,0.18)", color: "#a366e8" }}>
+                    {t(USER_REPORT_CONTEXT_KEY[r.context] || "admin.userReports.contextPerfil")}
+                  </span>
+                  <span style={{
+                    fontSize: 11, fontWeight: 700, padding: "2px 9px", borderRadius: 20,
+                    background: isPending ? "rgba(212,175,55,0.15)" : r.status === "revisada" ? "rgba(42,107,58,0.2)" : "rgba(139,32,32,0.2)",
+                    color: isPending ? "#d4af37" : r.status === "revisada" ? "#4caf50" : "#c07a3f",
+                  }}>
+                    {t(`admin.userReports.status_${r.status}`)}
+                  </span>
+                </div>
+                <p style={{ margin: "0 0 4px", fontWeight: 700, color: "#f0e4cc", fontSize: 14 }}>
+                  {t("admin.userReports.reportedLine", { nombre: r.reported?.username || t("admin.userReports.deletedAccount") })}
+                </p>
+                <p style={{ margin: "0 0 6px", color: "#9a7d62", fontSize: 13 }}>
+                  {t("admin.reportedBy")}: {r.reporter?.username || t("admin.userReports.deletedAccount")}
+                </p>
+                {r.reason && (
+                  <p style={{ margin: "0 0 6px", color: "#9a7d62", fontSize: 13, fontStyle: "italic" }}>"{r.reason}"</p>
+                )}
+                {r.context === "mensaje" && (
+                  <p style={{ margin: "0 0 6px", color: "#c07a3f", fontSize: 12, background: "#1c1409", border: "1px solid #2e2215", borderRadius: 6, padding: "6px 8px" }}>
+                    {r.message
+                      ? (r.message.type === "text" ? r.message.content : `[${r.message.type}]`)
+                      : t("admin.userReports.messageUnavailable")}
+                  </p>
+                )}
+                <p style={{ margin: 0, color: "#9a7d62", fontSize: 12 }}>{fmtDate(r.created_at)}</p>
+              </div>
+
+              {isPending && (
+                <div style={{ display: "flex", gap: 6, flexShrink: 0, flexDirection: "column" }}>
+                  <button onClick={() => handleResolve(r, "revisada")} disabled={acting === r.id} style={approveBtn}>
+                    {acting === r.id ? "..." : t("admin.userReports.markReviewed")}
+                  </button>
+                  <button onClick={() => handleResolve(r, "descartada")} disabled={acting === r.id} style={rejectBtn}>
+                    {t("admin.userReports.dismiss")}
                   </button>
                 </div>
               )}
@@ -1583,10 +1716,23 @@ const AdminPanel = ({ profile }) => {
   const navigate = useNavigate();
   const { t }    = useTranslation();
   const [tab, setTab] = useState("support");
+  const [pendingUserReports, setPendingUserReports] = useState(0);
 
   useEffect(() => {
     if (profile && !profile.is_admin) navigate("/", { replace: true });
   }, [profile, navigate]);
+
+  // M4 — contador visible en la pestaña aunque todavía no se haya entrado
+  // (UserReportsPanel, más abajo, solo se monta al activar esa pestaña y
+  // vuelve a llamar a onPendingCountChange con el número ya exacto).
+  useEffect(() => {
+    if (!profile?.is_admin) return;
+    supabase
+      .from("user_reports")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pendiente")
+      .then(({ count }) => setPendingUserReports(count || 0));
+  }, [profile]);
 
   if (!profile?.is_admin) return null;
 
@@ -1609,11 +1755,12 @@ const AdminPanel = ({ profile }) => {
           { key: "suggestions", label: t("admin.tabSuggestions"), Icon: LightBulbIcon },
           { key: "glasses",     label: t("admin.tabGlasses"),     Icon: ContainerIcon },
           { key: "reportes",    label: t("admin.tabReports"),     Icon: FlagIcon },
+          { key: "userReports", label: t("admin.tabUserReports"), Icon: AlertIcon, badge: pendingUserReports },
           { key: "cargar",      label: "Cargar Cerveza",          Icon: BeakerIcon },
           { key: "editar",      label: "Editar Cerveza",          Icon: PencilIcon },
           { key: "retos",       label: "Reto Semanal",            Icon: GoalIcon },
           { key: "noticias",    label: "Noticias",                Icon: MegaphoneIcon },
-        ].map(({ key, label, Icon }) => (
+        ].map(({ key, label, Icon, badge }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
@@ -1628,6 +1775,7 @@ const AdminPanel = ({ profile }) => {
             }}
           >
             <Icon size={14} /> {label}
+            {!!badge && <span style={tabBadgeStyle}>{badge}</span>}
           </button>
         ))}
       </div>
@@ -1636,6 +1784,7 @@ const AdminPanel = ({ profile }) => {
       {tab === "suggestions" && <SuggestionsPanel      t={t} />}
       {tab === "glasses"     && <GlassSuggestionsPanel t={t} />}
       {tab === "reportes"    && <ReportsPanel          t={t} />}
+      {tab === "userReports" && <UserReportsPanel t={t} onPendingCountChange={setPendingUserReports} />}
       {tab === "cargar"      && <CargarCerveza />}
       {tab === "editar"      && <EditarCerveza />}
       {tab === "retos"       && <RetosPanel />}
@@ -1645,6 +1794,11 @@ const AdminPanel = ({ profile }) => {
 };
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
+const tabBadgeStyle = {
+  display: "inline-flex", alignItems: "center", justifyContent: "center",
+  minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999,
+  background: "#8b2020", color: "#f0e4cc", fontSize: 10, fontWeight: 700,
+};
 const cardStyle = {
   background: "#1c1409", border: "1px solid #2e2215",
   borderRadius: 12, padding: "14px 16px",

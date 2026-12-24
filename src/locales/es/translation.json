@@ -150,6 +150,15 @@
         "loading":     "Cargando...",
         "empty":       "No tienes ninguna entrada oculta de nadie.",
         "unhide":      "Dejar de ocultar"
+      },
+      "blockedUsers": {
+        "title":          "Usuarios bloqueados",
+        "description":    "Gestiona a quién has bloqueado — no verás su contenido ni él/ella podrá escribirte.",
+        "loading":        "Cargando...",
+        "empty":          "No has bloqueado a nadie.",
+        "deletedAccount": "Cuenta eliminada",
+        "unblockBtn":     "Desbloquear",
+        "confirmUnblock": "¿Desbloquear a {{nombre}}?"
       }
     },
     "account": {
@@ -185,6 +194,40 @@
     "cancelBtn":           "Cancelar",
     "errorToast":          "No se pudo borrar la cuenta. Inténtalo de nuevo o escríbenos a ribeers.app@gmail.com",
     "successBanner":       "Tu cuenta se ha borrado"
+  },
+  "block": {
+    "menuBtn":          "Bloquear usuario",
+    "confirmTitle":     "¿Bloquear a {{nombre}}?",
+    "confirmBody":      "Dejaréis de ser amigos, no podréis escribiros y no verás su contenido. No se lo notificaremos.",
+    "cancelBtn":        "Cancelar",
+    "confirmBtn":       "Bloquear",
+    "blocking":         "Bloqueando...",
+    "error":            "No se pudo bloquear. Inténtalo de nuevo.",
+    "blockedToast":     "Has bloqueado a {{nombre}}",
+    "blockedTitle":     "Usuario bloqueado",
+    "blockedBody":      "Has bloqueado a {{nombre}}. No puedes ver su contenido.",
+    "sendFailedGeneric":"No se ha podido enviar"
+  },
+  "report": {
+    "menuBtn":            "Denunciar perfil",
+    "menuBtnMessage":     "Denunciar mensaje",
+    "titleProfile":       "Denunciar perfil",
+    "titleMessage":       "Denunciar mensaje",
+    "subtitle":           "Vas a denunciar a {{nombre}}.",
+    "reasonLabel":        "Motivo",
+    "reasonName":         "Nombre inapropiado",
+    "reasonAvatar":       "Foto inapropiada",
+    "reasonBio":          "Biografía inapropiada",
+    "reasonHarassment":   "Acoso o spam",
+    "reasonOther":        "Otro",
+    "reasonMessageInappropriate": "Contenido inapropiado",
+    "textPlaceholder":    "Cuéntanos más (opcional)",
+    "cancelBtn":          "Cancelar",
+    "submitBtn":          "Enviar",
+    "sent":               "Gracias, lo revisaremos",
+    "alsoBlock":          "Bloquear también a {{nombre}}",
+    "close":              "Cerrar",
+    "error":              "No se pudo enviar la denuncia. Inténtalo de nuevo."
   },
   "logros": {
     "loading":              "Cargando logros...",
@@ -428,6 +471,7 @@
     "tabSuggestions":      "Sugerencias",
     "tabGlasses":          "Copas sugeridas",
     "tabReports":          "Reportes",
+    "tabUserReports":      "Denuncias de usuarios",
     "ticketsEmpty":        "No hay tickets de soporte.",
     "suggestionsEmpty":    "No hay sugerencias todavía.",
     "noPendingSuggestions":"No hay sugerencias pendientes.",
@@ -455,7 +499,23 @@
     "reportSourceDuplicate":  "Foto duplicada",
     "reportSourceDuplicateSelfie": "Selfie duplicada",
     "reportSourceVelocity":   "Velocidad sospechosa",
-    "reportSourceCommunity":  "Reporte comunitario"
+    "reportSourceCommunity":  "Reporte comunitario",
+    "userReports": {
+      "empty":               "No hay denuncias de usuarios.",
+      "contextPerfil":       "Perfil",
+      "contextMensaje":      "Mensaje",
+      "contextAvatar":       "Foto",
+      "contextBio":          "Biografía",
+      "contextNombre":       "Nombre",
+      "reportedLine":        "Denuncia a {{nombre}}",
+      "deletedAccount":      "Cuenta eliminada",
+      "status_pendiente":    "Pendiente",
+      "status_revisada":     "Revisada",
+      "status_descartada":   "Descartada",
+      "markReviewed":        "Marcar revisada",
+      "dismiss":             "Descartar",
+      "messageUnavailable":  "Mensaje no disponible"
+    }
   },
   "filters": {
     "searchPlaceholder": "Buscar cervezas...",

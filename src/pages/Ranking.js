@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useRanking, useLeagues } from "../hooks/useRanking";
 import { useUserStats } from "../hooks/useUserStats";
+import { useBlockedUsers } from "../hooks/useBlockedUsers";
 import { supabase } from "../services/supabase";
 import { getLevelInfo } from "../utils/xp";
 import { prestigeTierFor } from "../utils/prestigeTiers";
@@ -259,6 +260,7 @@ const Ranking = () => {
   const { t } = useTranslation();
   const { stats: myStats } = useUserStats();
   const { leagues } = useLeagues();
+  const { isBlocked } = useBlockedUsers();
   const [league, setLeague] = useState(null);
 
   // Default: la liga del propio prestigio, una sola vez, apenas se conoce
@@ -322,7 +324,7 @@ const Ranking = () => {
     if (newDim === "beers" && scope === "semanal") setScope("total");
   };
 
-  const list =
+  const rawList =
     dim === "beers"
       ? (scope === "amigos" ? rankingAmigosBeers : rankingTotalBeers)
       : dim === "litros"
@@ -330,6 +332,10 @@ const Ranking = () => {
       : scope === "total"   ? rankingTotal
       : scope === "semanal" ? rankingSemanal
       : rankingAmigos;
+  // M1 — nunca mostrar en MI ranking a quien yo bloqueé (global y semanal;
+  // en "amigos" ya es redundante, bloquear rompe la amistad, pero no cuesta
+  // nada aplicarlo igual).
+  const list = rawList.filter((e) => !isBlocked(e.id));
 
   const isOwnLeague     = league === myStats.prestige;
   const selfEntryXP     = rankingTotal.find((e) => e.id === currentUserId);

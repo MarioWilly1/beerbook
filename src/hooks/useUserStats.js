@@ -3,6 +3,7 @@ import { supabase } from "../services/supabase";
 import { getLevelInfo } from "../utils/xp";
 import { isStreakActive } from "../utils/streak";
 import { fetchVisibleProfileExtra } from "../utils/profileExtra";
+import { clearBlockedUsersCache } from "./useBlockedUsers";
 
 const EMPTY_STATS = {
   xp: 0, lifetimeXP: 0, level: 1, beers: 0, verifiedBeers: 0,
@@ -126,6 +127,7 @@ export const useUserStats = () => {
       // anterior mientras resuelve su propio fetch.
       if (event === "SIGNED_OUT" && lastUidRef.current) {
         cacheClear(lastUidRef.current);
+        clearBlockedUsersCache();
         lastUidRef.current = null;
       }
       fetchStats(session);

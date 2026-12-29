@@ -58,7 +58,7 @@ const Legal = () => (
 
       <Section>1. Responsable del tratamiento</Section>
       <P>
-        06011 Badajoz, España · ribeers.app@gmail.com
+        Mario Fernando Rivero Ramírez · 06011 Badajoz, España · ribeers.app@gmail.com
       </P>
       <P>
         A los efectos del Reglamento General de Protección de Datos (RGPD, UE 2016/679) y la Ley Orgánica 3/2018 de
@@ -278,8 +278,11 @@ const Legal = () => (
       </P>
 
       <Section>12. Ley aplicable y jurisdicción</Section>
-      <Note>[A definir con asesoría legal: normalmente se establece la legislación española y los juzgados del
-        domicilio del responsable, sujeto a las normas de protección al consumidor aplicables]</Note>
+      <P>
+        Estos términos se rigen por la legislación española. Para cualquier controversia, y salvo que la normativa
+        de protección de consumidores y usuarios disponga otra cosa, las partes se someten a los juzgados y
+        tribunales del domicilio del usuario consumidor.
+      </P>
 
       <Section>13. Modificaciones de estos términos</Section>
       <P>

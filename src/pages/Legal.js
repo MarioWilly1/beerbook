@@ -119,8 +119,11 @@ const Legal = () => (
         <li>Vercel Inc. (proveedor de alojamiento web)</li>
         <li>MyMemory (servicio de traducción automática) — recibe únicamente el texto de descripciones de
           cervezas, nunca datos personales de usuarios</li>
+        <li>OpenStreetMap (Fundación OpenStreetMap, servicios Nominatim y mapas) — solo si tú activas la ubicación
+          al registrar una cerveza: recibe las coordenadas aproximadas o exactas de tu dispositivo para
+          convertirlas en el nombre de un lugar y mostrar el mapa. No recibe tu nombre ni tu cuenta</li>
         <li>Otros usuarios de la aplicación, en la medida en que tú decidas hacer pública cierta información
-          (perfil público, feed, comentarios)</li>
+          (perfil público, feed, comentarios, nombre del lugar donde probaste una cerveza)</li>
       </List>
       <Note>[Completar si se añaden más proveedores: pasarelas de pago, servicios de publicidad como Google
         AdMob, etc.]</Note>

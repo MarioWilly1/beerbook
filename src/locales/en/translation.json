@@ -394,8 +394,12 @@
     "commentPlaceholder": "Anything to add? You can also do it later...",
     "saveError":          "We couldn't save it. Try again.",
     "saving":             "Saving…",
-    "confirmBtn":         "✓ Register",
-    "backBtn":            "← Back to search"
+    "confirmBtn":         "Register · +{{xp}} XP",
+    "backBtn":            "← Back to search",
+    "ocrSuggestionsHint": "We read this on the label — pick one, or search manually.",
+    "ocrConfirmHint":     "Is this it?",
+    "ocrChangeBtn":       "Change",
+    "savedTitle":         "Saved!"
   },
   "dualVerify": {
     "startBtn":         "🛡️ Reinforced Verification (optional)",

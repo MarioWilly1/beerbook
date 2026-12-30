@@ -394,8 +394,12 @@
     "commentPlaceholder": "Etwas hinzuzufügen? Das geht auch später...",
     "saveError":          "Konnte nicht gespeichert werden. Versuch es erneut.",
     "saving":             "Wird gespeichert…",
-    "confirmBtn":         "✓ Registrieren",
-    "backBtn":            "← Zurück zur Suche"
+    "confirmBtn":         "Registrieren · +{{xp}} XP",
+    "backBtn":            "← Zurück zur Suche",
+    "ocrSuggestionsHint": "Das haben wir auf dem Etikett gelesen — wähle eins aus oder suche manuell.",
+    "ocrConfirmHint":     "Ist es das?",
+    "ocrChangeBtn":       "Ändern",
+    "savedTitle":         "Gespeichert!"
   },
   "dualVerify": {
     "startBtn":         "🛡️ Verstärkte Verifizierung (optional)",

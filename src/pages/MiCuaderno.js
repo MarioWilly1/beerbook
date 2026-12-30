@@ -586,7 +586,8 @@ const NotebookCard = ({ beer, onChange, onSave, onQuickTasting, tastingCount, ta
               <img
                 src={displayPhoto}
                 alt={beer.nombre}
-                style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
+                onClick={(e) => { e.stopPropagation(); setLightboxSrc(displayPhoto); }}
+                style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0, cursor: "zoom-in" }}
               />
             )}
             <div style={{ flex: 1, minWidth: 0 }}>

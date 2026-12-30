@@ -394,8 +394,12 @@
     "commentPlaceholder": "¿Algo que añadir? Puedes hacerlo después también...",
     "saveError":          "No pudimos guardarla. Inténtalo de nuevo.",
     "saving":             "Guardando…",
-    "confirmBtn":         "✓ Registrar",
-    "backBtn":            "← Volver a buscar"
+    "confirmBtn":         "Registrar · +{{xp}} XP",
+    "backBtn":            "← Volver a buscar",
+    "ocrSuggestionsHint": "Leímos esto en la etiqueta — elige la que sea, o busca a mano.",
+    "ocrConfirmHint":     "¿Es esta?",
+    "ocrChangeBtn":       "Cambiar",
+    "savedTitle":         "¡Guardado!"
   },
   "dualVerify": {
     "startBtn":         "🛡️ Verificación Reforzada (opcional)",

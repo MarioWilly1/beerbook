@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NATIVE_CARD_SHADOW } from "../utils/nativeElevation";
 import { getCountryAbbrev } from "../utils/countryDisplay";
 import RarityChip from "./ui/RarityChip";
 import CardMeta from "./ui/CardMeta";
+import Lightbox from "./Lightbox";
 
 // ── Keyframe CSS injected once ────────────────────────────────────────────────
 const STYLES = `
@@ -111,6 +112,7 @@ export const RARITY = {
 // ── CollectionCard ─────────────────────────────────────────────────────────────
 const CollectionCard = ({ beer }) => {
   const { t } = useTranslation();
+  const [lightboxSrc, setLightboxSrc] = useState(null);
   injectStyles();
 
   const rarezaKey = RARITY[beer.rareza] ? beer.rareza : "comun";
@@ -144,8 +146,11 @@ const CollectionCard = ({ beer }) => {
         }} />
       )}
 
-      {/* Foto */}
-      <div style={{ position: "relative", aspectRatio: "3/4", background: "#0a080e", overflow: "hidden" }}>
+      {/* Foto — toque amplía (Lightbox), igual que en el catálogo/Bitácora */}
+      <div
+        onClick={beer.foto_url ? (e) => { e.stopPropagation(); setLightboxSrc(beer.foto_url); } : undefined}
+        style={{ position: "relative", aspectRatio: "3/4", background: "#0a080e", overflow: "hidden", cursor: beer.foto_url ? "zoom-in" : "default" }}
+      >
         {beer.foto_url ? (
           <img src={beer.foto_thumb_url || beer.foto_url} alt={beer.nombre} loading="lazy"
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block",
@@ -196,6 +201,7 @@ const CollectionCard = ({ beer }) => {
           style={{ fontSize: 12, color: "#9a7d62" }}
         />
       </div>
+      <Lightbox src={lightboxSrc} alt={beer.nombre} onClose={() => setLightboxSrc(null)} />
     </div>
   );
 
